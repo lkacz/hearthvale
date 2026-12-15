@@ -88,6 +88,7 @@ const villagers = [
   [0, 'ink', 'fox', 'cream'],
   [3, 'plum', 'rose', 'sea'],
 ]
+export {colors as villagerColors}
 function colors(index) {
   const [tone, hair, cloth, trim] = villagers[index % 10]
   const variant = Math.floor(index / 10)

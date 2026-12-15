@@ -1,5 +1,13 @@
 # Hearthvale village
 
+## Villagers
+
+![Ten villagers in detailed 2D with their original pixel counterparts](docs/villagers.png)
+
+Both styles share villager IDs, palettes and movement on the same pixel landscape. The detailed characters are original Canvas 2D drawings. [The renderer](public/avatars.js) layers the outfits, faces, hair and hats. It animates the arms and legs, turns the head, blinks and reflects each villager's mood. A bounded cache lets characters reuse head and body frames independently. The [character preview](public/avatar-view.js) uses the same drawings with its own clock and stage.
+
+## Landscape
+
 The playable landscape in [public/clearing.png](public/clearing.png) is an imagegen edit of the original village. Only the northern starter cottage remains. Four meadows give the villagers room to build. The [transparent cottage sheet](public/cottages.png) contains a foundation, timber frame, partially roofed house and three finished cottage designs generated for this world. The browser selects the frame from measured construction progress. Night lighting, chimney smoke, shadows and the progress meter are drawn at runtime.
 
 The original background in [public/village.png](public/village.png) was generated with the built-in image generation tool. Its prompt follows.

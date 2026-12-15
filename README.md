@@ -8,6 +8,12 @@ The website opens in browser demo mode, with an independent village saved in you
 
 Strona uruchamia się w trybie demo bez logowania i zużywania tokenów. Każdy odwiedzający ma własną wioskę. Wybierz **PL**, a następnie **Połącz z Codex**, aby użyć własnej subskrypcji ChatGPT z dostępem do Codex w tej samej wiosce.
 
+## Character style / Wygląd postaci
+
+In **World settings → Character style**, switch between **2D – Pixel** (default) and **2D – Detailed**. The browser remembers your choice for the whole village. Click a villager's portrait in their profile to turn the character and preview walking or resting. [Compare all ten villagers](docs/villagers.png).
+
+W menu **Ustawienia świata → Wygląd postaci** wybierz **2D – pikselowa** (domyślnie) lub **2D – szczegółowa**. Przeglądarka zapamięta wybór dla całej wioski. Kliknij portret mieszkańca w jego profilu, żeby obrócić postać i zobaczyć, jak chodzi lub odpoczywa. [Porównaj wygląd dziesięciu mieszkańców](docs/villagers.png).
+
 ## Connect Codex
 
 1. On the same computer, use [Node.js 22+ with npm](https://nodejs.org/en/download). Run the command below in a terminal (Command Prompt on Windows). Review npm's package prompt. The first download includes Hearthvale and the OpenAI Codex CLI. Keep this terminal open. If a current local Hearthvale server is already running with Codex, skip this command.

@@ -1,6 +1,8 @@
 import {roster} from './roster.js'
 import {createWorld,addAgent,removeAgent,step,clock,promptFor} from './sim.js'
 import {drawIcon} from './sprites.js'
+import {setAvatarStyle} from './avatars.js'
+import {avatarSetting,bindAvatarSetting,avatarStudio} from './avatar-view.js'
 import {$,esc,icon,pixel,stamp,toast} from './ui.js'
 import {totals,sample,showRoster,updateRoster,detail,insights,eventRow} from './panels.js'
 import {createScene} from './scene.js'
@@ -41,6 +43,7 @@ restoreUsage(w)
 if(browserDemo ? !pairable || w.decisionMode!=='codex' : w.decisionMode==='local')startDemo(w)
 else awaitModel(w)
 const options={labels:true,resources:true,speech:true,thoughtBubbles:true,collapsed:false,pauseOnCollapse:false,...saved?.options}
+options.avatarStyle=setAvatarStyle(options.avatarStyle)
 let selected=null,tab='villagers',paused=w.decisionMode==='codex'||!!saved?.paused,speed=1
 let prevEvent=null,prevStock='',prevSky='',panelDirty=true
 let prevPanelTime=-1,sound=null
@@ -203,6 +206,7 @@ function confirmRemoval(a){
   }
 }
 $('content').addEventListener('click',e=>{
+  if(e.target.closest('#inspectAvatar'))return avatarStudio(w,selected,options,save,showDialog)
   if(e.target.closest('#removeVillager'))return confirmRemoval(w.agents[selected])
   const recipe=e.target.closest('#inspectRecipes,[data-blueprint]')
   if(recipe)return techCatalog(w,showDialog,recipe.dataset.blueprint)
@@ -471,6 +475,7 @@ function settings() {
         <option value="en" lang="en">English</option><option value="pl" lang="pl">Polski</option>
       </select>
     </label>
+    ${avatarSetting(w)}
     ${[['labels','Name tags and energy'],['resources','Resource markers'],['speech','Speech bubbles'],['thoughtBubbles','Thought bubbles'],['pauseOnCollapse','Pause and focus on collapse']].map(([key,title])=>
       `<label class="split">${title}<input type="checkbox" data-option="${key}" ${options[key]?'checked':''}></label>`).join('')}
     <div class="fine">Tap a bubble to pause and read it in full. Purple clouds show private thoughts. Cream bubbles show spoken words.</div>
@@ -482,6 +487,7 @@ function settings() {
     <button id="new" class="outline">New village</button>
     <div class="fine">Drag to pan · Scroll to zoom · Space to pause<br>M opens the atlas. C opens the constitution. L opens the library. D opens the diary. Press 0 to return to the village.</div>
   </div>`)
+  bindAvatarSetting(w,selected,options,save,id=>avatarStudio(w,id,options,save,showDialog,settings))
   $('language').value=language()
   $('language').onchange=e=>changeLanguage(e.target.value)
   document.querySelectorAll('[data-option]').forEach(el=>el.onchange=()=>{

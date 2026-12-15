@@ -1,4 +1,5 @@
-import { drawPortrait, drawIcon } from './sprites.js'
+import { drawIcon } from './sprites.js'
+import { avatarStyle, avatarPortrait } from './avatars.js'
 import { clock } from './sim.js'
 export const $ = id => document.getElementById(id)
 export const esc = val => String(val ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
@@ -29,6 +30,7 @@ const paths = {
   fullscreen:'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5',
   focus:'M4 9V4h5m6 0h5v5M4 15v5h5m11-5v5h-5M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   plus:'M12 5v14M5 12h14', minus:'M5 12h14', down:'M6 9l6 6 6-6', up:'M6 15l6-6 6 6',
+  rotate:'M20 9a8 8 0 1 0 0 6M20 3v6h-6',left:'M15 6l-6 6 6 6',
   right:'M9 6l6 6-6 6', back:'M20 12H4m7-7-7 7 7 7',close:'M5 5l14 14m0-14L5 19',
   remove:'M3 6h18M9 6V3h6v3m-10 0 1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14m-9 4v7m4-7v7',
   save:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
@@ -47,13 +49,25 @@ function render(key, size, draw) {
     const canvas = document.createElement('canvas')
     canvas.width=canvas.height=size
     draw(canvas.getContext('2d'))
+    if(cache.size>=400)cache.delete(cache.keys().next().value)
     cache.set(key,canvas.toDataURL())
   }
   return cache.get(key)
 }
+function portraitSource(id,expression){
+  const style=avatarStyle()
+  const size=style==='detailed'?144:60
+  return render(style+'/'+id+'/'+expression,size,ctx=>avatarPortrait(ctx,id,size,expression))
+}
 export function face(id,size=42,expression='') {
-  const url=render('p'+id+expression,60, ctx=>drawPortrait(ctx,id,0,0,60,expression))
-  return `<span class="portrait" style="--tint:${tint(id)};width:${size}px;height:${size}px"><img src="${url}" alt=""></span>`
+  const url=portraitSource(id,expression)
+  return `<span class="portrait" data-avatar="${id}" data-mood="${expression}" style="--tint:${tint(id)};width:${size}px;height:${size}px"><img src="${url}" alt=""></span>`
+}
+// Some journal views deliberately keep older entries mounted while reading.
+export function refreshPortraits(){
+  for(const node of document.querySelectorAll('.portrait[data-avatar]')){
+    node.querySelector('img').src=portraitSource(Number(node.dataset.avatar),node.dataset.mood)
+  }
 }
 export function pixel(type,size=20) {
   const url=render(type,32,ctx=>drawIcon(ctx,type,0,0,32))

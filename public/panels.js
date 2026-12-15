@@ -232,7 +232,8 @@ export function detail(w,a,tracking) {
   return `<div class="detail-head row split"><button id="back">${icon('back',17)}All villagers</button>
     <div class="row"><button id="follow" class="mini ${tracking?'on':''}">${icon('focus',16)}${tracking?'Following':'Follow'}</button>
     <button id="removeVillager" class="icon" title="Remove villager" aria-label="Remove villager">${icon('remove',17)}</button></div></div>
-    <div class="section"><div class="hero"${wait?' data-wait="'+esc(wait)+'"':''}>${face(a.id,64,expressionFor(w,a,state))}<div>
+    <div class="section"><div class="hero"${wait?' data-wait="'+esc(wait)+'"':''}>
+      <button id="inspectAvatar" aria-label="Character preview" title="Character preview">${face(a.id,64,expressionFor(w,a,state))}<i>${icon('expand',12)}</i></button><div>
       <h2>${a.name}</h2><p class="small">Life ${a.lives} · ${a.controlled?'Codex':'Local demo'}</p><span>${esc(action(w,a,wait))}</span></div></div>
       ${wait==='arrival'?'<p class="small">Health and energy are paused. Select this villager for a Codex run or start the local demo.</p>':''}
       ${stat(pixel('energy',17)+'Energy',a.energy,energyColor(a.energy))}${stat(pixel('heart',17)+'Health',a.health,'#ff877d')}

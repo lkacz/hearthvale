@@ -1,4 +1,5 @@
-import {drawVillager,drawIcon} from './sprites.js'
+import {drawIcon} from './sprites.js'
+import {drawAvatar} from './avatars.js'
 import {t as translate,displayName} from './i18n.js'
 import {drawBeast} from './beasts.js'
 import {preview} from './land.js'
@@ -279,12 +280,16 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
         ctx.fillRect(x+size*.35-4,y-size+1,10,2)
       }
     }
-    const actors=world.agents.filter(a=>a.alive).concat(view.beasts.filter(b=>b.health>0)).sort((a,b)=>a.y-b.y)
+    const inView=a=>{
+      const x=screenX(a.x),y=screenY(a.y)
+      return x>=-80 && x<=width+80 && y>=-24 && y<=height+220
+    }
+    const villagers=world.agents.filter(a=>a.alive && inView(a))
+    const actors=villagers.concat(view.beasts.filter(b=>b.health>0 && inView(b))).sort((a,b)=>a.y-b.y)
     const unit=clamp(scale*2.68,.82,5.5)
     const labels=[]
     for(const a of actors) {
       const x=Math.round(screenX(a.x)),y=Math.round(screenY(a.y))
-      if (x<-80 || x>width+80 || y<-24 || y>height+220) continue
       if(a.type) {
         drawBeast(ctx,a,x,y,unit,t)
         targets.push({beast:a,x,y,w:28*unit,h:22*unit})
@@ -313,8 +318,9 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
       const robbed=!dying && !shocked && recentTheft(world,a)?.item
       const recoil=age<.55?3*Math.sin(Math.PI*age/.55):0
       const tremble=dying?Math.round(Math.sin(6*t+a.id)*unit*.48):0
-      drawVillager(ctx,a.id,x+tremble,y-Math.round(unit*recoil),unit,{
-        direction:a.facing,walking:a.moving,time:t,resting:a.action.startsWith('Rest'),carrying,expression
+      drawAvatar(ctx,a.id,x+tremble,y-Math.round(unit*recoil),unit,{
+        direction:a.facing,walking:a.moving,time:t,resting:a.action.startsWith('Rest'),carrying,expression,
+        visible:villagers.length
       })
       targets.push({a,x,y,w:22*unit,h:27*unit})
       labels.push({a,x,y:y-28*unit-2,feet:y,chosen,hot,dying,shocked,robbed})

@@ -2,6 +2,11 @@
 import {goods} from './pl-economy.js'
 
 export const messages={
+  'Character style':'Wygląd postaci','Character style for all villagers':'Wygląd wszystkich mieszkańców',
+  '2D – Pixel':'2D – pikselowa','2D – Detailed':'2D – szczegółowa',
+  'View characters':'Obejrzyj postacie','Character preview':'Podgląd postaci',
+  'Previous villager':'Poprzedni mieszkaniec','Next villager':'Następny mieszkaniec',
+  'Preview pose':'Poza w podglądzie','Stand':'Stój','Walk':'Marsz','Rest':'Odpoczynek','Turn':'Obróć',
   'Remove villager':'Usuń mieszkańca','left the village.':'opuszcza wioskę.',
   'Add a villager before opening a vote.':'Przed otwarciem głosowania dodaj mieszkańca.',
   'Hearthvale · Village simulation':'Hearthvale · Symulacja wioski',

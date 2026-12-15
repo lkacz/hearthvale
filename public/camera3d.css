@@ -1,0 +1,60 @@
+#world3d{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+html[data-avatar-style="3d"]{
+  --panel:#1a2225;--bg:#141b1e;--line:#364344;--muted:#aeb9b6;--cream:#f6e8cd;--gold:#e4bb83;--mint:#9acad0}
+html[data-avatar-style="3d"] header{background:linear-gradient(112deg,#253336,#141c20 55%,#20292b);border-bottom-color:#b3936159}
+html[data-avatar-style="3d"] aside{background:linear-gradient(#1b2629,#161e22)}
+html[data-avatar-style="3d"] .portrait[data-avatar]{align-items:flex-start;justify-content:flex-start;background:radial-gradient(circle at 65% 35%,#74837b,#212b2e);border:1px solid #d5bc864f;border-radius:7px}
+html[data-avatar-style="3d"] .portrait[data-avatar] img{flex:none;min-width:1000%;width:1000%;height:400%;transform:translate(var(--look-x),var(--look-y))}
+html[data-avatar-style="3d"] :is(.glass,#hint,#toast,#log){background:linear-gradient(120deg,#1d282bf7,#121b1fed);border-color:#b0966e61}
+html[data-avatar-style="3d"] .avatar-stage{background:radial-gradient(ellipse at 42% 38%,#607576,#243239 55%,#151c1f)}
+html[data-avatar-style="3d"] #avatarBackdrop{opacity:.13;filter:grayscale(1)}
+#map:has(#world3d) #scene{position:relative}
+#avatarStudio #avatarStyles button{flex-direction:column;padding:4px 2px 8px;gap:2px}
+#avatarStudio #avatarStyles canvas{height:56px}
+#avatarStyles [data-style="3d"] canvas{background:linear-gradient(145deg,#334a58,#8b805b)}
+#avatarStudio [data-style="3d"] canvas{background:transparent}
+#modal:has(.avatar-setting){width:min(580px,95vw)}
+.avatar-setting #avatarStyles button{font-size:13px;gap:5px}
+@media(max-width:455px){
+  .avatar-setting #avatarStyles button{font-size:12px;display:flex;flex-direction:column;text-align:center;padding:3px 3px 6px}
+  .avatar-setting #avatarStyles button span{padding:0}
+  .avatar-setting #avatarStyles button i{position:absolute;background:#202632;top:6px;right:4px}
+  .avatar-setting #avatarStyles button[aria-pressed=true] i{background:var(--gold)}
+  #avatarStudio #avatarStyles button i{right:4px;top:3px}
+  #avatarStudio #avatarStyles button{font-size:12px}
+}
+#lens{color:var(--cream);font-weight:800;letter-spacing:-.4px;position:relative}
+#lens[aria-expanded=true]{border-color:var(--gold);color:var(--gold)}
+#lens:before{content:'';position:absolute;inset:3px;background:var(--gold);clip-path:polygon(39% 12%,50% 1%,61% 12%);transform:rotate(var(--bearing,0deg))}
+#cameraPanel{position:absolute;right:67px;bottom:18px;z-index:5;display:grid;gap:13px;max-height:calc(100% - 32px);overflow-y:auto;
+  width:min(340px,100% - 80px);padding:14px 16px 16px;font-size:13px;border:1px solid #edcd9355;border-radius:16px;background:#172534f7}
+#cameraPanel .lens-title{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;color:var(--cream)}
+#cameraPanel .lens-title small{margin-left:auto;font-size:12px;font-weight:500;color:var(--mint);font-variant-numeric:tabular-nums}
+#cameraPanel .icon{width:24px;height:24px;flex:none}
+.lens-section{display:grid;gap:6px}
+.lens-options{display:flex;gap:4px;padding:3px;border-radius:10px;background:#0d1620b0;align-items:stretch}
+.lens-options button{flex:1;padding:8px 4px;font-size:12.5px;border-radius:8px;color:#bfccdb;font-weight:650;line-height:1.15;white-space:normal}
+.lens-options [aria-pressed=true]{color:#ffe2a6;background:#3a4651;box-shadow:0 1px 5px #0005}
+.lens-options button:hover{background:#37465b;color:var(--cream)}
+#cameraPanel label,#cameraPanel .quality-label{display:flex;align-items:center;justify-content:space-between;font-weight:550;gap:8px}
+#cameraPanel input{accent-color:var(--gold)}
+#cameraPanel input[type=range]{width:100%;margin:0;height:20px;cursor:pointer}
+#cameraPanel input[type=checkbox]{width:17px;height:17px}
+#cameraPanel .fine{font-size:12px;line-height:1.4;margin:0}
+#cameraPanel .actions{display:flex;gap:7px}
+#cameraPanel .actions button{flex:1;font-size:13px;line-height:1.2;padding:8px 6px;border-radius:9px;font-weight:650;white-space:normal}
+#read3d{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:var(--cream);font-size:13px;padding:11px 15px;border-radius:10px;display:flex;align-items:center;gap:10px;pointer-events:none;z-index:5}
+#read3d:before{content:'';border:2px solid #fff4;border-top-color:var(--gold);width:13px;height:13px;border-radius:50%;animation:lensLoad .9s linear infinite}
+@keyframes lensLoad{to{transform:rotate(360deg)}}
+html.cinema header,html.cinema aside,html.cinema #map>:not(#world3d,#scene,#exitCinema,#toast){display:none}
+html.cinema main{height:100%}
+html.cinema #scene{opacity:0}
+#exitCinema{position:absolute;bottom:12px;right:12px;border-radius:10px;opacity:.14;transition:opacity .2s ease;font-size:13px;padding:8px 11px;gap:8px}
+#exitCinema:is(:hover,:focus-visible){opacity:1}
+@media(max-width:550px){
+  #cameraPanel{bottom:8px;max-height:calc(100% - 16px);right:58px;width:calc(100% - 66px);padding:10px 12px;gap:10px}
+  #cameraPanel .lens-title{font-size:15px;gap:4px}
+  .lens-options button{font-size:12px}
+}
+@media(max-height:510px){#cameraPanel{max-height:calc(100% - 12px);bottom:6px}}
+@media(max-height:385px){#map:has(#world3d) #viewport{gap:2px}#map:has(#world3d) #viewport button{height:26px}}

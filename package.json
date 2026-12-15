@@ -18,6 +18,7 @@
   "devDependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource/jersey-10": "^5.3.1",
-    "@playwright/test": "^1.61.1"
+    "@playwright/test": "^1.61.1",
+    "three": "0.180.0"
   }
 }

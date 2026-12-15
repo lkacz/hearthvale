@@ -1,6 +1,18 @@
 # Hearthvale village
 
-## Two views of the same world
+## 3D – North
+
+| [By the well](docs/north.jpg) | [Midnight](docs/north-night.jpg) |
+| --- | --- |
+| [![By the well](docs/north.jpg)](docs/north.jpg) | [![Moonlight and lanterns](docs/north-night.jpg)](docs/north-night.jpg) |
+
+The [live village](docs/north-world.jpg) uses dark split shingles, exposed iron, weathered timber and woven banners. The [villagers and wildlife](public/people3d.js) have articulated joints. Faces, garments and carried items are meshes. Construction progress and workshop installations change the [buildings](public/buildings3d.js). The observer can rotate the camera into a street or follow someone through the woods.
+
+The [renderer](public/renderer3d.js) streams [terrain](public/terrain3d.js) around the camera, with a nearby origin to preserve fine details at distant atlas coordinates. The [sky](public/sky3d.js) follows the village clock. The [water and lighting passes](public/river3d.js) include reflected geometry, shoreline foam, ambient occlusion, mist, bloom, light shafts and optional depth of field. The camera, weather and quality settings belong to the observer. They never add observations or change the village's random sequence.
+
+The local [Three.js distribution](public/three-license.txt) loads on demand in 3D. After installing development dependencies with `npm ci`, run `node tools/vendor-three.mjs` to refresh it from the pinned package. Run `node tools/render-north.mjs` with Playwright Chromium installed to render the settings preview and portrait sheets from the game models. Each sheet covers ten costumes and four expressions.
+
+## Two 2D views of the same world
 
 Both screenshots show the same test village with a mill, a bakery and a greenhouse. The landscape, houses and actors keep their world coordinates when you switch styles.
 

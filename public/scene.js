@@ -1,4 +1,5 @@
-import {landscape,avatarStyle} from './appearance.js'
+import {landscape,avatarStyle,worldStyle} from './appearance.js'
+import {orbitControls} from './orbit3d.js'
 import {glint,lightWorld} from './illustrated-light.js'
 import {drawIcon} from './sprites.js'
 import {drawAvatar} from './avatars.js'
@@ -118,17 +119,20 @@ function atmosphere(ctx,t,world,bounds,camps,houses,home,illustrated) {
   }
 }
 
-export function createScene({getWorld,select,getSelected,options,onPan,onHousing,onStorage,showDialog}) {
-  const canvas=$('scene'),ctx=canvas.getContext('2d',{alpha:false})
+export function createScene({getWorld,select,getSelected,options,onPan,onHousing,onStorage,showDialog,save}) {
+  const canvas=$('scene'),ctx=canvas.getContext('2d')
   const bubbles=createBubbles(options,showDialog)
   let bg=landscape()
   let width=0,height=0,ratio=1,cx=W/2,cy=H/2,zoom=.88,scale=1
   let drag=null,hover=null,tracking=false,targets=[],lastMove=0
+  const touch=new Map()
+  const orbit=orbitControls(options,save,z=>{zoom=z;bound()},reset)
+  const is3d=()=>worldStyle()==='3d'
   const screenX=x=>(x-cx)*scale+width/2
   const screenY=y=>(y-cy)*scale+height/2
   function bound() {
     const base=Math.max(width/W,height/H)
-    zoom=clamp(zoom,.34,3.8)
+    zoom=is3d()?clamp(zoom,.48,10):clamp(zoom,.34,3.8)
     scale=zoom*base
   }
   function resize(){
@@ -143,18 +147,24 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
   resize()
 
   function magnify(step,x=width/2,y=height/2) {
-    const old=scale
+    const old=scale,point=is3d() && orbit.offset(x,y)
     zoom*=step
     bound()
-    cx+=(x-width/2)*(1/old-1/scale)
-    cy+=(y-height/2)*(1/old-1/scale)
+    if(point){
+      cx+=point.x*(1-old/scale)
+      cy+=point.y*(1-old/scale)
+    }else{
+      cx+=(x-width/2)*(1/old-1/scale)
+      cy+=(y-height/2)*(1/old-1/scale)
+    }
     bound()
     $('hint').hidden=true
   }
   function follow(active=true) {
     tracking=active
     if(active) {
-      zoom=Math.max(zoom,1.55)
+      zoom=Math.max(zoom,is3d()?3.4:1.55)
+      if(is3d())orbit.view.pitch=24
       const a=getSelected()
       if(a) {cx=a.x;cy=a.y-34}
       bound()
@@ -166,17 +176,26 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
     bound()
     onPan()
   }
-  function reset(){jump(W/2,H/2,.88)}
+  function reset(){orbit.reset();jump(W/2,H/2,.88)}
   function hit(x,y) {
     return targets.findLast(o=>Math.abs(x-o.x)<o.w/2 && y<=o.y+6 && y>=o.y-o.h)
   }
+  function pinch(){
+    const [a,b]=touch.values()
+    return {angle:Math.atan2(b.y-a.y,b.x-a.x),distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),y:(a.y+b.y)*.5}
+  }
+  canvas.addEventListener('contextmenu',e=>{if(is3d())e.preventDefault()})
   canvas.addEventListener('pointerdown',e=>{
-    drag={x:e.offsetX,y:e.offsetY,cx,cy,moved:false}
+    const x=e.offsetX,y=e.offsetY
+    if(is3d())touch.set(e.pointerId,{x,y})
+    drag={x,y,cx,cy,moved:false,point:orbit.offset(x,y),orbit:is3d() && (e.button===2||e.shiftKey||e.button===1)}
+    if(touch.size>1)drag={moved:true,pinch:pinch()}
     canvas.setPointerCapture(e.pointerId)
     $('hint').hidden=true
   })
   canvas.addEventListener('pointerup',e=>{
-    if(drag && !drag.moved) {
+    touch.delete(e.pointerId)
+    if(drag && !drag.moved && !drag.orbit) {
       const obj=hit(e.offsetX,e.offsetY)
       if(obj?.a) select(obj.a.id)
       else if(obj?.chest)onStorage(obj.chest)
@@ -186,7 +205,7 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
     }
     drag=null
   })
-  canvas.addEventListener('pointercancel',()=>drag=null)
+  canvas.addEventListener('pointercancel',e=>{touch.delete(e.pointerId);drag=null})
   function showNode({node,beast,house,chest,altar,x,y}) {
     const hint=$('hint')
     hint.textContent=altar?'Altar':house?cottageLabel(getWorld(),house):chest?chestLabel(chest):
@@ -200,11 +219,28 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
   }
   canvas.addEventListener('pointermove',e=>{
     const x=e.offsetX,y=e.offsetY
+    if(touch.has(e.pointerId))touch.set(e.pointerId,{x,y})
+    if(drag?.pinch && touch.size>1){
+      const next=pinch()
+      orbit.turn((next.angle-drag.pinch.angle)*180/Math.PI,(next.y-drag.pinch.y)*.25)
+      magnify(next.distance/drag.pinch.distance)
+      drag.pinch=next
+      return
+    }
     if(drag && (drag.moved || Math.hypot(x-drag.x,y-drag.y)>4)){
-      if(!drag.moved){tracking=false;onPan()}
+      if(!drag.moved && !drag.orbit){tracking=false;onPan()}
       drag.moved=true
-      cx=drag.cx-(x-drag.x)/scale
-      cy=drag.cy-(y-drag.y)/scale
+      const point=orbit.offset(x,y)
+      if(drag.orbit){
+        orbit.turn((drag.x-x)*.31,(y-drag.y)*.24)
+        drag.x=x;drag.y=y
+      }else if(point && drag.point){
+        cx=drag.cx+drag.point.x-point.x
+        cy=drag.cy+drag.point.y-point.y
+      }else{
+        cx=drag.cx-(x-drag.x)/scale
+        cy=drag.cy-(y-drag.y)/scale
+      }
       bound()
       canvas.style.cursor='grabbing'
       return
@@ -222,15 +258,27 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
     magnify(Math.exp(-clamp(e.deltaY,-160,160)*.0016),e.clientX-r.left,e.clientY-r.top)
   },{passive:false})
 
-  function render(t,playing) {
-    const candidate=landscape()
-    if(candidate.naturalWidth)bg=candidate
-    if(!bg.naturalWidth || !width)return
-    const illustrated=avatarStyle()==='detailed'
+  function render(t,playing,subframe,revision) {
+    if(!width||!height)return
+    bound()
     const world=getWorld(),focus=getSelected()
-    if(tracking && focus) {cx=focus.x;cy=focus.y-34;bound()}
+    if(tracking && focus) {cx=focus.x;cy=focus.y-(is3d()?0:34)}
     if(performance.now()-lastMove>2500) $('hint').hidden=true
     ctx.setTransform(ratio,0,0,ratio,0,0)
+    const spatial=orbit.render({world,t,playing,subframe,revision,width,height,cx,cy,zoom,tracking,focus,hover,options})
+    if(spatial){
+      const region=translate(regionAt(world.seed,cx,cy))
+      if($('region').textContent!==region)$('region').textContent=region
+      ctx.clearRect(0,0,width,height)
+      targets=spatial.targets.slice()
+      drawOccupancy(ctx,world,targets,width,height)
+      names(world,spatial.labels.slice(),spatial.unit,playing)
+      return
+    }
+    const candidate=landscape()
+    if(candidate.naturalWidth)bg=candidate
+    if(!bg.naturalWidth)return
+    const illustrated=avatarStyle()==='detailed'
     ctx.imageSmoothingEnabled=illustrated || scale<1
     ctx.imageSmoothingQuality=illustrated?'medium':'low'
     if(W*scale<width-.5 || H*scale<height-.5) {
@@ -339,6 +387,9 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
       targets.push({a,x,y,w:22*unit,h:27*unit})
       labels.push({a,x,y:y-28*unit-2,feet:y,chosen,hot,dying,shocked,robbed})
     }
+    names(world,labels,unit,playing)
+  }
+  function names(world,labels,unit,playing){
     labels.sort((a,b)=>(b.chosen-a.chosen)||(b.hot-a.hot)||(b.dying-a.dying)||(b.shocked-a.shocked)||Number(!!b.robbed)-Number(!!a.robbed)||a.y-b.y)
     ctx.textAlign='center'
     ctx.textBaseline='middle'
@@ -390,5 +441,9 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
     bubbles(world,labels,boxes,width,height,playing)
   }
   return {render,reset,follow,magnify,jump,get position(){return {x:Math.round(cx),y:Math.round(cy)}},
-    pan(dx,dy){jump(cx+dx*120/scale,cy+dy*120/scale)},get tracking(){return tracking}}
+    pan(dx,dy){
+      const p=orbit.offset(width/2+dx*120,height/2+dy*120)
+      if(p)jump(cx+p.x,cy+p.y)
+      else jump(cx+dx*120/scale,cy+dy*120/scale)
+    },get tracking(){return tracking}}
 }

@@ -1,5 +1,6 @@
 import { drawIcon } from './sprites.js'
 import { avatarStyle, avatarPortrait } from './avatars.js'
+import {worldStyle,northFaces} from './appearance.js'
 import { clock } from './sim.js'
 export const $ = id => document.getElementById(id)
 export const esc = val => String(val ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
@@ -56,13 +57,15 @@ function render(key, size, draw) {
   return cache.get(key)
 }
 function portraitSource(id,expression){
+  if(worldStyle()==='3d')return northFaces(id)
   const style=avatarStyle()
   const size=style==='detailed'?144:60
   return render(style+'/'+id+'/'+expression,size,ctx=>avatarPortrait(ctx,id,size,expression))
 }
 export function face(id,size=42,expression='') {
   const url=portraitSource(id,expression)
-  return `<span class="portrait" data-avatar="${id}" data-mood="${expression}" style="--tint:${tint(id)};width:${size}px;height:${size}px"><img src="${url}" alt=""></span>`
+  const row=({happy:1,sad:2,shocked:3,dying:2})[expression]||0
+  return `<span class="portrait" data-avatar="${id}" data-mood="${expression}" style="--tint:${tint(id)};--look-x:${-10*(id%10)}%;--look-y:${-25*row}%;width:${size}px;height:${size}px"><img src="${url}" alt=""></span>`
 }
 // Some journal views deliberately keep older entries mounted while reading.
 export function refreshArtwork(){

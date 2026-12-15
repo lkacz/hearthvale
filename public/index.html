@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="locale.css">
   <link rel="stylesheet" href="avatar.css">
   <link rel="stylesheet" href="parameters.css">
+  <link rel="stylesheet" href="camera3d.css">
   <link rel="icon" href="data:,">
 </head>
 <body>
@@ -59,7 +60,9 @@
         <div id="feed"></div>
       </section>
       <section id="parameters" role="dialog" aria-labelledby="parameterTitle" translate="no" hidden></section>
+      <section id="cameraPanel" class="glass" hidden translate="no"></section>
       <div id="viewport">
+        <button id="lens" class="glass" hidden aria-controls="cameraPanel" aria-expanded="false" translate="no">3D</button>
         <button id="tune" class="glass" data-icon="tune" title="World parameters (P)" aria-label="World parameters" aria-controls="parameters" aria-expanded="false"></button>
         <div class="glass">
           <button id="zoomIn" data-icon="plus" title="Zoom in (+)" aria-label="Zoom in"></button>

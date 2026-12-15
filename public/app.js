@@ -1,6 +1,6 @@
 import {roster} from './roster.js'
 import {createWorld,addAgent,removeAgent,step,clock,promptFor} from './sim.js'
-import {setAvatarStyle} from './appearance.js'
+import {setAvatarStyle,worldStyle} from './appearance.js'
 import {avatarSetting,bindAvatarSetting,avatarStudio} from './avatar-view.js'
 import {$,esc,headerSymbol,icon,pixel,stamp,toast} from './ui.js'
 import {totals,sample,showRoster,updateRoster,detail,insights,eventRow} from './panels.js'
@@ -60,14 +60,16 @@ function persist(world){
     return false
   }
 }
-function save(){return persist(w)}
-setInterval(save,5000)
+// Observer edits (including edits while paused) invalidate the 3D frame.
+let revision=0
+function save(){revision++;return persist(w)}
+setInterval(()=>persist(w),5000)
 
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))
 headerSymbol($('brand'),'fire')
 const tuning=parameterPanel(()=>w,save,()=>{panelDirty=true})
 const scene=createScene({
-  getWorld:()=>w,getSelected:()=>w.agents[selected],options,select,showDialog,
+  getWorld:()=>w,getSelected:()=>w.agents[selected],options,select,showDialog,save,
   onHousing:house=>openHousing(house),
   onStorage:chest=>storageView(w,scene,showDialog,chest),
   onPan:()=>panelDirty=true
@@ -329,6 +331,7 @@ document.addEventListener('fullscreenchange',()=>{
 })
 window.addEventListener('keydown',e=>{
   if($('modal').open || e.ctrlKey || e.metaKey || e.altKey)return
+  if(e.target.closest('#cameraPanel'))return
   if(e.key==='Escape' && !$('parameters').hidden){
     tuning.close(true)
     return
@@ -630,8 +633,8 @@ function frame(now) {
     }
   }
   if(now-hud>=180 || panelDirty){refresh();hud=now}
-  if(now-painted>=1000/48){
-    scene.render(w.time,!paused && !document.hidden && !$('modal').open)
+  if(!document.hidden && (worldStyle()==='3d' || now-painted>=1000/48)){
+    scene.render(w.time,!paused && !$('modal').open,accumulator,revision)
     painted=now
   }
   requestAnimationFrame(frame)

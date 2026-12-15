@@ -10,9 +10,15 @@ Strona uruchamia się w trybie demo bez logowania i zużywania tokenów. Każdy 
 
 ## World art style / Wygląd świata
 
-In **World settings → World art style**, switch between [**2D – Pixel**](docs/pixel-world.jpg) (default) and [**2D – Detailed**](docs/illustrated-world.jpg). This changes the landscape, atlas, buildings, wildlife, villagers, items and interface together. The browser remembers your choice. You can continue playing the same village. Click a villager's portrait in their profile to turn the character and preview walking or resting. [Compare all ten villagers](docs/villagers.png).
+In **World settings → World art style**, choose [**2D – Pixel**](docs/pixel-world.jpg) (default), [**2D – Detailed**](docs/illustrated-world.jpg) or [**3D – North**](docs/north-world.jpg). The browser remembers your choice. All three views share the same village, clock, plans and memories. Click a villager's profile portrait to turn the character and preview walking or resting. [Compare the two 2D versions](docs/villagers.png).
 
-W menu **Ustawienia świata → Wygląd świata** wybierz [**2D – pikselowa**](docs/pixel-world.jpg) (domyślnie) lub [**2D – szczegółowa**](docs/illustrated-world.jpg). Wybór obejmuje krajobraz, atlas, budynki, zwierzęta, mieszkańców, przedmioty i interfejs. Przeglądarka go zapamięta. Możesz kontynuować grę w tej samej wiosce. Kliknij portret mieszkańca w jego profilu, żeby obrócić postać i zobaczyć, jak chodzi lub odpoczywa. [Porównaj wygląd dziesięciu mieszkańców](docs/villagers.png).
+W menu **Ustawienia świata → Wygląd świata** wybierz [**2D – pikselowa**](docs/pixel-world.jpg) (domyślnie), [**2D – szczegółowa**](docs/illustrated-world.jpg) lub [**3D – Północ**](docs/north-world.jpg). Przeglądarka zapamięta wybór. W każdym widoku zachowujesz tę samą wioskę, czas, plany i wspomnienia mieszkańców. Kliknij portret w profilu, żeby obrócić postać i zobaczyć, jak chodzi lub odpoczywa. [Porównaj obie wersje 2D](docs/villagers.png).
+
+[![A morning by the well in 3D North](docs/north.jpg)](docs/north.jpg)
+
+**3D camera** · Right-drag or Shift-drag to turn and tilt. Scroll to zoom, or use two fingers to twist, tilt and pinch. Select a villager and **Follow** to move with them. Use **Q / E** to rotate, **H** to hide or restore the interface, and **0** to return to the village. Open the **3D** button above the zoom controls for camera presets, slow orbit, depth of field, PNG capture and Eco, High or Ultra quality. Rain and snow affect the picture only. North needs WebGL 2 and falls back to detailed 2D if unavailable. The atlas stays illustrated.
+
+**Kamera 3D** · Przeciągaj z prawym przyciskiem myszy lub z klawiszem Shift, żeby obracać i pochylać kamerę. Przybliżaj kółkiem myszy. Na ekranie dotykowym użyj dwóch palców. Wybierz mieszkańca i włącz śledzenie. Klawisze **Q / E** obracają kamerę, **H** ukrywa lub przywraca interfejs, a **0** przenosi do wioski. Pod przyciskiem **3D** nad przyciskami powiększenia znajdziesz ustawienia ujęcia, powolny obrót, głębię ostrości, zapis zdjęcia PNG i trzy poziomy jakości. Deszcz i śnieg to efekty wizualne. Jeśli przeglądarka nie obsługuje WebGL 2, gra przełączy się na szczegółowe 2D. Atlas pozostaje ilustrowany.
 
 ## Live world parameters / Parametry świata
 

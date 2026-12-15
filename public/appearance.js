@@ -1,9 +1,14 @@
 // The original avatar preference now selects all artwork. Keep its saved
 // name so existing villages automatically get their chosen style.
 let chosen='pixel'
-export const avatarStyle=()=>chosen
+// The atlas and flat HUD remain illustrated when the live map uses WebGL.
+export const worldStyle=()=>chosen
+// Load another small portrait sheet only as the roster grows. The
+// procedural costumes repeat after the hundredth villager.
+export const northFaces=id=>'northern-faces'+(Math.floor(id/10)%10||'')+'.png'
+export const avatarStyle=()=>chosen==='3d'?'detailed':chosen
 export function setAvatarStyle(value){
-  chosen=value==='detailed'?'detailed':'pixel'
+  chosen=value==='3d' || value==='detailed'?value:'pixel'
   document.documentElement.dataset.avatarStyle=chosen
   landscape()
   if(chosen==='pixel')pixelCottages()
@@ -22,7 +27,7 @@ export function pixelCottages(){
 }
 
 const art=new Map()
-export function landscape(style=chosen){
+export function landscape(style=avatarStyle()){
   if(!art.has(style)){
     const image=new Image()
     if(style==='detailed'){

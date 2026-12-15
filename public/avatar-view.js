@@ -1,17 +1,17 @@
 import {$,icon,refreshArtwork} from './ui.js'
 import {roster} from './roster.js'
 import {drawAvatar} from './avatars.js'
-import {avatarStyle,landscape,setAvatarStyle} from './appearance.js'
+import {worldStyle,landscape,setAvatarStyle,northFaces} from './appearance.js'
 import {artist} from './illustration.js'
 import {expressionFor} from './experience.js'
 
-const styles=['pixel','detailed']
+const styles=['pixel','detailed','3d']
 const turns=['down','right','up','left']
 function choices(world=false){
   return `<div id="avatarStyles" role="group" aria-label="World art style">
-    ${styles.map((style,i)=>`<button data-style="${style}" aria-pressed="${style===avatarStyle()}">
+    ${styles.map((style,i)=>`<button data-style="${style}" aria-pressed="${style===worldStyle()}">
       <canvas width="${world?480:168}" height="${world?240:184}" aria-hidden="true"></canvas>
-      <span>${i?'2D – Detailed':'2D – Pixel'}</span><i>${icon('tick',14)}</i>
+      <span>${['2D – Pixel','2D – Detailed','3D – North'][i]}</span><i>${icon('tick',14)}</i>
     </button>`).join('')}
   </div>`
 }
@@ -24,6 +24,21 @@ function compare(index){
   for(const button of $('avatarStyles').children){
     const c=button.querySelector('canvas'),ctx=c.getContext('2d')
     const style=button.dataset.style
+    if(style==='3d'){
+      const preview=new Image()
+      const world=button.closest('.avatar-setting')
+      preview.onload=()=>{
+        if(!c.isConnected)return
+        if(world)ctx.drawImage(preview,0,0,c.width,c.height)
+        else{
+          const size=preview.naturalWidth/10
+          ctx.clearRect(0,0,c.width,c.height)
+          ctx.drawImage(preview,(index%10)*size,0,size,size,0,16,c.width,c.width)
+        }
+      }
+      preview.src=world?'north.png':northFaces(index)
+      continue
+    }
     const pose={time:-(index*.317)}
     if(!button.closest('.avatar-setting')){
       ctx.clearRect(0,0,c.width,c.height)
@@ -45,10 +60,10 @@ function compare(index){
 }
 function controls(options,save,redraw){
   for(const button of $('avatarStyles').children)button.onclick=()=>{
-    if(avatarStyle()===button.dataset.style)return
+    if(worldStyle()===button.dataset.style)return
     options.avatarStyle=setAvatarStyle(button.dataset.style)
     for(const choice of $('avatarStyles').children)
-      choice.setAttribute('aria-pressed',String(avatarStyle()===choice.dataset.style))
+      choice.setAttribute('aria-pressed',String(worldStyle()===choice.dataset.style))
     refreshArtwork()
     save()
     redraw?.()
@@ -140,10 +155,19 @@ export function avatarStudio(w,id,options,save,showDialog,back){
   bg.scale(2,2)
   backdrop(bg)
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  let mood='',start=performance.now(),last=0
+  let mood='',start=performance.now(),last=0,studio,loader
   function paint(now=performance.now()){
     const current=people[slot]
     const time=reduced && mode!=='walk'?0:(now-start)/1000
+    if(worldStyle()==='3d'){
+      if(!loader)loader=import('./figure3d.js').then(({portraitStage})=>{
+        if(canvas.isConnected && $('modal').open){studio=portraitStage();paint()}
+      }).catch(()=>{})
+      if(studio){
+        studio.render(ctx,current.id,turn,{time,resting:mode==='rest',walking:mode==='walk',expression:mood})
+        return
+      }
+    }
     ctx.clearRect(0,0,canvas.width,canvas.height)
     drawAvatar(ctx,current.id,270,605,20,{time:time-current.id*.317,direction:turns[turn],
       resting:mode==='rest',walking:mode==='walk',expression:mood})
@@ -171,7 +195,7 @@ export function avatarStudio(w,id,options,save,showDialog,back){
   controls(options,save,()=>paint())
   show(slot)
   function animate(now){
-    if(!canvas.isConnected || !$('modal').open)return
+    if(!canvas.isConnected || !$('modal').open){studio?.dispose();return}
     if(now-last>32 && (!reduced || mode==='walk')){last=now;paint(now)}
     requestAnimationFrame(animate)
   }

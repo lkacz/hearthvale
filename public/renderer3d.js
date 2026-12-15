@@ -9,6 +9,7 @@ import {landscape3D,scenery} from './stage3d.js'
 import {preview} from './land.js'
 import {populate} from './hamlet3d.js'
 import {disposeKit} from './kit3d.js'
+import {frameIsometric,mapOffset} from './isometric3d.js'
 import {expressionFor,recentTheft} from './experience.js'
 
 const {sin,cos,hypot,PI}=Math
@@ -39,18 +40,22 @@ export function world3D(canvas,view){
   renderer.shadowMap.type=T.PCFShadowMap
   renderer.shadowMap.autoUpdate=false
   if(view.quality==='auto')view.quality=qualityNames[autoTier(renderer)]
-  const scene=new T.Scene(),camera=new T.PerspectiveCamera(43,1,1,5000)
+  const scene=new T.Scene(),perspective=new T.PerspectiveCamera(43,1,1,5000)
+  const parallel=new T.OrthographicCamera()
+  let camera=perspective
   const target=new T.Vector3(),vp=new T.Matrix4(),frustum=new T.Frustum()
   const sky=atmosphere3D(scene),post=compositor(renderer,scene,camera,sky)
-  const origin=new T.Vector3(),cast=new T.Group()
+  const origin=new T.Vector3(),cast=new T.Group(),residents=new T.Scene()
   scene.add(cast)
+  cast.add(residents)
   const land=landscape3D(scene,origin),props=scenery(scene,origin),effects=effects3D(scene,origin)
   const actors=new Map(),p=new T.Vector3(),ray=new T.Vector3(),weather=weather3D(scene)
-  camera.layers.enable(1)
+  for(const lens of [perspective,parallel])lens.layers.enable(1)
   let width=0,height=0,dist=1000,previous=-1,previousWorld,still
   const sight=new T.Ray(),obstacle=new T.Box3()
   function offset(x,y){
     if(!width || !height)return
+    if(camera.isOrthographicCamera)return mapOffset(camera,x*2/width-1,1-y*2/height)
     ray.set(x*2/width-1,1-y*2/height,.5).unproject(camera).sub(camera.position).normalize()
     const length=Math.min(dist*2.8,(camera.position.y-target.y)/Math.max(.006,-ray.y))
     return {x:camera.position.x+ray.x*length-target.x,y:camera.position.z+ray.z*length-target.z}
@@ -62,7 +67,7 @@ export function world3D(canvas,view){
     // Pausing freezes all animation. Reuse the last composited canvas and
     // projected positions until the observer, simulation or camera changes.
     const key=playing || view.capture?null:[frame.t,frame.revision,width,height,devicePixelRatio,
-      cx,cy,zoom,tracking,focus?.id,hover?.a?.id,options.resources,view.yaw,view.pitch,view.cinema,
+      cx,cy,zoom,tracking,focus?.id,hover?.a?.id,options.resources,options.labels,view.iso,view.layout,view.yaw,view.pitch,view.cinema,
       view.quality,view.weather,view.blur,w.agents.length].join('/')
     if(key && still?.key===key && previousWorld===w)return still
     still=null
@@ -80,10 +85,21 @@ export function world3D(canvas,view){
       const center=position(focus,actors.get('v'+focus.id))
       cx=center.x;cy=center.z
     }
-    const tier=qualityNames.indexOf(view.quality),level=levels[tier]
+    // Both projections use one WebGL context, scene and stream of terrain.
+    // Keep the resident models and buffers alive when changing lenses.
+    const lens=view.iso?parallel:perspective
+    if(camera!==lens){
+      camera=lens
+      post.setCamera(camera)
+    }
+    const projection=view.iso?'orthographic':'perspective'
+    if(canvas.dataset.projection!==projection)canvas.dataset.projection=projection
+    const tier=qualityNames.indexOf(view.quality),profile=levels[tier]
     const pitch=view.pitch*PI/180,aspect=width/height
-    const length=790*clamp(1.34/aspect,1,1.58)/zoom
-    dist=length/(2*Math.tan(camera.fov*PI/360))
+    const iso=view.iso && frameIsometric(camera,width,height,frame.mapScale,pitch,view.layout)
+    const length=iso?height/frame.mapScale:790*clamp(1.34/aspect,1,1.58)/zoom
+    const level=iso && iso.reach>profile.radius?{...profile,radius:iso.reach}:profile
+    dist=iso?iso.distance:length/(2*Math.tan(camera.fov*PI/360))
     // At the atlas limit a Float32 step is 64 units. Subtract a nearby
     // origin in double precision before baking any vertex or instance.
     if(Math.max(Math.abs(cx-origin.x),Math.abs(cy-origin.z))>16384 ||
@@ -92,11 +108,12 @@ export function world3D(canvas,view){
       cast.position.copy(origin).negate()
       land.clear()
     }
-    target.set(cx-origin.x,Math.max(0,groundY(w,cx,cy))+(zoom>2?34:26),cy-origin.z)
+    const lift=iso?(tracking?34:0):(zoom>2?34:26)
+    target.set(cx-origin.x,Math.max(0,groundY(w,cx,cy))+lift,cy-origin.z)
     camera.position.set(sin(view.yaw)*cos(pitch),sin(pitch),cos(view.yaw)*cos(pitch)).multiplyScalar(dist).add(target)
     camera.position.y=Math.max(target.y+3,camera.position.y,groundY(w,camera.position.x+origin.x,camera.position.z+origin.z)+17)
     camera.lookAt(target)
-    camera.aspect=aspect
+    if(!iso)camera.aspect=aspect
     camera.near=clamp(dist*.009,1.1,10)
     camera.far=dist+level.radius+860
     camera.updateProjectionMatrix()
@@ -114,7 +131,7 @@ export function world3D(canvas,view){
     animateTerrain(t,target)
     sky.update(target,dist,t,tier,level.radius,view.weather)
     weather.update(view.weather,t,sky.uniforms.sunUp.value,target,height)
-    const radius=Math.min(level.mid+120,Math.max(819,length*1.52))
+    const radius=iso?iso.reach:Math.min(level.mid+120,Math.max(819,length*1.52))
     const {nodes,camps,beasts}=preview(w,cx-radius,cy-radius,cx+radius,cy+radius)
     const targets=[],labels=[],unit=clamp(height/length*2.4,.85,5.5)
     const tmp=new T.Sphere(p,100)
@@ -129,11 +146,12 @@ export function world3D(canvas,view){
       z-=origin.z
       p.set(x,y,z).applyMatrix4(camera.matrixWorldInverse)
       if(p.z>=-camera.near)return {x:-Infinity,y:0,w:0,h:0}
-      const scale=height*.5*camera.projectionMatrix.elements[5]/Math.max(1,-p.z)
+      const vertical=height*.5*camera.projectionMatrix.elements[5]/(iso?1:Math.max(1,-p.z))
+      const scale=iso?frame.mapScale:vertical
       p.applyMatrix4(camera.projectionMatrix)
       const sx=(1+p.x)*width/2,feet=(1-p.y)*height/2
       p.set(x,y+h,z).applyMatrix4(vp)
-      const top=Math.min(feet,(1-p.y)*height/2)-depth*scale*sin(pitch)
+      const top=Math.min(feet,(1-p.y)*height/2)-depth*vertical*sin(pitch)
       const high=clamp(Math.max(r*.76*scale,feet-top),18,height*1.5)
       return {x:sx,y:feet,w:clamp(r*scale,20,width*1.3),h:high}
     }
@@ -179,7 +197,8 @@ export function world3D(canvas,view){
       const {x,z}=position(a,rig)
       if(!rig){
         rig=beast?beast3D(a.type):villager3D(a.id)
-        cast.add(rig.root)
+        const group=beast?cast:residents
+        group.add(rig.root)
         actors.set(key,rig)
       }
       const root=rig.root,y=at(x,z)
@@ -226,7 +245,8 @@ export function world3D(canvas,view){
       renderer.capabilities.maxTextureSize/Math.max(width,height))
     const water=visible(182,500,630)||nodes.some(n=>n.type==='fish' && visible(n.x,n.y,200))
     renderer.shadowMap.needsUpdate=true
-    post.draw(Math.round(width*scale),Math.round(height*scale),tier,dist,water,view.blur)
+    const showHidden=iso && !view.cinema && !view.capture && labels.length && (options.labels || focus || hover?.a)
+    post.draw(Math.round(width*scale),Math.round(height*scale),tier,dist,water,view.blur,showHidden?residents:null)
     if(shaderError)throw shaderError
     if(previous!==tier){
       canvas.dataset.quality=qualityNames[tier]

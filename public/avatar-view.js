@@ -1,17 +1,20 @@
 import {$,icon,refreshArtwork} from './ui.js'
 import {roster} from './roster.js'
 import {drawAvatar} from './avatars.js'
-import {worldStyle,landscape,setAvatarStyle,northFaces} from './appearance.js'
+import {worldStyle,is3DStyle,landscape,setAvatarStyle,northFaces} from './appearance.js'
 import {artist} from './illustration.js'
 import {expressionFor} from './experience.js'
 
-const styles=['pixel','detailed','3d']
+const styles=[
+  ['pixel','2D – Pixel'],['detailed','2D – Detailed'],
+  ['3d','3D – North'],['iso','3D – Isometric']
+]
 const turns=['down','right','up','left']
 function choices(world=false){
   return `<div id="avatarStyles" role="group" aria-label="World art style">
-    ${styles.map((style,i)=>`<button data-style="${style}" aria-pressed="${style===worldStyle()}">
+    ${styles.map(([style,name])=>`<button data-style="${style}" aria-pressed="${style===worldStyle()}">
       <canvas width="${world?480:168}" height="${world?240:184}" aria-hidden="true"></canvas>
-      <span>${['2D – Pixel','2D – Detailed','3D – North'][i]}</span><i>${icon('tick',14)}</i>
+      <span>${name}</span><i>${icon('tick',14)}</i>
     </button>`).join('')}
   </div>`
 }
@@ -24,7 +27,7 @@ function compare(index){
   for(const button of $('avatarStyles').children){
     const c=button.querySelector('canvas'),ctx=c.getContext('2d')
     const style=button.dataset.style
-    if(style==='3d'){
+    if(is3DStyle(style)){
       const preview=new Image()
       const world=button.closest('.avatar-setting')
       preview.onload=()=>{
@@ -36,7 +39,7 @@ function compare(index){
           ctx.drawImage(preview,(index%10)*size,0,size,size,0,16,c.width,c.width)
         }
       }
-      preview.src=world?'north.png':northFaces(index)
+      preview.src=world?(style==='iso'?'isometric.png':'north.png'):northFaces(index)
       continue
     }
     const pose={time:-(index*.317)}
@@ -159,7 +162,7 @@ export function avatarStudio(w,id,options,save,showDialog,back){
   function paint(now=performance.now()){
     const current=people[slot]
     const time=reduced && mode!=='walk'?0:(now-start)/1000
-    if(worldStyle()==='3d'){
+    if(is3DStyle()){
       if(!loader)loader=import('./figure3d.js').then(({portraitStage})=>{
         if(canvas.isConnected && $('modal').open){studio=portraitStage();paint()}
       }).catch(()=>{})

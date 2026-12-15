@@ -26,6 +26,12 @@ export function weather3D(scene){
         varying float alpha;
         void main(){
           vec3 size=vec3(2080.,706.,2080.);
+          vec3 back=vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]);
+          if(isOrthographic){
+            float halfWidth=1./projectionMatrix[0][0];
+            float halfDepth=1./(projectionMatrix[1][1]*max(.4,back.y));
+            size.xz=vec2(max(size.x,2.55*length(vec2(halfWidth,halfDepth))));
+          }
           vec3 loc=position*size;
           #ifdef SNOW
             loc.y-=second*(29.+drop.x*22.);
@@ -35,17 +41,22 @@ export function weather3D(scene){
             loc.y-=second*(515.+drop.x*110.);
             loc.x+=second*91.;
           #endif
-          loc.xz=mod(loc.xz-around.xz+size.xz*.5,size.xz)-size.xz*.5;
-          float edge=1.-smoothstep(740.,1040.,length(loc.xz));
-          loc.xz+=around.xz;
           loc.y=mod(loc.y,size.y);
+          // Wrap each layer around its own intersection with the centre ray
+          // so rain remains visible all the way to the map corners.
+          vec2 center=around.xz;
+          if(isOrthographic)center+=back.xz*(loc.y-around.y)/max(.4,back.y);
+          loc.xz=mod(loc.xz-center+size.xz*.5,size.xz)-size.xz*.5;
+          float edge=1.-smoothstep(isOrthographic?.79:.71154,1.,2.*length(loc.xz)/size.x);
+          loc.xz+=center;
           #ifndef SNOW
             loc+=drop.y*vec3(2.,-12.,-.45);
           #endif
           vec4 mv=viewMatrix*vec4(loc,1.);
           float fade=smoothstep(0.,18.,loc.y)*(1.-smoothstep(535.,706.,loc.y))*smoothstep(60.,180.,-mv.z);
           #ifdef SNOW
-            gl_PointSize=clamp(screenHeight*(.54+drop.x*1.1)/max(1.,-mv.z),1.,7.);
+            float sizeScale=isOrthographic?.8*projectionMatrix[1][1]:1./max(1.,-mv.z);
+            gl_PointSize=clamp(screenHeight*(.54+drop.x*1.1)*sizeScale,1.,7.);
             alpha=fade*edge*(.16+.63*drop.x);
           #else
             alpha=fade*edge*(.05+.19*drop.x);

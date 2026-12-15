@@ -1,6 +1,6 @@
 import {roster} from './roster.js'
 import {createWorld,addAgent,removeAgent,step,clock,promptFor} from './sim.js'
-import {setAvatarStyle,worldStyle} from './appearance.js'
+import {setAvatarStyle,is3DStyle} from './appearance.js'
 import {avatarSetting,bindAvatarSetting,avatarStudio} from './avatar-view.js'
 import {$,esc,headerSymbol,icon,pixel,stamp,toast} from './ui.js'
 import {totals,sample,showRoster,updateRoster,detail,insights,eventRow} from './panels.js'
@@ -633,7 +633,7 @@ function frame(now) {
     }
   }
   if(now-hud>=180 || panelDirty){refresh();hud=now}
-  if(!document.hidden && (worldStyle()==='3d' || now-painted>=1000/48)){
+  if(!document.hidden && (is3DStyle() || now-painted>=1000/48)){
     scene.render(w.time,!paused && !$('modal').open,accumulator,revision)
     painted=now
   }

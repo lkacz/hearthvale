@@ -12,6 +12,16 @@ The [renderer](public/renderer3d.js) streams [terrain](public/terrain3d.js) arou
 
 The local [Three.js distribution](public/three-license.txt) loads on demand in 3D. After installing development dependencies with `npm ci`, run `node tools/vendor-three.mjs` to refresh it from the pinned package. Run `node tools/render-north.mjs` with Playwright Chromium installed to render the settings preview and portrait sheets from the game models. Each sheet covers ten costumes and four expressions.
 
+## 3D – Isometric
+
+| Map layout | Classic isometric |
+| --- | --- |
+| [![North-up isometric map](docs/isometric.jpg)](docs/isometric.jpg) | [![Diagonal isometric map](docs/isometric-classic.jpg)](docs/isometric-classic.jpg) |
+
+Both cameras use the same terrain, villagers and lighting as North. The [orthographic projection](public/isometric3d.js) keeps the size of objects constant from the foreground to the far bank. Map layout compensates for the foreshortening of the ground, which keeps the screen positions of roads and doorsteps aligned with the two 2D views. Classic projects the ground axes at 30° to the horizontal and gives all three axes equal scale.
+
+Run `node tools/render-north.mjs --iso-only` to refresh the isometric swatch.
+
 ## Two 2D views of the same world
 
 Both screenshots show the same test village with a mill, a bakery and a greenhouse. The landscape, houses and actors keep their world coordinates when you switch styles.

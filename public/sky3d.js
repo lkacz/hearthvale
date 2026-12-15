@@ -3,17 +3,20 @@ import {lamps} from './kit3d.js'
 
 import {noise3D} from './sky-noise3d.js'
 
-// The sky stays centred for both the observer and the camera reflected in the river.
-// Its bottom edge meets the same atmospheric colour as the far terrain.
+// Fill the whole background, including the reflected view in the river.
+// In parallel projection the sky has one direction across the entire map.
 function skydome(shared){
   const material=new T.ShaderMaterial({
-    uniforms:shared,side:T.BackSide,depthWrite:false,
+    uniforms:shared,depthWrite:false,
     vertexShader:`
       varying vec3 vRay;
       void main(){
-        vRay=position;
-        vec4 clip=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);
-        gl_Position=clip.xyww;
+        vec3 ray=vec3(0.,0.,-1.);
+        if(!isOrthographic){
+          ray.xy=(position.xy+projectionMatrix[2].xy)/vec2(projectionMatrix[0][0],projectionMatrix[1][1]);
+        }
+        vRay=ray*mat3(viewMatrix);
+        gl_Position=vec4(position.xy,1.,1.);
       }`,
     fragmentShader:`
       varying vec3 vRay;
@@ -75,7 +78,9 @@ function skydome(shared){
         gl_FragColor=vec4(mix(haze,color,smoothstep(-.03,.08,h)),1.);
       }`
   })
-  const sky=new T.Mesh(new T.SphereGeometry(10,32,16),material)
+  const screen=new T.BufferGeometry()
+  screen.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3))
+  const sky=new T.Mesh(screen,material)
   sky.frustumCulled=false
   sky.renderOrder=-500
   return sky
@@ -98,6 +103,8 @@ export function atmosphere3D(scene){
   const {sin,cos,PI}=Math
   const soft=x=>{x=T.MathUtils.clamp(x,0,1);return x*x*(3-2*x)}
   const tmp=new T.Color()
+  let camera
+  function setCamera(next){camera=next}
   function paint(color,night,noon,evening,day,warm){
     color.set(night).lerp(tmp.set(noon),day).lerp(tmp.set(evening),warm)
   }
@@ -123,8 +130,19 @@ export function atmosphere3D(scene){
     paint(scene.fog.color,0x2d4556,0xa9bbc0,0xf5a169,day,warm)
     if(weather)scene.fog.color.lerp(tmp.set(weather===1?0x536874:0xacbbc5).multiplyScalar(day*.8+.2),.73)
     uniforms.haze.value.copy(scene.fog.color)
-    scene.fog.near=dist*.82+40
-    scene.fog.far=dist+(reach-270)*(weather?.68:1)
+    let span=Math.min(1520,Math.max(360,dist*.94))
+    if(camera?.isOrthographicCamera){
+      // Map scale comes from the projected ground, independent of how far
+      // the camera was moved back for clearance above the terrain.
+      const m=camera.projectionMatrix.elements
+      const width=2/m[0],height=2/m[5],slope=Math.max(.4,camera.matrixWorld.elements[9])
+      span=T.MathUtils.clamp(.5*Math.hypot(width,height/slope)+80,300,Math.min(2560,reach+100))
+      scene.fog.near=dist+.04*height
+      scene.fog.far=dist+Math.max(height*2.65,reach*.9)*(weather?.8:1)
+    }else{
+      scene.fog.near=dist*.82+40
+      scene.fog.far=dist+(reach-270)*(weather?.68:1)
+    }
     paint(ambient.color,0x81b3dc,0xc3e1ff,0xc2bed8,day,warm*.7)
     paint(ambient.groundColor,0x746081,0xb79471,0xad6d5f,day,warm)
     ambient.intensity=.68+day*.43
@@ -142,11 +160,10 @@ export function atmosphere3D(scene){
       sun.shadow.mapSize.set(n,n)
     }
     const shadow=sun.shadow.camera
-    const span=Math.min(1520,Math.max(360,dist*.94))
     Object.assign(shadow,{left:-span,right:span,top:span,bottom:-span,near:100,far:5600})
     shadow.updateProjectionMatrix()
     sun.target.position.copy(target)
     sun.position.copy(target).addScaledVector(direction,2800)
   }
-  return {uniforms,update,sun,dispose(){sun.shadow.dispose();sky.geometry.dispose();sky.material.dispose()}}
+  return {uniforms,update,setCamera,sun,dispose(){sun.shadow.dispose();sky.geometry.dispose();sky.material.dispose()}}
 }

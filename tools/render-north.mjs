@@ -11,7 +11,7 @@ try{
   page.on('console',m=>{if(m.type()==='error')console.error(m.text())})
   await page.route('**/stage',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Studio</title>'}))
   await page.goto('http://127.0.0.1:'+server.address().port+'/stage')
-  const images=await page.evaluate(async()=>{
+  const images=await page.evaluate(async isoOnly=>{
     function canvas(width,height){
       const element=document.createElement('canvas')
       element.width=width
@@ -22,34 +22,46 @@ try{
     const {world3D}=await import('/renderer3d.js')
     const {createWorld}=await import('/sim.js')
     const {northFaces}=await import('/appearance.js')
-    const portraits=portraitStage(),square=canvas(256,256),size=96,atlas=canvas(10*size,4*size)
     const pages={}
-    atlas.imageSmoothingQuality='high'
-    for(let start=0;start<100;start+=10){
-      atlas.clearRect(0,0,size*10,size*4)
-      for(let id=start;id<start+10;id++){
-        for(const [j,expression] of ['','happy','sad','shocked'].entries()){
-          portraits.render(square,id,.31,{expression,time:1-id*.317},'face')
-          atlas.drawImage(square.canvas,id%10*size,j*size,size,size)
+    if(!isoOnly){
+      const portraits=portraitStage(),square=canvas(256,256),size=96,atlas=canvas(10*size,4*size)
+      atlas.imageSmoothingQuality='high'
+      for(let start=0;start<100;start+=10){
+        atlas.clearRect(0,0,size*10,size*4)
+        for(let id=start;id<start+10;id++){
+          for(const [j,expression] of ['','happy','sad','shocked'].entries()){
+            portraits.render(square,id,.31,{expression,time:1-id*.317},'face')
+            atlas.drawImage(square.canvas,id%10*size,j*size,size,size)
+          }
         }
+        pages[northFaces(start)]=atlas.canvas.toDataURL()
       }
-      pages[northFaces(start)]=atlas.canvas.toDataURL()
+      portraits.dispose()
     }
-    portraits.dispose()
     const c=document.createElement('canvas')
-    const studio=world3D(c,{yaw:.28,pitch:19,quality:'high',cinema:true,blur:false})
+    const {isoViews}=await import('/isometric3d.js')
+    const view={yaw:.28,pitch:19,quality:'high',cinema:true,blur:false}
+    const studio=world3D(c,view)
     const world=createWorld({count:10,seed:77,discovery:true})
     const frame={world,t:175,width:960,height:480,cx:776,cy:331,zoom:1.75,options:{resources:true}}
     const picture=canvas(480,240)
-    for(let i=0;i<64;i++){
-      studio.render(frame,.016)
-      if(c.dataset.ready==='true')break
-    }
     picture.imageSmoothingQuality='high'
-    picture.drawImage(c,0,0,480,240)
+    function render(name){
+      for(let i=0;i<128;i++){
+        studio.render(frame,.016)
+        if(c.dataset.ready==='true')break
+      }
+      if(c.dataset.ready!=='true')throw Error('Incomplete preview '+name)
+      picture.drawImage(c,0,0,480,240)
+      pages[name]=picture.canvas.toDataURL()
+    }
+    if(!isoOnly)render('north.png')
+    Object.assign(view,isoViews.map,{iso:true})
+    Object.assign(frame,{t:0,cx:776,cy:266,mapScale:.74})
+    render('isometric.png')
     studio.dispose()
-    return {'north.png':picture.canvas.toDataURL(),...pages}
-  })
+    return pages
+  },process.argv.includes('--iso-only'))
   for(const [name,image] of Object.entries(images))
     await writeFile(new URL('../public/'+name,import.meta.url),Buffer.from(image.split(',')[1],'base64'))
 }finally{

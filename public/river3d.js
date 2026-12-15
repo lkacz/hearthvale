@@ -11,6 +11,8 @@ const vertexShader=`
 const readDepth=`
   uniform sampler2D depthMap;
   uniform mat4 unproject;
+  // Width and height in view units, or zero for perspective.
+  uniform vec2 orthoSize;
   varying vec2 coord;
   vec3 fromDepth(vec2 uv,float z){
     vec4 pos=unproject*vec4(uv*2.-1.,z*2.-1.,1.);
@@ -27,13 +29,16 @@ const surfaceShader=`
   uniform float sunUp,time,reflection,quality,weather;
   uniform vec2 fogRange,pixel;
   const float waterY=${surface.toFixed(1)};
+  vec3 rayAt(vec3 world){
+    return orthoSize.y>0.?-cameraWorld[2].xyz:normalize(world-eye);
+  }
   float ambient(vec3 p){
     vec3 n=normalize(cross(dFdx(p),dFdy(p)));
     float total=0.;
-    float radius=clamp(14./(-p.z),pixel.y*3.,.045);
+    float radius=clamp(orthoSize.y>0.?11./orthoSize.y:14./(-p.z),pixel.y*3.,.045);
     float phi=hash(floor(coord/pixel))*.55;
     int count=quality>1.5?16:8;
-    vec2 aspect=vec2(pixel.x/pixel.y,1.);
+    vec2 aspect=vec2(orthoSize.y>0.?orthoSize.y/orthoSize.x:pixel.x/pixel.y,1.);
     vec2 arm=vec2(cos(phi),sin(phi));
     for(int i=0;i<16;i++){
       if(i>=count)break;
@@ -48,10 +53,10 @@ const surfaceShader=`
   // Two independently moving ripple fields. Shore depth and refraction are
   // taken from the actual riverbed and rocks, including procedural ponds.
   vec3 river(vec3 base,vec3 world,vec3 p){
-    vec3 ray=normalize(world-eye);
-    float dist=(waterY-eye.y)/min(-.0001,ray.y);
-    vec3 hit=eye+dist*ray;
+    vec3 ray=rayAt(world);
     float depth=waterY-world.y;
+    // Trace backwards from the bed. Parallel rays have different origins.
+    vec3 hit=world+ray*(depth/min(-.0001,ray.y));
     float deep=smoothstep(.15,12.,depth);
     vec2 u=hit.xz*vec2(.045,.094);
     float a=folds(u+time*vec2(.19,-.45));
@@ -65,6 +70,7 @@ const surfaceShader=`
     }
     vec3 normal=normalize(vec3(a-.49,3.8,b-.47));
     vec2 drift=vec2(a-.5,b-.5)*vec2(.022,.048)*deep;
+    if(orthoSize.y>0.)drift*=clamp(vec2(850.,600.)/orthoSize,.2,2.);
     vec2 refractUV=coord+drift*.51;
     vec3 below=(cameraWorld*vec4(positionAt(refractUV),1.)).xyz;
     vec3 bottom=below.y<waterY?texture2D(raw,refractUV).rgb:base;
@@ -86,9 +92,10 @@ const surfaceShader=`
   // Integrate a moving low bank of fog along each sight line. The air
   // stays clear around the observer and thickens close to wet ground.
   vec3 air(vec3 color,vec3 world,vec3 p){
-    float reach=length(p);
-    vec3 ray=(world-eye)/reach;
-    float top=clamp((eye.y-98.)/max(-ray.y,.001),0.,reach);
+    float reach=orthoSize.y>0.?-p.z:length(p);
+    vec3 ray=rayAt(world);
+    float originY=orthoSize.y>0.?world.y-ray.y*reach:eye.y;
+    float top=clamp((originY-98.)/max(-ray.y,.001),0.,reach);
     float stride=min(reach-top,1000.)*.125;
     float scatter=0.;
     vec2 flow=vec2(time*.013,0.);
@@ -119,16 +126,24 @@ const surfaceShader=`
       vec3 dx=dFdx(world),dy=dFdy(world);
       vec3 n=normalize(cross(dx,dy));
       float c=folds(world.xz*.028);
-      float level=smoothstep(.57,1.,n.y)*(1.-smoothstep(50.,155.,world.y));
       // Avoid isolated wet glints at discontinuities in the depth buffer.
-      level*=1.-smoothstep(3.,10.,max(length(dx),length(dy)));
-      if(weather>1.5){
+      float continuous=1.-smoothstep(3.,10.,max(length(dx),length(dy)));
+      float level=smoothstep(.57,1.,n.y)*(1.-smoothstep(50.,155.,world.y))*continuous;
+      if(weather>1.5 && orthoSize.y>0.){
+        // Keep the shadows under the canopy readable from high above.
+        float luma=dot(color,vec3(.2126,.7152,.0722));
+        float cover=smoothstep(.13,.68,c)*(1.-.62*smoothstep(22.,132.,world.y));
+        float pile=smoothstep(.35,1.,n.y)*continuous;
+        vec3 snow=haze*(.17+1.55*sqrt(max(0.,luma)))*(.7+sunUp*.73);
+        color=mix(color,snow,(.08+.48*pile)*cover);
+      }else if(weather>1.5){
         float powder=level*smoothstep(.24,.57,c)*.74;
         color=mix(color,mix(color,haze,.92)*(.83+sunUp*.5),powder);
       }else{
         float wet=smoothstep(.4,.7,c)*level;
-        vec3 r=reflect(normalize(world-eye),n);
-        vec3 gloss=haze*(.19+pow(1.-clamp(-dot(normalize(world-eye),n),0.,1.),3.));
+        vec3 ray=rayAt(world);
+        vec3 r=reflect(ray,n);
+        vec3 gloss=haze*(.19+pow(1.-clamp(-dot(ray,n),0.,1.),3.));
         gloss+=lightColor*pow(max(0.,dot(r,lightDir)),64.);
         color=color*(.87+.13*(1.-level))+wet*gloss*.72;
       }
@@ -152,12 +167,17 @@ const glowShader=`
 const gradeShader=`
   ${readDepth}
   uniform sampler2D lit,l1,l2,l3,l4;
+  uniform sampler2D figures,figureDepth;
+  uniform float figureRange;
   uniform float focus,blur,quality,shafts;
   uniform vec2 pixel,sunAt;
   uniform vec3 lightColor;
+  float defocus(float z){
+    return abs(z-focus)/(orthoSize.y>0.?orthoSize.y:max(.001,z));
+  }
   vec3 lens(vec3 c){
     float z=-positionAt(coord).z;
-    float coc=abs(z-focus)/max(.001,z);
+    float coc=defocus(z);
     float radius=smoothstep(.085,.97,coc);
     if(radius<.01)return c;
     vec3 sum=c;
@@ -167,7 +187,7 @@ const gradeShader=`
       v=mat2(-.737,.675,-.675,-.737)*v;
       vec2 uv=coord+v*pixel*radius*9.*sqrt((float(i)+1.)/16.);
       float offset=-fromDepth(uv,textureLod(depthMap,uv,0.).r).z;
-      float w=smoothstep(.04,.28,abs(offset-focus)/max(.01,offset));
+      float w=smoothstep(.04,.28,defocus(offset));
       sum+=textureLod(lit,uv,0.).rgb*w;
       weights+=w;
     }
@@ -199,6 +219,20 @@ const gradeShader=`
     float l=dot(c,vec3(.2126,.7152,.0722));
     c=mix(vec3(l),c,.89)+vec3(.002,.006,.008)*(1.-l);
     c*=mix(vec3(.89,1.,1.04),vec3(1.11,1.01,.92),smoothstep(.04,.62,l));
+    // The map stays readable under roofs and tree crowns. Only reveal
+    // the parts hidden well behind other geometry, using the costume dye.
+    if(figureRange>0.){
+      float actor=texture2D(figureDepth,coord).r;
+      float gap=(actor-texture2D(depthMap,coord).r)*figureRange;
+      if(actor<1. && gap>9.){
+        vec2 s=1./vec2(textureSize(figureDepth,0));
+        float edge=max(max(texture2D(figureDepth,coord+vec2(s.x,0.)).r,texture2D(figureDepth,coord-vec2(s.x,0.)).r),
+                       max(texture2D(figureDepth,coord+vec2(0.,s.y)).r,texture2D(figureDepth,coord-vec2(0.,s.y)).r));
+        vec3 dye=texture2D(figures,coord).rgb;
+        vec3 trace=mix(.074+1.25*dye,vec3(1.,.79,.44),step(.99999,edge));
+        c=mix(c,trace,.75*smoothstep(9.,25.,gap));
+      }
+    }
     gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
   }`
@@ -217,14 +251,16 @@ function reflectCamera(camera,other){
   const plane=new T.Plane(new T.Vector3(0,1,0),-surface).applyMatrix4(other.matrixWorldInverse)
   const clip=new T.Vector4(...plane.normal,plane.constant)
   const p=other.projectionMatrix.elements
-  const q=new T.Vector4((Math.sign(clip.x)+p[8])/p[0],(Math.sign(clip.y)+p[9])/p[5],-1,(1+p[10])/p[14])
+  // Unproject the far corner and replace row three relative to row four.
+  // The fourth row differs for perspective and orthographic cameras.
+  const q=new T.Vector4(Math.sign(clip.x),Math.sign(clip.y),1,1).applyMatrix4(other.projectionMatrixInverse)
   clip.multiplyScalar(2/clip.dot(q))
-  p[2]=clip.x;p[6]=clip.y;p[10]=clip.z+1;p[14]=clip.w
+  p[2]=clip.x-p[3];p[6]=clip.y-p[7];p[10]=clip.z-p[11];p[14]=clip.w-p[15]
   other.projectionMatrixInverse.copy(other.projectionMatrix).invert()
 }
 
 export function compositor(renderer,scene,camera,atmosphere){
-  const mirrorCamera=new T.PerspectiveCamera()
+  const perspectiveMirror=new T.PerspectiveCamera(),orthoMirror=new T.OrthographicCamera()
   const drawCamera=new T.OrthographicCamera()
   const screen=new T.BufferGeometry()
   screen.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3))
@@ -239,21 +275,33 @@ export function compositor(renderer,scene,camera,atmosphere){
   const hdr=renderer.extensions.has('EXT_color_buffer_float')
   const target=(depthBuffer=false)=>new T.WebGLRenderTarget(1,1,{depthBuffer,type:hdr?T.HalfFloatType:T.UnsignedByteType})
   const raw=target(true),mirror=target(true),lit=target(),pyramid=[target(),target(),target(),target()]
+  const figures=new T.WebGLRenderTarget(1,1)
+  const dye=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
+  figures.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType)
   raw.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType)
   const v=value=>({value})
-  const u={...atmosphere.uniforms,eye:v(camera.position),cameraWorld:v(camera.matrixWorld),unproject:v(camera.projectionMatrixInverse),
+  const u={...atmosphere.uniforms,eye:v(null),cameraWorld:v(null),unproject:v(null),orthoSize:v(new T.Vector2()),
+    figures:v(figures.texture),figureDepth:v(figures.depthTexture),figureRange:v(0),
     fogRange:v(new T.Vector2()),pixel:v(new T.Vector2()),sunAt:v(new T.Vector2()),shafts:v(0),
     raw:v(raw.texture),depthMap:v(raw.depthTexture),mirror:v(mirror.texture),reflection:v(0),quality:v(0),
     source:v(null),stepSize:v(new T.Vector2()),extract:v(0),focus:v(0),blur:v(0),lit:v(lit.texture),
     l1:v(pyramid[0].texture),l2:v(pyramid[1].texture),l3:v(pyramid[2].texture),l4:v(pyramid[3].texture)}
   const surfacePass=shader(surfaceShader,u),glow=shader(glowShader,u),grade=shader(gradeShader,u)
   const scratch=new T.Vector3()
+  function setCamera(next){
+    camera=next
+    u.eye.value=next.position
+    u.cameraWorld.value=next.matrixWorld
+    u.unproject.value=next.projectionMatrixInverse
+    atmosphere.setCamera(next)
+  }
+  setCamera(camera)
   function apply(material,dest){
     renderer.setRenderTarget(dest)
     pass.material=material
     renderer.render(pass,drawCamera)
   }
-  function draw(width,height,tier,distance,withWater,blur){
+  function draw(width,height,tier,distance,withWater,blur,residents){
     const size=renderer.getSize(new T.Vector2())
     if(size.x!==width || size.y!==height)renderer.setSize(width,height,false)
     const samples=Math.min(renderer.capabilities.maxSamples,[0,2,4][tier])
@@ -261,6 +309,10 @@ export function compositor(renderer,scene,camera,atmosphere){
     raw.setSize(width,height)
     lit.setSize(width,height)
     u.pixel.value.set(1/width,1/height)
+    if(camera.isOrthographicCamera){
+      const m=camera.projectionMatrix.elements
+      u.orthoSize.value.set(2/m[0],2/m[5])
+    }else u.orthoSize.value.set(0,0)
     u.fogRange.value.set(scene.fog.near,scene.fog.far)
     u.focus.value=distance
     u.quality.value=tier
@@ -276,6 +328,7 @@ export function compositor(renderer,scene,camera,atmosphere){
     if(u.reflection.value){
       const res=tier===2?.65:.37
       mirror.setSize(Math.ceil(width*res),Math.ceil(height*res))
+      const mirrorCamera=camera.isOrthographicCamera?orthoMirror:perspectiveMirror
       reflectCamera(camera,mirrorCamera)
       renderer.setRenderTarget(mirror)
       renderer.render(scene,mirrorCamera)
@@ -292,14 +345,30 @@ export function compositor(renderer,scene,camera,atmosphere){
         last=level
       }
     }
-    const sun=scratch.copy(u.lightDir.value).transformDirection(camera.matrixWorldInverse)
-    const front=-sun.z
-    sun.applyMatrix4(camera.projectionMatrix)
-    u.sunAt.value.set(sun.x*.5+.5,sun.y*.5+.5)
-    u.shafts.value=tier===2 && front>.1?1-T.MathUtils.smoothstep(Math.max(Math.abs(sun.x),Math.abs(sun.y)),1.,1.3):0
+    // Parallel light rays have no vanishing point in the map projection.
+    u.shafts.value=0
+    if(tier===2 && camera.isPerspectiveCamera){
+      const sun=scratch.copy(u.lightDir.value).transformDirection(camera.matrixWorldInverse)
+      if(sun.z<-.1){
+        sun.applyMatrix4(camera.projectionMatrix)
+        u.sunAt.value.set(sun.x*.5+.5,sun.y*.5+.5)
+        u.shafts.value=1-T.MathUtils.smoothstep(Math.max(Math.abs(sun.x),Math.abs(sun.y)),1.,1.3)
+      }
+    }
+    u.figureRange.value=0
+    if(residents){
+      // The unlit pass needs at most one sample per display pixel.
+      const ratio=Math.min(1,Math.sqrt(2100000/(width*height)))
+      figures.setSize(Math.ceil(width*ratio),Math.ceil(height*ratio))
+      renderer.setRenderTarget(figures)
+      residents.overrideMaterial=dye
+      renderer.render(residents,camera)
+      residents.overrideMaterial=null
+      u.figureRange.value=camera.far-camera.near
+    }else if(!camera.isOrthographicCamera)figures.setSize(1,1)
     apply(grade,null)
   }
-  return {draw,dispose(){
-    for(const a of [raw,mirror,lit,...pyramid,screen,...shaders])a.dispose()
+  return {draw,setCamera,dispose(){
+    for(const a of [raw,mirror,figures,dye,lit,...pyramid,screen,...shaders])a.dispose()
   }}
 }

@@ -3,13 +3,16 @@
 let chosen='pixel'
 // The atlas and flat HUD remain illustrated when the live map uses WebGL.
 export const worldStyle=()=>chosen
+export const is3DStyle=(style=worldStyle())=>style==='3d'||style==='iso'
 // Load another small portrait sheet only as the roster grows. The
 // procedural costumes repeat after the hundredth villager.
 export const northFaces=id=>'northern-faces'+(Math.floor(id/10)%10||'')+'.png'
-export const avatarStyle=()=>chosen==='3d'?'detailed':chosen
-export function setAvatarStyle(value){
-  chosen=value==='3d' || value==='detailed'?value:'pixel'
+export const avatarStyle=()=>is3DStyle()?'detailed':chosen
+export function setAvatarStyle(value='pixel'){
+  chosen=is3DStyle(value) || value==='detailed'?value:'pixel'
   document.documentElement.dataset.avatarStyle=chosen
+  document.documentElement.classList.toggle('illustrated',avatarStyle()==='detailed')
+  document.documentElement.classList.toggle('world-3d',is3DStyle())
   landscape()
   if(chosen==='pixel')pixelCottages()
   return chosen

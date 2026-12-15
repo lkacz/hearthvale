@@ -4,7 +4,7 @@ import {goods} from './pl-economy.js'
 export const messages={
   'World parameters':'Parametry świata','World parameters (P)':'Parametry świata (P)',
   'World art style':'Wygląd świata','Art style for the entire world':'Styl graficzny całego świata',
-  '3D – North':'3D – Północ',
+  '3D – North':'3D – Północ','3D – Isometric':'3D – izometryczna',
   '2D – Pixel':'2D – pikselowa','2D – Detailed':'2D – szczegółowa',
   'View characters':'Obejrzyj postacie','Character preview':'Podgląd postaci',
   'Previous villager':'Poprzedni mieszkaniec','Next villager':'Następny mieszkaniec',

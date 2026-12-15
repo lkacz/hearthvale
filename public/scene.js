@@ -1,4 +1,4 @@
-import {landscape,avatarStyle,worldStyle} from './appearance.js'
+import {landscape,avatarStyle,worldStyle,is3DStyle as is3d} from './appearance.js'
 import {orbitControls} from './orbit3d.js'
 import {glint,lightWorld} from './illustrated-light.js'
 import {drawIcon} from './sprites.js'
@@ -127,12 +127,11 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
   let drag=null,hover=null,tracking=false,targets=[],lastMove=0
   const touch=new Map()
   const orbit=orbitControls(options,save,z=>{zoom=z;bound()},reset)
-  const is3d=()=>worldStyle()==='3d'
   const screenX=x=>(x-cx)*scale+width/2
   const screenY=y=>(y-cy)*scale+height/2
   function bound() {
     const base=Math.max(width/W,height/H)
-    zoom=is3d()?clamp(zoom,.48,10):clamp(zoom,.34,3.8)
+    zoom=clamp(zoom,worldStyle()==='3d'?.48:.34,is3d()?10:3.8)
     scale=zoom*base
   }
   function resize(){
@@ -163,8 +162,8 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
   function follow(active=true) {
     tracking=active
     if(active) {
-      zoom=Math.max(zoom,is3d()?3.4:1.55)
-      if(is3d())orbit.view.pitch=24
+      zoom=Math.max(zoom,worldStyle()==='3d'?3.4:1.55)
+      if(worldStyle()==='3d')orbit.view.pitch=24
       const a=getSelected()
       if(a) {cx=a.x;cy=a.y-34}
       bound()
@@ -195,6 +194,7 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
   })
   canvas.addEventListener('pointerup',e=>{
     touch.delete(e.pointerId)
+    if(drag?.orbit)orbit.snap()
     if(drag && !drag.moved && !drag.orbit) {
       const obj=hit(e.offsetX,e.offsetY)
       if(obj?.a) select(obj.a.id)
@@ -205,7 +205,10 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
     }
     drag=null
   })
-  canvas.addEventListener('pointercancel',e=>{touch.delete(e.pointerId);drag=null})
+  canvas.addEventListener('pointercancel',e=>{
+    if(drag?.orbit)orbit.snap()
+    touch.delete(e.pointerId);drag=null
+  })
   function showNode({node,beast,house,chest,altar,x,y}) {
     const hint=$('hint')
     hint.textContent=altar?'Altar':house?cottageLabel(getWorld(),house):chest?chestLabel(chest):
@@ -222,7 +225,7 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
     if(touch.has(e.pointerId))touch.set(e.pointerId,{x,y})
     if(drag?.pinch && touch.size>1){
       const next=pinch()
-      orbit.turn((next.angle-drag.pinch.angle)*180/Math.PI,(next.y-drag.pinch.y)*.25)
+      if(worldStyle()==='3d')orbit.turn((next.angle-drag.pinch.angle)*180/Math.PI,(next.y-drag.pinch.y)*.25)
       magnify(next.distance/drag.pinch.distance)
       drag.pinch=next
       return
@@ -265,7 +268,7 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
     if(tracking && focus) {cx=focus.x;cy=focus.y-(is3d()?0:34)}
     if(performance.now()-lastMove>2500) $('hint').hidden=true
     ctx.setTransform(ratio,0,0,ratio,0,0)
-    const spatial=orbit.render({world,t,playing,subframe,revision,width,height,cx,cy,zoom,tracking,focus,hover,options})
+    const spatial=orbit.render({world,t,playing,subframe,revision,width,height,cx,cy,zoom,mapScale:scale,tracking,focus,hover,options})
     if(spatial){
       const region=translate(regionAt(world.seed,cx,cy))
       if($('region').textContent!==region)$('region').textContent=region

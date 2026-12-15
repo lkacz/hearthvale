@@ -1,6 +1,6 @@
 import { drawIcon } from './sprites.js'
 import { avatarStyle, avatarPortrait } from './avatars.js'
-import {worldStyle,northFaces} from './appearance.js'
+import {is3DStyle,northFaces} from './appearance.js'
 import { clock } from './sim.js'
 export const $ = id => document.getElementById(id)
 export const esc = val => String(val ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
@@ -57,7 +57,7 @@ function render(key, size, draw) {
   return cache.get(key)
 }
 function portraitSource(id,expression){
-  if(worldStyle()==='3d')return northFaces(id)
+  if(is3DStyle())return northFaces(id)
   const style=avatarStyle()
   const size=style==='detailed'?144:60
   return render(style+'/'+id+'/'+expression,size,ctx=>avatarPortrait(ctx,id,size,expression))

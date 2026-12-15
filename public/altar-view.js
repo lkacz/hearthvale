@@ -1,3 +1,5 @@
+import {avatarStyle} from './appearance.js'
+import {paintShrine,shrineLights} from './illustrated-buildings.js'
 import {bitmap} from './sprites.js'
 import {ALTAR} from './map.js'
 
@@ -92,6 +94,7 @@ function marble(){
 }
 
 export function drawAltar(ctx){
+  if(avatarStyle()==='detailed')return paintShrine(ctx,ALTAR.x,ALTAR.y)
   plate??=marble()
   ctx.save()
   ctx.imageSmoothingEnabled=false
@@ -114,6 +117,7 @@ function light(ctx,x,y,r,rgb,opacity){
 }
 
 export function altarLights(ctx,t,lastAt){
+  if(avatarStyle()==='detailed')return shrineLights(ctx,ALTAR.x,ALTAR.y,t,lastAt)
   const tau=Math.PI*2
   ctx.save()
   ctx.translate(ALTAR.x,ALTAR.y)

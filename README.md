@@ -8,11 +8,11 @@ The website opens in browser demo mode, with an independent village saved in you
 
 Strona uruchamia się w trybie demo bez logowania i zużywania tokenów. Każdy odwiedzający ma własną wioskę. Wybierz **PL**, a następnie **Połącz z Codex**, aby użyć własnej subskrypcji ChatGPT z dostępem do Codex w tej samej wiosce.
 
-## Character style / Wygląd postaci
+## World art style / Wygląd świata
 
-In **World settings → Character style**, switch between **2D – Pixel** (default) and **2D – Detailed**. The browser remembers your choice for the whole village. Click a villager's portrait in their profile to turn the character and preview walking or resting. [Compare all ten villagers](docs/villagers.png).
+In **World settings → World art style**, switch between [**2D – Pixel**](docs/pixel-world.jpg) (default) and [**2D – Detailed**](docs/illustrated-world.jpg). This changes the landscape, atlas, buildings, wildlife, villagers, items and interface together. The browser remembers your choice. You can continue playing the same village. Click a villager's portrait in their profile to turn the character and preview walking or resting. [Compare all ten villagers](docs/villagers.png).
 
-W menu **Ustawienia świata → Wygląd postaci** wybierz **2D – pikselowa** (domyślnie) lub **2D – szczegółowa**. Przeglądarka zapamięta wybór dla całej wioski. Kliknij portret mieszkańca w jego profilu, żeby obrócić postać i zobaczyć, jak chodzi lub odpoczywa. [Porównaj wygląd dziesięciu mieszkańców](docs/villagers.png).
+W menu **Ustawienia świata → Wygląd świata** wybierz [**2D – pikselowa**](docs/pixel-world.jpg) (domyślnie) lub [**2D – szczegółowa**](docs/illustrated-world.jpg). Wybór obejmuje krajobraz, atlas, budynki, zwierzęta, mieszkańców, przedmioty i interfejs. Przeglądarka go zapamięta. Możesz kontynuować grę w tej samej wiosce. Kliknij portret mieszkańca w jego profilu, żeby obrócić postać i zobaczyć, jak chodzi lub odpoczywa. [Porównaj wygląd dziesięciu mieszkańców](docs/villagers.png).
 
 ## Connect Codex
 

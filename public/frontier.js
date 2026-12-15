@@ -1,3 +1,6 @@
+import {avatarStyle} from './appearance.js'
+import {createLandscape} from './illustrated-frontier.js'
+
 // All geometry is derived from world seed and integer chunk address. The
 // simulation copies resource stocks out of this read-only terrain description.
 // Scrolling the camera cannot advance a world or discover resources for an agent.
@@ -250,21 +253,21 @@ const gradients=biomes.map(b=>Array.from({length:64},(_,i)=>
 
 // Sample deterministic noise across tile boundaries. Blending the neighboring
 // palettes along this noisy contour keeps transitions from revealing the grid.
-function noiseField(t,F,seed) {
-  const cells=HALF/F
+function noiseField(t,F,seed,width=HALF) {
+  const cells=width/F
   const grid=new Float32Array((cells+1)*(cells+1))
   for(let y=0;y<=cells;y++)for(let x=0;x<=cells;x++){
     grid[y*(cells+1)+x]=(hash(t.seed+seed,t.cx*cells+x,t.cy*cells+y)>>>8)/16777216
   }
-  const field=new Float32Array(HALF*HALF)
-  for(let y=0;y<HALF;y++){
+  const field=new Float32Array(width*width)
+  for(let y=0;y<width;y++){
     const gy=Math.floor(y/F)
     const v=smooth((y%F)/F)
     for(let gx=0;gx<cells;gx++){
       const i=gy*(cells+1)+gx
       const a=mix(grid[i],grid[i+cells+1],v)
       const b=mix(grid[i+1],grid[i+cells+2],v)
-      for(let x=0;x<F;x++)field[y*HALF+gx*F+x]=mix(a,b,x/F)
+      for(let x=0;x<F;x++)field[y*width+gx*F+x]=mix(a,b,x/F)
     }
   }
   return field
@@ -622,10 +625,15 @@ function tile(seed,cx,cy) {
   tiles.set(t.key,{cx,cy,seed,image})
   return image
 }
+let landscape
+function illustrated(){
+  return landscape??=createLandscape({SIZE,biomes,gradients,randomStream,noiseField,chunk,terrainIndex,entrances,bendAt,inTown})
+}
 export function drawFrontier(ctx,seed,left,top,right,bottom) {
   const x0=Math.floor(left/SIZE),x1=Math.ceil(right/SIZE)
   const y0=Math.floor(top/SIZE),y1=Math.ceil(bottom/SIZE)
   if(x0>=0 && y0>=0 && x1<=3 && y1<=2)return
+  if(avatarStyle()==='detailed')return illustrated().draw(ctx,seed,x0,y0,x1,y1)
   ctx.save()
   ctx.imageSmoothingEnabled=false
   for(let j=y0;j<y1;j++)for(let i=x0;i<x1;i++) {
@@ -637,6 +645,7 @@ export function drawFrontier(ctx,seed,left,top,right,bottom) {
 
 let gateways
 export function drawGateways(ctx) {
+  if(avatarStyle()==='detailed')return illustrated().gates(ctx)
   if(!gateways)gateways=paintGateways()
   ctx.save()
   ctx.imageSmoothingEnabled=false

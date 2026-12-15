@@ -3,15 +3,8 @@ import {artist} from './illustration.js'
 import {head} from './illustrated-heads.js'
 import {outfit} from './illustrated-outfits.js'
 
-// A viewing preference only. The simulation, portraits in journal entries
-// and future generations all use the same persistent resident identity.
-let chosen='pixel'
-export const avatarStyle=()=>chosen
-export function setAvatarStyle(value){
-  chosen=value==='detailed'?'detailed':'pixel'
-  document.documentElement.dataset.avatarStyle=chosen
-  return chosen
-}
+import {avatarStyle} from './appearance.js'
+export {avatarStyle,setAvatarStyle} from './appearance.js'
 
 // Keep the costly head and articulated walking cycle separate. Reuse a head
 // across steps and a body across expressions, mirroring both for left turns.
@@ -82,7 +75,7 @@ function detailed(ctx,index,x,y,unit,state,portrait=false){
   ctx.drawImage(face,-120,-156,240,200)
   ctx.restore()
   if(carry){
-    // Retain the game's exact item symbols. A brass setting keeps them legible
+    // Keep the item symbols visible. A brass setting keeps them legible
     // against every fabric, including when worn on the pack.
     const cx=back?120:side?180:168,cy=(back?202:207)+bob
     ctx.translate(cx,cy)
@@ -90,17 +83,17 @@ function detailed(ctx,index,x,y,unit,state,portrait=false){
     const {e,grad}=artist(ctx)
     e(0,2,34,34,grad(0,-30,0,36,'#65432e','#211d2b'),'#301723',9)
     e(0,0,34,34,null,grad(-15,-29,22,32,'#fff5b2','#ffbc52','#ab4d27'),5)
-    drawIcon(ctx,carrying,-30,-31,60)
+    drawIcon(ctx,carrying,-30,-31,60,'detailed')
   }
   ctx.restore()
 }
 
-export function drawAvatar(ctx,index,x,y,unit=1,pose={},style=chosen){
+export function drawAvatar(ctx,index,x,y,unit=1,pose={},style=avatarStyle()){
   if(style==='detailed')detailed(ctx,Number(index),x,y,unit,pose)
   else drawVillager(ctx,index,x,y,unit,pose)
 }
 export function avatarPortrait(ctx,index,size,expression){
-  if(chosen==='pixel')return drawPortrait(ctx,index,0,0,size,expression)
+  if(avatarStyle()==='pixel')return drawPortrait(ctx,index,0,0,size,expression)
   // Crop at the cape, keeping hats and barrettes in the portrait.
   const style=index%10
   const scale=size/(style===3 || style===6?230:206)

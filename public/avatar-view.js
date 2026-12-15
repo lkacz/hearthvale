@@ -1,30 +1,46 @@
-import {$,icon,refreshPortraits} from './ui.js'
+import {$,icon,refreshArtwork} from './ui.js'
 import {roster} from './roster.js'
-import {avatarStyle,drawAvatar,setAvatarStyle} from './avatars.js'
+import {drawAvatar} from './avatars.js'
+import {avatarStyle,landscape,setAvatarStyle} from './appearance.js'
 import {artist} from './illustration.js'
 import {expressionFor} from './experience.js'
 
 const styles=['pixel','detailed']
 const turns=['down','right','up','left']
-function choices(){
-  return `<div id="avatarStyles" role="group" aria-label="Character style">
+function choices(world=false){
+  return `<div id="avatarStyles" role="group" aria-label="World art style">
     ${styles.map((style,i)=>`<button data-style="${style}" aria-pressed="${style===avatarStyle()}">
-      <canvas width="168" height="184" aria-hidden="true"></canvas>
+      <canvas width="${world?480:168}" height="${world?240:184}" aria-hidden="true"></canvas>
       <span>${i?'2D – Detailed':'2D – Pixel'}</span><i>${icon('tick',14)}</i>
     </button>`).join('')}
   </div>`
 }
 export function avatarSetting(w){
-  return `<section class="avatar-setting"><div class="row split"><h3>Character style</h3>
+  return `<section class="avatar-setting"><div class="row split"><h3>World art style</h3>
     ${roster(w).length?`<button class="mini" id="browseAvatars">View characters ${icon('right',13)}</button>`:''}</div>
-    ${choices()}</section>`
+    ${choices(true)}</section>`
 }
 function compare(index){
   for(const button of $('avatarStyles').children){
     const c=button.querySelector('canvas'),ctx=c.getContext('2d')
     const style=button.dataset.style
-    ctx.clearRect(0,0,c.width,c.height)
-    drawAvatar(ctx,index,c.width/2,179,6,{time:-(index*.317)},style)
+    const pose={time:-(index*.317)}
+    if(!button.closest('.avatar-setting')){
+      ctx.clearRect(0,0,c.width,c.height)
+      drawAvatar(ctx,index,c.width/2,179,6,pose,style)
+      continue
+    }
+    const scene=landscape(style)
+    function paint(){
+      if(!c.isConnected)return
+      ctx.imageSmoothingEnabled=style==='detailed'
+      ctx.drawImage(scene,scene.naturalWidth*620/1536,scene.naturalHeight*348/1024,
+        scene.naturalWidth*380/1536,scene.naturalHeight*190/1024,0,0,480,240)
+      artist(ctx).e(338,211,61,15,'#30262369')
+      drawAvatar(ctx,index,338,214,6.85,pose,style)
+    }
+    if(scene.naturalWidth)paint()
+    else scene.addEventListener('load',paint,{once:true})
   }
 }
 function controls(options,save,redraw){
@@ -33,7 +49,7 @@ function controls(options,save,redraw){
     options.avatarStyle=setAvatarStyle(button.dataset.style)
     for(const choice of $('avatarStyles').children)
       choice.setAttribute('aria-pressed',String(avatarStyle()===choice.dataset.style))
-    refreshPortraits()
+    refreshArtwork()
     save()
     redraw?.()
   }
@@ -115,7 +131,7 @@ export function avatarStudio(w,id,options,save,showDialog,back){
       </div>
       <button id="avatarTurn" class="outline">${icon('rotate',17)}Turn</button>
     </div>
-    <div class="fine">Character style for all villagers</div>
+    <div class="fine">Art style for the entire world</div>
     ${choices()}
     ${back?`<button class="mini" id="avatarBack">${icon('back',15)}World settings</button>`:''}
   </div>`)

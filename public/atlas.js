@@ -3,6 +3,7 @@ import {$,face,pixel,cap,tint} from './ui.js'
 import {regionAt,drawFrontier,drawGateways} from './frontier.js'
 import {preview} from './land.js'
 import {cottages,ALTAR} from './map.js'
+import {landscape,avatarStyle,pixelCottages} from './appearance.js'
 import {drawIcon} from './sprites.js'
 import {drawHouses} from './housing-view.js'
 
@@ -10,8 +11,7 @@ import {drawHouses} from './housing-view.js'
 // in the saved world and is never part of a villager's observation.
 export function atlas(w,scene,showDialog) {
   let {x,y}=scene.position
-  const portrait=new Image()
-  portrait.src='clearing.png'
+  const portrait=landscape()
   showDialog('World atlas',`<div class="body atlas">
     <div class="row split" style="flex-wrap:wrap"><strong id="place"></strong><div class="chips">
       <button class="mini" id="home">Hearthvale</button>
@@ -59,6 +59,10 @@ export function atlas(w,scene,showDialog) {
     if(Math.abs(x-cx)>span*.47||Math.abs(y-cy)>height*.45){cx=x;cy=y}
     const left=cx-span/2,top=cy-height/2
     ctx.setTransform(scale,0,0,scale,-left*scale,-top*scale)
+    if(avatarStyle()==='detailed'){
+      ctx.imageSmoothingEnabled=true
+      ctx.imageSmoothingQuality='high'
+    }
     drawFrontier(ctx,w.seed,left,top,left+span,top+height)
     if(portrait.naturalWidth)ctx.drawImage(portrait,0,0,1536,1024)
     drawGateways(ctx)
@@ -104,7 +108,8 @@ export function atlas(w,scene,showDialog) {
     $('modal').close()
     $('panel').classList.remove('open')
   }
-  portrait.onload=paint
+  const layers=avatarStyle()==='pixel'?[portrait,pixelCottages()]:[portrait]
+  for(const image of layers)if(!image.naturalWidth)image.addEventListener('load',paint,{once:true})
   select(x,y)
   const directions=[['North',745,-615],['East',2170,534],['South',903,1630],['West',-621,526]]
   $('destinations').innerHTML=directions.map(([name,u,v],i)=>

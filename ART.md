@@ -1,12 +1,33 @@
 # Hearthvale village
 
+## Two views of the same world
+
+Both screenshots show the same test village with a mill, a bakery and a greenhouse. The landscape, houses and actors keep their world coordinates when you switch styles.
+
+| 2D – Pixel | 2D – Detailed |
+| --- | --- |
+| [![Pixel village](docs/pixel-world.jpg)](docs/pixel-world.jpg) | [![Illustrated village](docs/illustrated-world.jpg)](docs/illustrated-world.jpg) |
+
+The built-in image generation tool redrew [the starting meadow](public/clearing.png) as [the detailed landscape](public/glade.png). Both images cover the same 1536 × 1024 world units. The atlas and settings previews share the in-game landscapes.
+
+The detailed edition uses original Canvas 2D illustrations for the [six procedural regions](public/illustrated-frontier.js), [construction stages, cottages, workshops, chests and altar](public/illustrated-buildings.js), [wildlife](public/illustrated-wildlife.js) and [117 icons](public/illustrated-icons.js). Terrain uses the simulation's existing seed, road geometry and landmarks with a separate random stream for the artwork. [Sunset, window lighting, butterflies, fireflies and chimney smoke](public/illustrated-light.js) follow the simulation clock.
+
+<details>
+<summary>Detailed landscape prompt for the built-in image generation tool</summary>
+
+> Use case: style-transfer. Asset type: a complete playable world landscape, edge-to-edge rectangular 3:2 game background. Render at 3072 x 2048 if possible. Image 1 is the edit target. Redraw it from scratch as a gorgeous high-resolution illustrated fairy-tale world for a polished cozy fantasy RPG. Keep EXACTLY the same layout, camera and framing. Replace the chunky pixel graphics throughout with hand-inked smooth curving outlines, elegant polished cel shading, subtle painted gradients, intricate botanical details, warm highlights, cool blue violet bounced-light shadows and luminous pools of leafy sunshine on the grass. Premium hand-drawn animated feature background quality. Fresh emerald, spring green and teal foliage with individual sculpted leaves, golden grass tips and airy white daisies, tiny pink and periwinkle flower clusters. Sparkling translucent turquoise water over rounded stones, timber bridges with carved railings, fine curled ornamental woodwork and an ornate little golden lantern at the cottage. Beautiful terracotta tiles, climbing roses, a cozy storybook well with shingled roof, winding creamy sandstone trails with occasional irregular flagstones. Sunny late morning. Richly detailed edges, calmer soft meadows with light and shadow for contrast behind moving characters.
+>
+> Absolutely lock the footprint and location of each game object to input. Same single cottage centered at 52% from left with door at 22% from top, chimney at 56% from left. Same well at (49%,45%), bridges at (11%,22%) and (10%,70%), same river on left, same four clear grassy meadows, same fenced kitchen garden on right, same surrounding trees and rocks. Same complete top-down three-quarter view. No new buildings or obstacles in the open play areas. No people, creatures, smoke, floating objects, icons, UI, text, borders, horizon, pixelation, dithering, blur or 3D rendering.
+
+</details>
+
 ## Villagers
 
 ![Ten villagers in detailed 2D with their original pixel counterparts](docs/villagers.png)
 
-Both styles share villager IDs, palettes and movement on the same pixel landscape. The detailed characters are original Canvas 2D drawings. [The renderer](public/avatars.js) layers the outfits, faces, hair and hats. It animates the arms and legs, turns the head, blinks and reflects each villager's mood. A bounded cache lets characters reuse head and body frames independently. The [character preview](public/avatar-view.js) uses the same drawings with its own clock and stage.
+Both styles share villager IDs, palettes and movement. The detailed characters are original Canvas 2D drawings. [The renderer](public/avatars.js) layers the outfits, faces, hair and hats. It animates the arms and legs, turns the head, blinks and reflects each villager's mood. A bounded cache lets characters reuse head and body frames independently. The [character preview](public/avatar-view.js) uses the same drawings with its own clock and stage.
 
-## Landscape
+## Original pixel landscape
 
 The playable landscape in [public/clearing.png](public/clearing.png) is an imagegen edit of the original village. Only the northern starter cottage remains. Four meadows give the villagers room to build. The [transparent cottage sheet](public/cottages.png) contains a foundation, timber frame, partially roofed house and three finished cottage designs generated for this world. The browser selects the frame from measured construction progress. Night lighting, chimney smoke, shadows and the progress meter are drawn at runtime.
 

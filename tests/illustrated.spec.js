@@ -100,8 +100,13 @@ test('the appearance switch repaints the same village, persists and restores the
   await choose(page,'detailed')
   await page.locator('#close').click()
   await expect.poll(async()=>await portrait(first)!==original).toBe(true)
-  await page.reload()
+  const files=[]
+  page.on('request',req=>files.push(new URL(req.url()).pathname))
+  await page.reload({waitUntil:'networkidle'})
   await expect(page.locator('html')).toHaveAttribute('data-avatar-style','detailed')
+  expect(files).toContain('/glade.png')
+  expect(files).not.toContain('/clearing.png')
+  expect(files).not.toContain('/cottages.png')
   expect(await portrait(first)!==original).toBe(true)
   await page.locator('#add').click()
   await expect(page.locator('.person')).toHaveCount(11)
@@ -224,4 +229,120 @@ test('full-size illustrations retain silhouettes, movement, expressions and carr
   expect(art.stride).toBeGreaterThan(2)
   expect(art.pixelOriginal).toBe(true)
   expect(art.detailedDistinct).toBe(true)
+})
+test('the world switch updates the landscape, atlas and live HUD together without changing the save',async({page})=>{
+  await page.setViewportSize({width:1330,height:910})
+  await page.goto(base,{waitUntil:'networkidle'})
+  const read=async(key)=>{
+    await page.evaluate(async style=>{
+      const {landscape}=await import('./appearance.js')
+      const bg=landscape()
+      await bg.decode()
+      if(!bg.src.endsWith(style==='pixel'?'/clearing.png':'/glade.png'))throw Error(bg.src)
+      for(let i=0;i<5;i++)await new Promise(r=>requestAnimationFrame(r))
+    },key)
+    const result=await page.evaluate(()=>{
+      const sample=(selector,x=0,y=0)=>{
+        const c=document.querySelector(selector)
+        return Array.from(new Uint32Array(c.getContext('2d').getImageData(x,y,24,24).data.buffer))
+          .reduce((a,b)=>Math.imul(a,31)^b,1)
+      }
+      const c=document.querySelector('#scene')
+      return {land:sample('#scene',c.width/2-76,c.height/2-30),
+        flame:sample('#brand'),sky:sample('#clock canvas'),
+        stock:document.querySelector('#stock .pixel').src}
+    })
+    await page.locator('#atlas').click()
+    await expect(page.locator('#survey')).toHaveCSS('image-rendering',key==='detailed'?'auto':'pixelated')
+    result.atlas=await page.locator('#survey').evaluate(c=>{
+      const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data
+      return new Uint32Array(data.buffer).reduce((a,b)=>Math.imul(a,31)^b,1)
+    })
+    await page.locator('#close').click()
+    return result
+  }
+  const old=await read('pixel')
+  async function switchTo(style){
+    await page.locator('#settings').click()
+    await expect(page.locator('#avatarStyles')).toHaveAccessibleName('World art style')
+    await choose(page,style)
+    await page.locator('#close').click()
+  }
+  await switchTo('detailed')
+  const before=await saved(page)
+  const next=await read('detailed')
+  for(const name of Object.keys(old))expect(old[name]!==next[name],name).toBe(true)
+  await switchTo('pixel')
+  const restored=await read('pixel')
+  for(const name of Object.keys(old))expect(old[name]===restored[name],name).toBe(true)
+  expect((await saved(page)).world).toEqual(before.world)
+})
+
+test('the detailed edition covers every recipe, supply, animal and construction stage',async({page})=>{
+  await page.goto(base,{waitUntil:'networkidle'})
+  const report=await page.evaluate(async()=>{
+    const {setAvatarStyle}=await import('./appearance.js')
+    const {drawIcon}=await import('./sprites.js')
+    const {drawBeast}=await import('./beasts.js')
+    const {drawHouses}=await import('./housing-view.js')
+    const {drawAltar}=await import('./altar-view.js')
+    const {ALTAR}=await import('./map.js')
+    const {drawChests}=await import('./storage-view.js')
+    const {drawFrontier}=await import('./frontier.js')
+    const {FORMULAS}=await import('./exchange.js')
+    const {HOUSING}=await import('./housing.js')
+    const {world}=JSON.parse(localStorage.getItem('hearthvale.v1'))
+    const c=document.createElement('canvas')
+    c.width=c.height=152
+    const ctx=c.getContext('2d',{willReadFrequently:true})
+    function sample(draw){
+      ctx.clearRect(0,0,c.width,c.height)
+      const ok=draw()
+      const pixels=new Uint32Array(ctx.getImageData(0,0,c.width,c.height).data.buffer)
+      if(!pixels.some(n=>n!==0))throw Error('Empty frame')
+      return {ok,hash:pixels.reduce((a,b)=>Math.imul(a,31)^b,1)}
+    }
+    const items=new Set([...Object.keys(FORMULAS),...Object.values(FORMULAS).flat(),
+      'fire','sun','moon','heart','coin','energy','altar','chat','tool','wolf','spider','skull'])
+    const failed=[],icons=new Set()
+    setAvatarStyle('detailed')
+    for(const item of items){
+      const {ok,hash}=sample(()=>drawIcon(ctx,item,2,2,96))
+      if(!ok||icons.has(hash))failed.push(item)
+      icons.add(hash)
+    }
+    function check(style){
+      setAvatarStyle(style)
+      const out={}
+      for(const type of ['wolf','spider'])for(const t of [0,.16]){
+        const b={type,health:100,phase:0,moving:true}
+        out[type+t]=sample(()=>drawBeast(ctx,b,76,125,4,t)).hash
+      }
+      for(let stage=0;stage<6;stage++){
+        const house={id:'h'+(1+stage%3),x:76,y:127,complete:stage>=3,progress:stage*HOUSING.shift}
+        out[stage]=sample(()=>drawHouses(ctx,[house])).hash
+      }
+      out.chest=sample(()=>drawChests(ctx,world,[],[],()=>76,()=>127,1,152,152)).hash
+      out.altar=sample(()=>{
+        ctx.save()
+        ctx.translate(76-ALTAR.x,127-ALTAR.y)
+        drawAltar(ctx)
+        ctx.restore()
+      }).hash
+      out.frontier=sample(()=>{
+        ctx.save()
+        ctx.translate(0,512)
+        drawFrontier(ctx,77,0,-512,152,-360)
+        ctx.restore()
+      }).hash
+      return out
+    }
+    const classic=check('pixel'),detailed=check('detailed'),restored=check('pixel')
+    const keys=Object.keys(classic)
+    return {failed,missing:keys.filter(k=>classic[k]===detailed[k]||classic[k]!==restored[k]),
+      unique:new Set(Object.values(detailed)).size,expected:keys.length}
+  })
+  expect(report.failed).toEqual([])
+  expect(report.missing).toEqual([])
+  expect(report.unique).toBe(report.expected)
 })

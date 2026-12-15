@@ -1,3 +1,5 @@
+import {landscape,avatarStyle} from './appearance.js'
+import {glint,lightWorld} from './illustrated-light.js'
 import {drawIcon} from './sprites.js'
 import {drawAvatar} from './avatars.js'
 import {t as translate,displayName} from './i18n.js'
@@ -55,11 +57,12 @@ function glow(ctx,x,y,r,a) {
 }
 
 // Paint particles in terrain space so they stay attached to the landscape during pan.
-function atmosphere(ctx,t,world,bounds,camps) {
+function atmosphere(ctx,t,world,bounds,camps,houses,home,illustrated) {
   const {hour,minute}=clock(world)
   const h=hour+minute/60
   const night=clamp((Math.abs(h-13)-5.6)/2.8,0,1)
   const sunset=Math.sin(Math.PI*night)
+  if(illustrated)return lightWorld(ctx,t,night,sunset,bounds,houses,camps,home)
   const chimneys=[[857,25],...world.houses.filter(h=>h.complete).map(h=>[h.x+26,h.y-94])]
   for(const [x,y] of chimneys) {
     for(let i=0;i<6;i++) {
@@ -115,8 +118,7 @@ function atmosphere(ctx,t,world,bounds,camps) {
 export function createScene({getWorld,select,getSelected,options,onPan,onHousing,onStorage,showDialog}) {
   const canvas=$('scene'),ctx=canvas.getContext('2d',{alpha:false})
   const bubbles=createBubbles(options,showDialog)
-  const bg=new Image()
-  bg.src='clearing.png'
+  let bg=landscape()
   let width=0,height=0,ratio=1,cx=W/2,cy=H/2,zoom=.88,scale=1
   let drag=null,hover=null,tracking=false,targets=[],lastMove=0
   const screenX=x=>(x-cx)*scale+width/2
@@ -218,12 +220,16 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
   },{passive:false})
 
   function render(t,playing) {
-    if(!bg.naturalWidth || !width) return
+    const candidate=landscape()
+    if(candidate.naturalWidth)bg=candidate
+    if(!bg.naturalWidth || !width)return
+    const illustrated=avatarStyle()==='detailed'
     const world=getWorld(),focus=getSelected()
     if(tracking && focus) {cx=focus.x;cy=focus.y-34;bound()}
     if(performance.now()-lastMove>2500) $('hint').hidden=true
     ctx.setTransform(ratio,0,0,ratio,0,0)
-    ctx.imageSmoothingEnabled=scale<1
+    ctx.imageSmoothingEnabled=illustrated || scale<1
+    ctx.imageSmoothingQuality=illustrated?'medium':'low'
     if(W*scale<width-.5 || H*scale<height-.5) {
       ctx.fillStyle='#121821'
       ctx.fillRect(0,0,width,height)
@@ -236,7 +242,8 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
     const region=translate(regionAt(world.seed,cx,cy))
     if($('region').textContent!==region)$('region').textContent=region
     if(left<0 || top<0 || right>W || bottom>H)drawFrontier(ctx,world.seed,left,top,right,bottom)
-    if(right>=0 && left<=W && top<=H && bottom>=0){
+    const home=right>=0 && left<=W && top<=H && bottom>=0
+    if(home){
       ctx.drawImage(bg,0,0,W,H)
       drawGateways(ctx)
     }
@@ -245,7 +252,7 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
     drawWorkshops(ctx,world,houses,t)
     const altarVisible=left<ALTAR.x+105 && right>ALTAR.x-105 && top<ALTAR.y+66 && bottom>ALTAR.y-160
     if(altarVisible)drawAltar(ctx)
-    atmosphere(ctx,t,world,[left-2,top-2,right-left+4,bottom-top+4],view.camps)
+    atmosphere(ctx,t,world,[left-2,top-2,right-left+4,bottom-top+4],view.camps,houses,home,illustrated)
     if(altarVisible)altarLights(ctx,t,world.altar?.lastAt)
     if(focus?.path.length){
       ctx.beginPath()
@@ -274,7 +281,10 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
       const dy=Math.sin(t*1.9+i)*1.5
       drawIcon(ctx,n.type,x-size/2,y-size+dy,size)
       ctx.globalAlpha=1
-      if(n.amount && Math.sin(t*2+i)>.92){
+      if(illustrated && n.amount){
+        const s=Math.sin(t*2+i)
+        if(s>.88)glint(ctx,x+size*.33,y-size*.89+dy,(s-.88)*55)
+      }else if(n.amount && Math.sin(t*2+i)>.92){
         ctx.fillStyle='#fffddd'
         ctx.fillRect(x+size*.35,y-size-3,2,10)
         ctx.fillRect(x+size*.35-4,y-size+1,10,2)

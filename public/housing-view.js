@@ -1,3 +1,5 @@
+import {avatarStyle,pixelCottages} from './appearance.js'
+import {paintHouse,paintWorkshop} from './illustrated-buildings.js'
 import {roster} from './roster.js'
 import {$,esc,face,icon,pixel,stamp,cap} from './ui.js'
 import {bitmap,drawIcon} from './sprites.js'
@@ -8,8 +10,6 @@ import {homeLabel,residents,observerHome,HOME_PLEASURE,HOME_NIGHT_SAVING} from '
 import {clock} from './sim.js'
 
 const {seconds,shift,cost,wood,stone,width,height}=HOUSING
-const art=new Image()
-art.src='cottages.png'
 const homeName=h=>h.id?(h.complete?'House ':'Building site ')+h.id:'First cottage'
 // The progress bar measures work units. A crane can add more than one
 // unit per second, so time is the sum of the actual shifts contributed.
@@ -70,12 +70,18 @@ function occupancy(w,h){
 }
 const phase=h=>h.complete?3+(Number(h.id.slice(1))-1)%3:Math.min(2,Math.floor(h.progress/shift))
 export function drawHouses(ctx,houses){
-  if(!art.naturalWidth)return
+  const detailed=avatarStyle()==='detailed'
+  const art=detailed?null:pixelCottages()
+  if(art && !art.naturalWidth)return
   ctx.save()
   ctx.imageSmoothingEnabled=true
   ctx.imageSmoothingQuality='high'
   for(const h of houses){
     const i=phase(h),x=h.x-width/2,y=h.y-height
+    if(detailed){
+      paintHouse(ctx,h.x,h.y,i,h.complete?1:h.progress/seconds)
+      continue
+    }
     ctx.beginPath()
     ctx.ellipse(h.x+3,h.y-6,width/2,12,0,0,Math.PI*2)
     ctx.fillStyle='#21352265'
@@ -189,6 +195,10 @@ export function drawWorkshops(ctx,w,houses,t){
     const kind=deviceAt(w,h.id||'s1')
     if(!kind || h.complete===false)continue
     const offset=h.id?44:86
+    if(avatarStyle()==='detailed'){
+      paintWorkshop(ctx,h.x+(kind==='mill'?-offset:offset),h.y,kind,t)
+      continue
+    }
     ctx.save()
     ctx.imageSmoothingEnabled=false
     ctx.translate(h.x,h.y)

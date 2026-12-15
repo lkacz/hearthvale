@@ -366,7 +366,7 @@ export function drawVillager(ctx, index, x, y, scale = 1, {
     x - 12 * scale, top, 24 * scale, 28 * scale)
   if (carrying) {
     const offset = direction === 'up' ? -5 : direction === 'left' ? -13 : 3
-    drawIcon(ctx, carrying, x + offset * scale, top + 16 * scale, 10 * scale)
+    drawIcon(ctx, carrying, x + offset * scale, top + 16 * scale, 10 * scale, 'pixel')
   }
 }
 
@@ -786,8 +786,12 @@ const icons = {
 
 import {drawExtraIcon} from './beasts.js'
 
-/** Paint a 16 x 16 pixel icon into a square anchored at the top left. */
-export function drawIcon(ctx, type, x, y, size) {
+import {avatarStyle} from './appearance.js'
+import {drawDetailedIcon} from './illustrated-icons.js'
+
+/** Paint an item into a square anchored at the top left. */
+export function drawIcon(ctx, type, x, y, size, style=avatarStyle()) {
+  if(style==='detailed' && drawDetailedIcon(ctx,type,x,y,size))return true
   if (!Object.hasOwn(icons, type)) return drawExtraIcon(ctx,type,x,y,size)
   blit(ctx, 'icon/' + type, () => {
     const tile = bitmap(16, 16, iconColors)

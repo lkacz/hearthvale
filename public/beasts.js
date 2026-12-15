@@ -1,3 +1,6 @@
+import {avatarStyle} from './appearance.js'
+import {paintWildlife,alertMark} from './illustrated-wildlife.js'
+
 // Native-resolution pixel art. Sprites and item marks share one palette and
 // only allocate a canvas on the first use of a particular animation frame.
 const palette = {
@@ -347,7 +350,9 @@ export function drawBeast(ctx,b,x,y,unit,time) {
   ctx.fill()
   if(b.flashUntil>time) x+=(flip?-1:1)*unit*2
   if(hit && Math.floor(time*15)%2)ctx.globalAlpha=.5
-  sprite(ctx,key,()=>b.type==='wolf'?wolf(step,blink,b.alert,flip,wag):spider(step,blink,b.alert),
+  const detailed=avatarStyle()==='detailed'
+  if(detailed)paintWildlife(ctx,b,x,y,unit,time,blink)
+  else sprite(ctx,key,()=>b.type==='wolf'?wolf(step,blink,b.alert,flip,wag):spider(step,blink,b.alert),
     x-18*unit,y-(26+rise)*unit,36*unit,26*unit)
   ctx.globalAlpha=1
   if(b.alert || b.health<100) {
@@ -357,7 +362,8 @@ export function drawBeast(ctx,b,x,y,unit,time) {
     ctx.fillRect(left-1,top-1,width+2,5)
     ctx.fillStyle=palette.R
     ctx.fillRect(left,top,Math.round(width*b.health/100),3)
-    if(b.alert) {
+    if(b.alert && detailed)alertMark(ctx,center,top)
+    else if(b.alert) {
       ctx.fillStyle=palette.X
       ctx.fillRect(center-3,top-15,7,13)
       ctx.fillStyle=palette.Y

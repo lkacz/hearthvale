@@ -1,9 +1,8 @@
 import {roster} from './roster.js'
 import {createWorld,addAgent,removeAgent,step,clock,promptFor} from './sim.js'
-import {drawIcon} from './sprites.js'
-import {setAvatarStyle} from './avatars.js'
+import {setAvatarStyle} from './appearance.js'
 import {avatarSetting,bindAvatarSetting,avatarStudio} from './avatar-view.js'
-import {$,esc,icon,pixel,stamp,toast} from './ui.js'
+import {$,esc,headerSymbol,icon,pixel,stamp,toast} from './ui.js'
 import {totals,sample,showRoster,updateRoster,detail,insights,eventRow} from './panels.js'
 import {createScene} from './scene.js'
 import {awaitModel,startDemo} from './control.js'
@@ -61,8 +60,7 @@ function save(){return persist(w)}
 setInterval(save,5000)
 
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))
-drawIcon($('brand').getContext('2d'),'fire',0,0,38)
-document.querySelector('link[rel=icon]').href=$('brand').toDataURL()
+headerSymbol($('brand'),'fire')
 const scene=createScene({
   getWorld:()=>w,getSelected:()=>w.agents[selected],options,select,showDialog,
   onHousing:house=>openHousing(house),
@@ -382,9 +380,7 @@ function paintClock(){
   $('time').textContent=stamp(w.time)
   const sky=(hour>=20 || hour<6)?'moon':'sun'
   if(sky!==prevSky) {
-    const ctx=$('clock').querySelector('canvas').getContext('2d')
-    ctx.clearRect(0,0,26,26)
-    drawIcon(ctx,sky,0,0,26)
+    headerSymbol($('clock').querySelector('canvas'),sky)
     prevSky=sky
   }
 }

@@ -1,3 +1,5 @@
+import {avatarStyle} from './appearance.js'
+import {paintChest} from './illustrated-buildings.js'
 import {$,esc,icon,pixel,cap,face} from './ui.js'
 import {chests,counts} from './storage.js'
 
@@ -31,7 +33,8 @@ export function drawChests(ctx,w,camps,targets,screenX,screenY,scale,width,heigh
   const size=Math.round(Math.max(24,Math.min(72,scale*53)))
   const h=Math.round(size*15/18)
   ctx.save()
-  ctx.imageSmoothingEnabled=false
+  const detailed=avatarStyle()==='detailed'
+  ctx.imageSmoothingEnabled=detailed
   for(const s of chests(w,camps)){
     const x=Math.round(screenX(s.x)),y=Math.round(screenY(s.y))
     if(x<-size || x>width+size || y<-10 || y>height+h)continue
@@ -40,7 +43,8 @@ export function drawChests(ctx,w,camps,targets,screenX,screenY,scale,width,heigh
     ctx.ellipse(x,y-1,size*.59,h*.17,0,0,Math.PI*2)
     ctx.fillStyle='#291e2d66'
     ctx.fill()
-    ctx.drawImage(chest,Math.round(x-size/2),y-h,size,h)
+    if(detailed)paintChest(ctx,x,y,size,h,s.capacity===12)
+    else ctx.drawImage(chest,Math.round(x-size/2),y-h,size,h)
     if(s.slots.length){
       ctx.fillStyle='#181f2c'
       ctx.fillRect(x-size/2,y+2,size,5)

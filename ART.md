@@ -10,7 +10,7 @@ Both screenshots show the same test village with a mill, a bakery and a greenhou
 
 The built-in image generation tool redrew [the starting meadow](public/clearing.png) as [the detailed landscape](public/glade.png). Both images cover the same 1536 × 1024 world units. The atlas and settings previews share the in-game landscapes.
 
-The detailed edition uses original Canvas 2D illustrations for the [six procedural regions](public/illustrated-frontier.js), [construction stages, cottages, workshops, chests and altar](public/illustrated-buildings.js), [wildlife](public/illustrated-wildlife.js) and [117 icons](public/illustrated-icons.js). Terrain uses the simulation's existing seed, road geometry and landmarks with a separate random stream for the artwork. [Sunset, window lighting, butterflies, fireflies and chimney smoke](public/illustrated-light.js) follow the simulation clock.
+The detailed edition uses original Canvas 2D illustrations for the [six procedural regions](public/illustrated-frontier.js), [construction stages, cottages, workshops, chests and altar](public/illustrated-buildings.js), [wildlife](public/illustrated-wildlife.js) and [117 icons](public/illustrated-icons.js). Terrain uses the simulation's existing seed, road geometry and landmarks with a separate random stream for the artwork. [Sunset, window lighting, butterflies, daytime pollen and chimney smoke](public/illustrated-light.js) follow the simulation clock.
 
 <details>
 <summary>Detailed landscape prompt for the built-in image generation tool</summary>

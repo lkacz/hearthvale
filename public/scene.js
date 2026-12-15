@@ -97,15 +97,16 @@ function atmosphere(ctx,t,world,bounds,camps,houses,home,illustrated) {
     for(const [x,y] of lights) glow(ctx,x,y,82,night*(.78+Math.sin(x+4*t)*.07))
     ctx.globalCompositeOperation='source-over'
   }
+  // Fade daytime pollen to zero at dusk. Only fixed lights remain at night.
+  if(night>=.5)return
   for(let i=0;i<85;i++) {
     const x=(i*509+28*Math.cos(t*.32+i)+50)%W, y=(i*331+Math.sin(t*.7+i)*16+40)%H
-    const brightness=Math.sin(i*37+t*1.6)
+    const brightness=Math.sin(i*37+t*1.6)*(1-2*night)
     if(brightness<0) continue
-    if(night>.35) glow(ctx,x,y,12,brightness*night)
     ctx.fillStyle='rgba(255,255,177,'+brightness*.88+')'
     ctx.fillRect(x-2,y-2,4,4)
   }
-  if(night<.5) for(let i=0;i<6;i++) {
+  for(let i=0;i<6;i++) {
     const x=(146+214*i)+Math.sin(i+t*.42)*39
     const y=(260+385*i)%740+90+Math.sin(t*1.58+i)*13
     const w=2+Math.abs(Math.cos(i+t*11))*5

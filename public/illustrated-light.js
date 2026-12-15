@@ -97,8 +97,11 @@ export function lightWorld(ctx,t,night,sunset,bounds,houses,camps,home){
     }
     ctx.globalCompositeOperation='source-over'
   }
-  // Wrap motes around fixed world-space cells. Moving the camera cannot
-  // shift the lights relative to the river or houses.
+  // Keep drifting pollen in daylight only, including in the wilderness.
+  if(night>=.5){
+    ctx.restore()
+    return
+  }
   const columns=Math.ceil(w/174)+2,rows=Math.ceil(h/139)+2
   for(let i=0;i<columns;i++)for(let j=0;j<rows;j++){
     const u=Math.floor(left/174)+i-1,v=Math.floor(top/139)+j-1
@@ -107,12 +110,11 @@ export function lightWorld(ctx,t,night,sunset,bounds,houses,camps,home){
     if(b<=0)continue
     const x=(u+.5)*174+61*Math.cos(a+t*.38)
     const y=(v+.5)*139+50*Math.cos(a*4)+19*Math.sin(t*.8+a)
-    if(night>.2)halo(x,y,13,b*night*.92)
-    ctx.globalAlpha=b*.94
-    e(x,y,1.25+night,1.25+night,'#fffcb0')
+    ctx.globalAlpha=b*.94*(1-2*night)
+    e(x,y,1.25,1.25,'#fffcb0')
   }
   ctx.globalAlpha=1
-  if(night<.5 && home){
+  if(home){
     for(let i=0;i<8;i++){
       const x=246+(198*i)%1166+Math.sin(i+t*.42)*38
       const y=(175+359*i)%707+95+Math.sin(t*1.5+i)*13

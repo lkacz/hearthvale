@@ -565,3 +565,21 @@ button.cost-row{min-width:100%;margin-top:5px;font-weight:500}
 #removeVillager:hover{background:#ff71691c}
 #confirmRemoval{background:#ff897c;color:#2c1318;box-shadow:0 2px 0 #b6524d}
 #removalError{color:var(--red)}
+/* Connect the hosted village to the visitor's loopback window. */
+#modal:has(#linkSetup){width:min(555px,95vw)}
+#linkSetup{grid-template-columns:minmax(0,1fr);gap:17px}
+#linkSetup section{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+#linkSetup h3{display:flex;align-items:center;gap:8px;color:var(--cream)}
+#linkSetup h3 span{display:grid;place-items:center;min-width:24px;height:24px;border:1px solid #ffce7252;background:#ffce7212;color:var(--gold);font-size:13px;border-radius:8px}
+#linkSetup .link-command{background:#121824;border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+#linkSetup code{font-size:12px;overflow-wrap:anywhere;line-height:1.55;user-select:all;color:var(--mint)}
+#linkSetup .link-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#linkOpen{flex:1}
+#linkPort{width:95px;min-height:42px}
+#linkStatus:not(.error){color:var(--gold)}
+@media(max-width:520px){
+  #linkSetup{padding:14px;gap:14px}
+  #linkSetup .link-command{grid-template-columns:minmax(0,1fr);gap:6px}
+  #linkSetup .link-actions label{width:100%;justify-content:space-between}
+  #linkPort{width:55%}
+}

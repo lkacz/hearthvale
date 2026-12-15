@@ -4,9 +4,23 @@
 
 Hearthvale is an open-world village simulation for observing autonomous agents. Ten villagers start with independent Big Five scores, energy, inventories and memories. Watch them discover resources, share recipes, build homes, negotiate and vote on laws. Click a villager to follow them. Press Space to pause or M to explore the atlas.
 
-The public demo runs in your browser with the offline decision algorithm. Each visitor has an independent village saved in that browser. It requires no account and spends no model tokens. Select **PL** or **EN** to change languages. For language-model decisions, run the local version below with your own Codex account.
+The website opens in browser demo mode, with an independent village saved in your browser and no model usage. Choose **Connect Codex** to use your own eligible ChatGPT subscription with this same village. You can keep playing the demo without an account.
 
-Wersja publiczna działa w przeglądarce bez logowania i bez zużywania tokenów. Każdy odwiedzający ma własną wioskę. Wybierz **PL** na górnym pasku, aby przełączyć język. Decyzje modeli Codex są dostępne po uruchomieniu gry na własnym komputerze.
+Strona uruchamia się w trybie demo bez logowania i zużywania tokenów. Każdy odwiedzający ma własną wioskę. Wybierz **PL**, a następnie **Połącz z Codex**, aby użyć własnej subskrypcji ChatGPT z dostępem do Codex w tej samej wiosce.
+
+## Connect Codex
+
+1. On the same computer, use [Node.js 22+ with npm](https://nodejs.org/en/download). Run the command below in a terminal (Command Prompt on Windows). Review npm's package prompt. The first download includes Hearthvale and the OpenAI Codex CLI. Keep this terminal open. If a current local Hearthvale server is already running with Codex, skip this command.
+
+```sh
+npm exec --package=https://codeload.github.com/lkacz/hearthvale/tar.gz/refs/heads/main --package=@openai/codex@latest -- hearthvale
+```
+
+2. On [the website](https://heartvale.lukaszkaczmarek.com/), select **Connect Codex**, enter the printed port (usually 4173) and open the local window. Allow pop-ups. Check the website name before approving. Sign in with ChatGPT in the official browser flow if prompted.
+3. Keep the local window open. Choose villagers, a model and a decision limit on the website, then approve this run in the local window. The village uses your own allowance. Opening the website, pairing or signing in spends no model turns. Check the usage badge for reported tokens and estimated credits.
+4. **Disconnect** ends the pairing. **Sign out** in the local window also clears the dedicated login. Reloading the site requires a new pairing and approval. The village remains saved on the website, independently of any village on localhost.
+
+**Po polsku** — Na tym samym komputerze zainstaluj Node.js 22+ i wykonaj powyższe polecenie w terminalu. W Windows użyj Wiersza polecenia. Sprawdź pakiety przed potwierdzeniem i pozostaw terminal otwarty. Jeśli masz już uruchomiony aktualny serwer Hearthvale z Codex, wystarczy jego port. Wybierz **Połącz z Codex**, wpisz port z terminala i kliknij **Otwórz lokalne okno**. Zezwól na połączenie i zaloguj się przez ChatGPT. Wróć do wioski, wybierz mieszkańców, model i limit decyzji. Zatwierdź sesję w lokalnym oknie i pozostaw je otwarte. **Rozłącz** kończy połączenie. **Wyloguj się** w lokalnym oknie usuwa też sesję z profilu Hearthvale. Po odświeżeniu strony połącz się ponownie. Zapis wioski pozostaje w przeglądarce.
 
 ## Run
 

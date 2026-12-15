@@ -1,5 +1,7 @@
-connection.js
-turns.js
+link.html
+link-host.js
+link-shape.js
+link.css
 village.png
 *.log
 .env*

@@ -122,6 +122,7 @@ export function usageView({getWorld,showDialog}) {
     const tokens=s.sent&&!s.reported?'— tokens':tokenCount(s.tokens)
     const cash=money(s)
     const badge=$('usage')
+    badge.ariaLabel='Usage & cost'
     badge.classList.toggle('running',running)
     badge.innerHTML=`${icon('chart',17)}<span class="usage-label"><b>${context}${esc(name)}</b><span>${local&&last?'Last run · ':''}${tokens} · ${credits}${cash?' · '+cash:''}</span></span>${icon('right',14)}`
     if(running && last.waiting){

@@ -27,16 +27,18 @@ import {localizePage} from './i18n.js'
 import {language} from './language.js'
 import {polishGuide} from './pl-guide.js'
 
-// Public copies run entirely in the visitor's tab. Only a loopback page
-// may load the controller that talks to a local Codex installation.
+// Only the canonical HTTPS origin can pair with a visitor's local window.
+// Copies hosted elsewhere remain offline demos, even with a Codex save.
 const browserDemo=!['127.0.0.1','localhost','[::1]'].includes(location.hostname)
+const pairable=location.origin==='https://heartvale.lukaszkaczmarek.com'
+const hasController=!browserDemo || pairable
 const saveKey='hearthvale.v1'
 let saved,saveError=false
 try {saved=JSON.parse(localStorage.getItem(saveKey))} catch {}
 let w=saved?.world || createWorld()
 step(w,0)
 restoreUsage(w)
-if(browserDemo || w.decisionMode==='local')startDemo(w)
+if(browserDemo ? !pairable || w.decisionMode!=='codex' : w.decisionMode==='local')startDemo(w)
 else awaitModel(w)
 const options={labels:true,resources:true,speech:true,thoughtBubbles:true,collapsed:false,pauseOnCollapse:false,...saved?.options}
 let selected=null,tab='villagers',paused=w.decisionMode==='codex'||!!saved?.paused,speed=1
@@ -64,23 +66,32 @@ const scene=createScene({
   onStorage:chest=>storageView(w,scene,showDialog,chest),
   onPan:()=>panelDirty=true
 })
-$('source').hidden=!browserDemo
-$('codex').hidden=browserDemo
-const usage=browserDemo?demoInfo():usageView({getWorld:()=>w,showDialog})
+$('source').hidden=hasController
+$('codex').hidden=!hasController
+const link=pairable?(await import('./link-client.js')).createLink(showDialog):null
+const about=browserDemo?demoInfo():null
+const costs=hasController?usageView({getWorld:()=>w,showDialog}):null
+const showDemo=()=>browserDemo && (!pairable || (!w.usage.runs.length && w.decisionMode==='local'))
+const currentUsage=()=>showDemo()?about:costs
+const usage={paint:()=>currentUsage().paint(),open:()=>currentUsage().open()}
+$('usage').onclick=usage.open
 // On phones the atlas sits below the cost badge. Its height changes with
 // the model name, the queue, the language and the number of credits.
 new ResizeObserver(([entry])=>{
   $('atlas').style.setProperty('--usage-height',Math.ceil(entry.target.offsetHeight)+'px')
 }).observe($('usage'))
-const brain=browserDemo?null:(await import('./connection.js')).connection({getWorld:()=>w,showDialog,save,usage,refresh:()=>panelDirty=true,
+const brain=!hasController?null:(await import('./connection.js')).connection({link,getWorld:()=>w,showDialog,save,usage,refresh:()=>panelDirty=true,
   setPaused(value){paused=value; timing(); save()}
 })
-window.addEventListener('pagehide',()=>{brain?.stop();save()})
+window.addEventListener('pagehide',()=>{brain?.stop();link?.close();save()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()})
 
 function demoInfo(){
   const badge=$('usage')
   function paint(){
+    badge.classList.remove('running')
+    delete badge.dataset.waiting
+    badge.title='About the browser demo'
     badge.setAttribute('aria-label','About the browser demo')
     badge.innerHTML=icon('home',17)+'<span class="usage-label"><b>Browser demo</b><span>No tokens used</span></span>'+icon('right',14)
   }
@@ -91,10 +102,11 @@ function demoInfo(){
       <button id="demoSettings" class="outline">${icon('settings',17)}World settings</button>
       <hr>
       <h3>Play with Codex</h3>
-      <p>To let a language model guide the villagers, run Hearthvale on your computer and sign in with your own Codex account.</p>
-      <a href="${esc($('source').href)}#run" target="_blank" rel="noopener noreferrer">Setup instructions on GitHub ↗</a>
+      ${link?'<button id="demoCodex" class="gold">Connect Codex</button>':'<p>To let a language model guide the villagers, run Hearthvale on your computer and sign in with your own Codex account.</p>'}
+      <a href="${esc($('source').href)}#${link?'connect-codex':'run'}" target="_blank" rel="noopener noreferrer">Setup instructions on GitHub ↗</a>
     </div>`)
     $('demoSettings').onclick=settings
+    if(link)$('demoCodex').onclick=()=>$('codex').click()
   }
   badge.onclick=open
   return {paint,open}
@@ -142,7 +154,7 @@ function renderPanel() {
     const expanded=[...pane.querySelectorAll('details[open]')].map(d=>d.dataset.key)
     const active=pane.contains(document.activeElement)?document.activeElement.id:null
     pane.className=''
-    pane.innerHTML=tab==='insights'?insights(w,browserDemo):detail(w,w.agents[selected],scene.tracking)
+    pane.innerHTML=tab==='insights'?insights(w,showDemo()):detail(w,w.agents[selected],scene.tracking)
     for(const d of pane.querySelectorAll('details')) d.open=expanded.includes(d.dataset.key)
     pane.scrollTop=top
     if(active) $(active)?.focus({preventScroll:true})
@@ -257,7 +269,7 @@ function timing(){
     el.setAttribute('aria-pressed',String(active))
   })
 }
-const waitingForModel=()=>!browserDemo && w.decisionMode==='codex' && !brain.running
+const waitingForModel=()=>hasController && w.decisionMode==='codex' && !brain.running
 $('pause').onclick=()=>{
   if(waitingForModel())return $('codex').click()
   paused=!paused
@@ -530,7 +542,7 @@ function guide(){
 }
 function newVillage(){
   const seed=crypto.getRandomValues(new Uint32Array(1))[0]
-  showDialog('New village',`<div class="body"><p>${browserDemo?
+  showDialog('New village',`<div class="body"><p>${browserDemo && !brain?.running?
     'This replaces the village saved in this browser. Export first to keep a record of this world.':
     'This replaces your current village and stops any active Codex run. Export first to keep a record of this world.'}</p>
     <label class="split">Initial villagers<input required type="number" id="population" min="1" max="100" value="10"></label>

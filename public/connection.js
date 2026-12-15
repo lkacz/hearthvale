@@ -10,10 +10,14 @@ import {beginRun,endRun,sent,received,applied} from './usage.js'
 import {ratePreview,tokenCount} from './usage-view.js'
 import {awaitModel,startModel} from './control.js'
 import {bridgePrompt,bridgeAction} from './bridge-format.js'
-import {request,dispatchTurns,rejectedOutput,slotsFor} from './turns.js'
+import {request as localRequest,dispatchTurns as localTurns,rejectedOutput,slotsFor} from './turns.js'
+import {language} from './language.js'
 
-export function connection({getWorld,showDialog,refresh,setPaused,save,usage}) {
+export function connection({getWorld,showDialog,refresh,setPaused,save,usage,link}) {
+  const {request,dispatchTurns}=link||{request:localRequest,dispatchTurns:localTurns}
+  const text=(en,pl)=>language()==='pl'?pl:en
   let run=null,signedIn=false,version=0,lastError='',lastModel=''
+  let awaitingApproval=false
   function paint() {
     const title=run?'Codex · '+run.record.total.sent+'/'+run.limit:signedIn?'Codex settings':'Connect Codex'
     $('codex').querySelector('span').textContent=title
@@ -179,6 +183,7 @@ export function connection({getWorld,showDialog,refresh,setPaused,save,usage}) {
     return Infinity
   }
   function open() {
+    if(link && !link.connected)return link.open(open)
     const generation=++version
     const valid=()=>generation===version && $('modal').open && $('account')
     function content(html){
@@ -233,7 +238,10 @@ export function connection({getWorld,showDialog,refresh,setPaused,save,usage}) {
       const maxParallel=status.maxParallel||2
       const previous=w.usage?.runs[0]
       const current=status.models.includes(lastModel)?lastModel:status.model
-      const account=`<div class="row split"><b>ChatGPT connected${status.plan?' · '+esc(status.plan):''}</b><button class="mini" id="logout">Sign out</button></div>`
+      const actions=link?`<button class="mini" id="disconnectLink">${text('Disconnect','Rozłącz')}</button>`:
+        '<button class="mini" id="logout">Sign out</button>'
+      const account=`<div class="row split"><b>ChatGPT connected${status.plan?' · '+esc(status.plan):''}</b>${actions}</div>`+
+        (link?`<div class="fine">${text('Confirm each run or sign out in the local window.','Każdą sesję zatwierdzisz w lokalnym oknie. Tam też możesz się wylogować.')}</div>`:'')
       if(run){
         content(account+`<h3 translate="no">${esc(run.model)}</h3>
           <p>${run.record.total.sent} / ${run.limit} decision${run.limit===1?'':'s'} requested · ${run.record.total.applied} action${run.record.total.applied===1?'':'s'} started</p>
@@ -301,7 +309,16 @@ export function connection({getWorld,showDialog,refresh,setPaused,save,usage}) {
           $('start').disabled=true
           try{
             const settings={model,limit,reflection,parallel:Number($('parallel').value),fast:$('modelSpeed').value==='fast'}
+            if(link){
+              awaitingApproval=true
+              content(`<p>${text('Approve the model and decision limit in the local window to start.','Aby rozpocząć, zatwierdź model i limit decyzji w lokalnym oknie.')}</p>
+                <button class="gold" id="showApproval">${text('Show local window','Pokaż lokalne okno')}</button>
+                <button class="outline" id="cancelApproval">${text('Cancel and disconnect','Anuluj i rozłącz')}</button>`)
+              $('showApproval').onclick=link.focus
+              $('cancelApproval').onclick=link.close
+            }
             const {id,format,nightReview:structuredNight=false,habits=false,parallel,fast}=await request('start',settings)
+            awaitingApproval=false
             if(!valid()){request('stop',{id}).catch(()=>{});return}
             lastModel=model
             const record=beginRun(w,{model,limit,tokenTarget,fast,plan:status.plan,parallel:parallel||2})
@@ -318,8 +335,16 @@ export function connection({getWorld,showDialog,refresh,setPaused,save,usage}) {
             paint()
             refresh()
             toast('Codex enabled for '+ids.length+' · '+limit+(limit===1?' decision':' decisions'))
-          }catch(err){failed(err)}
+          }catch(err){
+            awaitingApproval=false
+            if(link?.connected && valid()){lastError=err.message;open()}
+            else failed(err)
+          }
         }
+      }
+      if(link){
+        $('disconnectLink').onclick=link.close
+        return
       }
       $('logout').onclick=async()=>{
         stop()
@@ -330,7 +355,20 @@ export function connection({getWorld,showDialog,refresh,setPaused,save,usage}) {
     content('<p>Checking your local Codex installation…</p>')
     request('status').then(config).catch(failed)
   }
-  $('modal').addEventListener('close',()=>version++)
+  link?.onClose(reason=>{
+    ++version
+    awaitingApproval=false
+    signedIn=false
+    lastModel=lastError=''
+    stop()
+    if($('account') && $('modal').open)$('modal').close()
+    paint()
+    toast(reason||text('Codex disconnected.','Rozłączono z Codex.'))
+  })
+  $('modal').addEventListener('close',()=>{
+    version++
+    if(awaitingApproval)link.close()
+  })
   $('codex').onclick=open
   paint()
   return {stop,tick,followed,get running(){return !!run}}

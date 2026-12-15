@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process'
 import { EventEmitter } from 'node:events'
 import { existsSync, mkdirSync, readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { delimiter, join, resolve } from 'node:path'
+import { basename, delimiter, dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { ACTIONS, PLAN_ACTIONS, sanitize } from './public/sim.js'
 import { fastRates } from './public/speed.js'
@@ -39,6 +39,13 @@ function rpcError(error, method) {
   return new Error('Codex could not complete ' + method + '. Check your CLI version and account access.')
 }
 
+// npm exec puts node_modules/.bin on PATH. Global installs use the npm prefix.
+export function npmCodexScript(dir) {
+  const modules = basename(dir) === '.bin' && basename(dirname(dir)) === 'node_modules'
+    ? dirname(dir) : join(dir, 'node_modules')
+  return join(modules, '@openai', 'codex', 'bin', 'codex.js')
+}
+
 // On Windows the npm shim may be a .cmd file. Launch the package with Node
 // directly, never with cmd.exe. Also recognize the official VS Code binary.
 function executable() {
@@ -47,7 +54,7 @@ function executable() {
   for (const dir of (process.env.PATH || '').split(delimiter).filter(Boolean)) {
     const native = join(dir, 'codex.exe')
     if (existsSync(native)) return [native]
-    const script = join(dir, 'node_modules', '@openai', 'codex', 'bin', 'codex.js')
+    const script = npmCodexScript(dir)
     if (existsSync(script)) return [process.execPath, script]
   }
   const root = join(homedir(), '.vscode', 'extensions')

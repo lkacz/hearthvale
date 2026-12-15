@@ -2,7 +2,17 @@
 
 The **PL / EN** switch sets the requested language for new prose on subsequent turns. Changing it neither restarts the session nor dispatches a translation request. A reply already in progress may arrive in the previous language. The simulation always uses the same JSON keys, action names, resource codes and object IDs. The model preview shows this original payload.
 
-New villages wait for Codex. The Local demo runs without a login. To use your ChatGPT allowance, install the [Codex CLI](https://developers.openai.com/codex/cli/) and confirm that `codex --version` works. The bridge was checked against CLI 0.177.4. On Windows it can also find the native executable bundled with the official VS Code extension.
+## Website
+
+Follow [the website setup](README.md#connect-codex) to keep your existing online village. The site starts in demo mode. Each player runs a loopback helper on the same computer. Pairing is limited to `https://heartvale.lukaszkaczmarek.com` and the specific window you opened. Other hosted copies stay in demo mode. The helper offers a local confirmation for each run. Its CLI uses the [Codex sign-in flow](https://developers.openai.com/codex/app-server/). No login URL, local run ID, API key or ChatGPT credential is sent to the website.
+
+When you allow a connection, the village tab receives your plan name and model choices. When you approve a run, the village sends observations over a temporary browser message channel to the local window. The local window uses the same restricted decision API as local play. Decisions, usage and model information return to the village tab. Observations can contain memories, conversations and library excerpts. Stopping a session cannot undo previously submitted work. The hard limit is a number of attempts. The optional token target is an estimate.
+
+If the local window fails to open, allow pop-ups, check the terminal's port and make sure the helper is current. The launcher tries ports 4173 through 4182. Append `--port 4174` to choose a specific free port. Use a separate OS account per person, especially on shared computers. A local server can run one session at a time. Approving a new run replaces any active run on that server.
+
+## Local application
+
+New local villages wait for Codex. The Local demo runs without a login. To use your ChatGPT allowance, install the [Codex CLI](https://developers.openai.com/codex/cli/) and confirm that `codex --version` works. The bridge was checked against CLI 0.177.4. On Windows it can also find the native executable bundled with the official VS Code extension.
 
 1. Run `npm start` and open the local address it prints on the same computer.
 2. Select **Connect Codex** and sign in on the official ChatGPT page. Keep the local server running through the browser callback.

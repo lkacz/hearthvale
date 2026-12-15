@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 import {$,esc,icon,face,stamp,tint} from './ui.js'
 import {clock} from './sim.js'
 
@@ -38,7 +39,7 @@ export function createThoughts(w,pane,person=null) {
       <div class="row">
         <select id="mind" aria-label="Filter by villager">
           <option value="all">All villagers</option>
-          ${w.agents.map(a=>`<option value="${a.id}" ${person===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}
+          ${roster(w).map(a=>`<option value="${a.id}" ${person===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}
         </select>
         <select id="kind" aria-label="Filter journal entries">
           <option value="all">All entries</option>
@@ -67,7 +68,7 @@ export function createThoughts(w,pane,person=null) {
   let previous
   function update(force=false) {
     const person=$('mind').value
-    const people=person==='all'?w.agents:[w.agents[+person]]
+    const people=person==='all'?roster(w):[w.agents[+person]]
     const type=$('kind').value
     const signature=people.map(a=>[a.journal?.[0],a.notes?.[0],a.meaning?.entries?.[0],a.meaning?.entries?.length,a.meaning?.pending?.length])
     if(!force && previous && signature.every((items,i)=>items.every((item,j)=>previous[i]?.[j]===item)))return

@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 import {applyEffect,normalizeConsequences,hasEffect,effectText} from './law-effects.js'
 import {decisionWait} from './waiting.js'
 import {LAW_MOOD_SECONDS} from './experience.js'
@@ -225,7 +226,7 @@ export function nightlyOutcome(p,a){
 export function settleDay(w,day,api){
   for(const p of w.constitution.active){
     if(!p.daily && !p.rule.criteria?.gather?.required)continue
-    for(const a of w.agents){
+    for(const a of roster(w)){
       const result=nightlyOutcome(p,a)
       if(!result)continue
       if(decisionWait(a)){

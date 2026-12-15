@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 import {$,face,cap,tint} from './ui.js'
 import {statsFor} from './sim.js'
 
@@ -38,7 +39,7 @@ export function lifetime(world,a) {
 }
 
 export function compare(world,showDialog){
-  const traits=Object.fromEntries(Object.keys(world.agents[0].traits).map(t=>[t,cap(t)]))
+  const traits=Object.fromEntries(Object.keys(roster(world)[0].traits).map(t=>[t,cap(t)]))
   showDialog('Traits & behavior',`<div class="body">
     <label class="split">Current trait<select id="trait">${options(traits)}</select></label>
     <label class="split">Behavior<select id="measure">${options(actions)}</select></label>
@@ -48,7 +49,7 @@ export function compare(world,showDialog){
   </div>`)
   function update(){
     const trait=$('trait').value,measure=$('measure').value
-    const sorted=world.agents.map(a=>{
+    const sorted=roster(world).map(a=>{
       const stats=statsFor(world,a)
       const total=measure==='distance'?stats.distance:measure==='recall'?a.psyche?.recalls||0:stats.counts[measure]||0
       return {a,score:a.traits[trait],rate:stats.seconds?total*60/stats.seconds:0}
@@ -81,7 +82,7 @@ export function network(world,showDialog) {
   function update(){
     const kind=$('linkKind').value
     const count=t=>interactionCount(t,kind)
-    let agents=world.agents
+    let agents=roster(world)
     if(agents.length>16){
       const degree=a=>Object.values(a.ties).reduce((s,t)=>s+count(t),0)
       agents=[...agents].sort((a,b)=>degree(b)-degree(a)).slice(0,16)
@@ -103,7 +104,7 @@ export function network(world,showDialog) {
       nodes.push(`<button data-person="${a.id}" style="left:${x}%;top:${y}%">${face(a.id,32)}${a.name}</button>`)
     }
     $('web').innerHTML=`<svg viewBox="0 0 100 100">${lines}</svg>${nodes.join('')}`
-    $('key').textContent=pairs+' linked pairs · '+(world.agents.length>16?'16 most active villagers shown':agents.length+' villagers')
+    $('key').textContent=pairs+' linked pairs · '+(roster(world).length>16?'16 most active villagers shown':agents.length+' villagers')
   }
   $('linkKind').onchange=update
   update()

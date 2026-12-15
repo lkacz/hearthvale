@@ -122,7 +122,7 @@ export function wildlifeTick(w,dt,api) {
     const group=[]
     let previous,target
     for(const a of w.agents){
-      if(!a.alive || a.health<=0)continue
+      if(!a.alive || a.awaitingFirstRun || a.health<=0)continue
       const close=nearby(a,b,info.notice)
       if(!close && (a.id!==b.targetId || !nearby(a,b,info.notice+48)))continue
       if(api.sheltered(w,a) || (api.visible && !api.visible(w,a,b)))continue

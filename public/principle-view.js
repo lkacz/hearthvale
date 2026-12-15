@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 import {$,esc,face,stamp} from './ui.js'
 import {clock,reviewPrinciple} from './sim.js'
 import {canReview,principleText,termsFor,termsText} from './law-consequences.js'
@@ -23,7 +24,7 @@ export function reviewConduct(w,p,showDialog,back){
   const {day}=clock(w)
   const people=w.agents.filter(a=>canReview(w,p,a))
   const reviews=Object.entries(p.reviews||{}).filter(([,r])=>r.day===day)
-  const options=w.agents.map(a=>{
+  const options=roster(w).map(a=>{
     const status=people.includes(a)?'':!a.alive?'Between lives':decisionWait(a)?'Waiting for a decision':'Already reviewed'
     return `<option value="${a.id}" ${status?'disabled':''}>${esc(a.name)}${status?' · '+status:''}</option>`
   }).join('')

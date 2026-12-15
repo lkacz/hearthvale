@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 import {$,cap,esc,face,icon,stamp} from './ui.js'
 import {clock} from './sim.js'
 import {expressionFor,feelings} from './experience.js'
@@ -80,7 +81,7 @@ export function personalityView(w,a,showDialog,onApply) {
       <span id="traitFace"></span>
       <div>
         <select id="traitPerson" aria-label="Villager">
-          ${w.agents.map(b=>`<option value="${esc(b.id)}" ${a.id===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}
+          ${roster(w).map(b=>`<option value="${esc(b.id)}" ${a.id===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}
         </select>
         <small id="traitMoment"></small>
       </div>

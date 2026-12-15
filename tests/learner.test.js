@@ -226,8 +226,9 @@ test('the integrated local policy learns from executed actions and replays acros
   const w=createWorld({count:5,seed:71,discovery:true})
   step(w,24)
   const saved=JSON.parse(JSON.stringify(w))
-  step(w,48)
-  step(saved,48)
+  // With a larger menu the first repeat of a useful meal can come later.
+  step(w,72)
+  step(saved,72)
   assert.deepEqual(JSON.parse(JSON.stringify(saved)),JSON.parse(JSON.stringify(w)))
   for(const a of w.agents){
     assert.ok(a.learning.trials>0)

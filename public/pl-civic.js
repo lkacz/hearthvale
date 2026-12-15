@@ -1,5 +1,6 @@
 import {t} from './i18n.js'
 import {goods,accusative} from './pl-economy.js'
+import {genitive} from './materials.js'
 
 // Public law, vote and archive wording. Match complete game labels and
 // known report formats only. Free-form writing is rendered verbatim.
@@ -72,6 +73,13 @@ export const messages={
   'Publish book':'Opublikuj książkę','Search books, posts or recipes':'Szukaj książek, wpisów i przepisów',
   'Search library':'Szukaj w bibliotece','Filter by author':'Filtruj według autora','All writers':'Wszyscy autorzy',
   'Books only':'Tylko książki','Back to results':'Wróć do wyników','Posts':'Wpisy','Show more':'Pokaż więcej',
+  'Comments':'Komentarze','Add comment':'Dodaj komentarz','Reply':'Odpowiedz','Post comment':'Opublikuj komentarz',
+  'Share an observation or ask a question…':'Podziel się obserwacją lub zadaj pytanie…',
+  'No comments yet. Start the discussion.':'Brak komentarzy. Rozpocznij dyskusję.',
+  'Posted as Observer. Villagers can read and reply. Comments may be sent to Codex during a model run.':'Piszesz jako Obserwator. Mieszkańcy mogą czytać komentarze i na nie odpowiadać. Podczas symulacji z modelem komentarze mogą trafić do Codexu.',
+  'This book or comment is no longer available.':'Ta książka lub komentarz nie są już dostępne.',
+  'Write a comment first.':'Najpierw wpisz komentarz.',
+  'The comment could not be saved. Your draft is still here.':'Nie udało się zapisać komentarza. Treść pozostała w polu edycji.',
   'The first post is no longer in the library.':'Pierwszego wpisu nie ma już w bibliotece.',
   'No entries match these filters.':'Brak wyników dla tych filtrów.',
   'The shelves are empty. Write the first book or wait for a villager to contribute.':'Półki są puste. Napisz pierwszą książkę lub poczekaj na publikację mieszkańca.',
@@ -232,7 +240,7 @@ export const messages={
 // both old and new saves readable without touching the event or ballot.
 const good=k=>Object.hasOwn(goods,k)?goods[k]:k
 const subject=k=>Object.hasOwn(accusative,k)?accusative[k]:k
-const ofGood=k=>({berries:'jagód',wheat:'pszenicy',fish:'ryby',apple:'jabłka',bread:'chleba',mushroom:'grzyba',
+const ofGood=k=>genitive[k]||({berries:'jagód',wheat:'pszenicy',fish:'ryby',apple:'jabłka',bread:'chleba',mushroom:'grzyba',
   water:'wody',porridge:'owsianki',chowder:'zupy rybnej',cordial:'soku',tart:'tarty',sword:'miecza',axe:'topora',
   shield:'tarczy',sled:'sań',fiber:'włókna',stone:'kamienia',wood:'drewna',crystal:'kryształu',
   ore:'rudy',amber:'bursztynu',pearl:'perły',pump:'pompy',mill:'młyna',cart:'wózka',
@@ -593,11 +601,13 @@ export const patterns=[
   [/^Villagers share practical advice in books and discuss it in posts and replies\. Reading an attached recipe teaches it\. Your books stay alongside the latest (\d+) villager books and (\d+) posts\.$/,
     'Mieszkańcy dzielą się praktycznymi poradami w książkach i omawiają je we wpisach oraz odpowiedziach. Czytając wpis, poznają załączony przepis. Twoje książki pozostają na półkach obok $1 najnowszych książek mieszkańców i $2 wpisów.'],
   [/^Title, up to (\d+) characters$/,'Tytuł, do $1 znaków'],
+  [/^Each book keeps its (\d+) latest comments, including replies\.$/,'Przy każdej książce zostaje $1 najnowszych komentarzy wraz z odpowiedziami.'],
+  [/^A comment can have up to (\d+) characters\.$/,'Komentarz może mieć do $1 znaków.'],
   [/^The (title|book) can have up to (\d+) characters\.$/,(_,v,n)=>(v==='title'?'Tytuł':'Treść książki')+' może mieć do '+n+' znaków.'],
   [/^Published “([\s\S]*)” as Observer\.$/,'Opublikowano „$1” jako Obserwator.'],
   [/^Choose a page from 0 to (\d+)\.$/,'Wybierz stronę od 0 do $1.'],
   [/^(\d+) repl(?:y|ies)$/,(_,n)=>quantity(n,'odpowiedź','odpowiedzi','odpowiedzi')],
-  [/^Reply to (.+) · (l\d+)$/,(_,name,id)=>'Odpowiedź dla '+who(name)+' · '+id],
+  [/^Reply to (.+) · (l\d+)$/,(_,name,id)=>(name==='Observer'?'Odpowiedź dla Obserwatora':'Odpowiedź · '+name)+' · '+id],
   [/^(\d+) readers?$/,(_,n)=>quantity(n,'czytelnik','czytelników','czytelników')],
   [/^Thread (l\d+)$/,'Wątek $1'],
   [/^(\d+) books?$/,(_,n)=>quantity(n,'książka','książki','książek')],

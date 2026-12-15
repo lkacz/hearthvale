@@ -30,6 +30,7 @@ const paths = {
   focus:'M4 9V4h5m6 0h5v5M4 15v5h5m11-5v5h-5M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   plus:'M12 5v14M5 12h14', minus:'M5 12h14', down:'M6 9l6 6 6-6', up:'M6 15l6-6 6 6',
   right:'M9 6l6 6-6 6', back:'M20 12H4m7-7-7 7 7 7',close:'M5 5l14 14m0-14L5 19',
+  remove:'M3 6h18M9 6V3h6v3m-10 0 1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14m-9 4v7m4-7v7',
   save:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
   tick:'M4 12l5 5L20 6', map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17M15 5v17',
   mail:'M3 5h18v14H3z M3 6l9 7 9-7',

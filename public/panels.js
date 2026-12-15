@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 import {$,esc,icon,pixel,face,tint,stamp,cap} from './ui.js'
 import {t,displayName} from './i18n.js'
 import {language} from './language.js'
@@ -10,7 +11,7 @@ import {mindControls} from './plans-view.js'
 import {meaningPreview} from './meaning-view.js'
 import {nightPreview} from './night-view.js'
 import {RECIPES,MEALS,FORMULAS,knownFormulas,MINERALS,recipeTier} from './exchange.js'
-import {readyToCraft} from './tech-view.js'
+import {readyToCraft,local} from './tech-view.js'
 import {regionAt} from './frontier.js'
 import {opinion} from './affinity.js'
 import {titleOf,benefitsText,grantStatus} from './titles.js'
@@ -33,7 +34,8 @@ export function totals(w) {
   return sums
 }
 function mean(w,key) {
-  return Math.round(w.agents.reduce((s,a)=>s+(a.alive?a[key]:0),0)/w.agents.length)
+  const people=roster(w)
+  return Math.round(people.reduce((s,a)=>s+(a.alive?a[key]:0),0)/Math.max(1,people.length))
 }
 export function sample(w) {
   const data=w.history??=[]
@@ -59,22 +61,27 @@ const formatCount=v=>String(v>0 && v<1?1:Math.round(v))
 const timeLeft=a=>Number((a.health/EXHAUSTION_PER_SECOND).toFixed(2))
 export function showRoster(w) {
   $('content').className='list'
-  $('content').innerHTML=w.agents.map(a=>`<button data-person="${a.id}" class="person">
+  if(!roster(w).length){
+    $('content').innerHTML=empty(local('The village is empty. Add a villager to begin a new chapter.','Wioska jest pusta. Dodaj mieszkańca, aby rozpocząć nowy rozdział.'))
+    return
+  }
+  $('content').innerHTML=roster(w).map(a=>`<button data-person="${a.id}" class="person">
     ${face(a.id)}<span class="description"><strong>${a.name}${a.controlled?icon('terminal',14):''}<span class="office-badge" translate="no"></span></strong><small></small><span class="wait-extra"></span></span>
     <div class="power"><span>${pixel('energy',16)}<span class="numeric"></span></span>${meter(0,'var(--mint)')}</div>
   </button>`).join('')
   updateRoster(w)
 }
-const waitLabel={thinking:'Thinking · Codex',queued:'Queued · Codex',budget:'At limit · Codex'}
+const waitLabel={thinking:'Thinking · Codex',queued:'Queued · Codex',budget:'At limit · Codex',arrival:'Awaiting first run'}
 function action(w,a,wait) {
   if(!a.alive) return 'Returning in '+Math.ceil(a.respawnAt-w.time)+'s'
-  if(a.standby && a.ready)return 'On standby'
+  if(a.standby && a.ready)return waitLabel[wait] || 'On standby'
   if(a.sequence?.habit)return 'Habit '+a.sequence.round+' · '+a.action
   return waitLabel[wait] || a.action
 }
 export function updateRoster(w) {
-  for(const [index,el] of [...$('content').children].entries()) {
-    const a=w.agents[index]
+  for(const el of $('content').children) {
+    const a=w.agents[el.dataset.person]
+    if(!a || a.departed)continue
     const wait=decisionWait(a)
     const loss=recentTheft(w,a)
     const condition=!a.alive?'':a.energy<=0?'dying':a.shockUntil>w.time?'shocked':loss?'robbed':''
@@ -114,7 +121,7 @@ function records(items,verbatim=false) {
   return items.map(m=>`<div class="record"><time>D${clock(m).day} · ${stamp(m.time)}</time>${verbatim?'<span translate="no">'+esc(m.text)+'</span>':esc(m.text)}</div>`).join('')
 }
 function ties(w,a) {
-  const links=Object.keys({...a.ties,...a.affinities}).map(id=>({
+  const links=Object.keys({...a.ties,...a.affinities}).filter(id=>!w.agents[id]?.departed).map(id=>({
     id,...opinion(w,a,w.agents[id])
   })).sort((p,q)=>Math.abs(q.score)-Math.abs(p.score))
   return links.map(({id,score,reasons})=>{
@@ -169,7 +176,7 @@ function offerRows(w,id) {
   return w.offers.filter(o=>id==null||o.to===id||o.from===id).map(o=>`<div class="record">${w.agents[o.from].name} offers ${label(o.item)} to ${w.agents[o.to].name} for ${label(o.want)} <span class="small">· ${Math.ceil(o.until-w.time)}s</span></div>`).join('')
 }
 function discoveryRecipes(w,a) {
-  const known=a?knownFormulas(a):[...new Set(w.agents.flatMap(b=>b.recipes||[]))]
+  const known=a?knownFormulas(a):[...new Set(roster(w).flatMap(b=>b.recipes||[]))]
     .filter(item=>Object.hasOwn(FORMULAS,item)).map(item=>({item,ingredients:FORMULAS[item]}))
   if(!known.length)return empty(a?'No recipes learned yet.':'No villager has learned a recipe yet.')
   const rows=known.map(({item,ingredients,source,by,post,life})=>{
@@ -179,7 +186,7 @@ function discoveryRecipes(w,a) {
       source==='library'?'Library · '+author+' · '+post:'Learned'
     const note=a?origin+(life?' · Life '+life:''):''
     const badge=a?(readyToCraft(w,a,item)?'Ready':''):
-      w.agents.filter(b=>b.recipes?.includes(item)).length+' / '+w.agents.length
+      roster(w).filter(b=>b.recipes?.includes(item)).length+' / '+roster(w).length
     return `<button class="recipe" data-blueprint="${item}" data-product="${esc(item)}" data-source="${esc(source)}">
       ${pixel(item,22)}<span>${esc(cap(item))}<small>${esc(ingredients.join(' + '))}</small>
       ${note?`<small>${esc(note)}</small>`:''}</span><b>${esc(badge)}${icon('right',13)}</b></button>`
@@ -194,8 +201,8 @@ function recipes(w,a) {
     const parts=RECIPES[k]
     const value=MEALS[k]?'+'+MEALS[k]+' energy':benefit[k] || (language()==='pl'?'Poziom ':'Level ')+recipeTier(k)
     const ready=a && readyToCraft(w,a,k)
-    const students=w.agents.filter(b=>b.recipes.includes(k)).length
-    return `<button class="recipe" data-blueprint="${k}">${pixel(k,22)}<span>${cap(k)}<small>${parts.join(' + ')}${a?'':' · '+value}</small></span><b>${a?(ready?'Ready · ':'')+value:students+' / '+w.agents.length}${icon('right',13)}</b></button>`
+    const students=roster(w).filter(b=>b.recipes.includes(k)).length
+    return `<button class="recipe" data-blueprint="${k}">${pixel(k,22)}<span>${cap(k)}<small>${parts.join(' + ')}${a?'':' · '+value}</small></span><b>${a?(ready?'Ready · ':'')+value:students+' / '+roster(w).length}${icon('right',13)}</b></button>`
   }).join('')
   return rows+(a?'':'<p class="small">Counts show how many villagers know each combination. Every villager can also bake bread and make sleds.</p>')
 }
@@ -223,9 +230,11 @@ export function detail(w,a,tracking) {
   }).join('')
   const offers=offerRows(w,a.id)
   return `<div class="detail-head row split"><button id="back">${icon('back',17)}All villagers</button>
-    <button id="follow" class="mini ${tracking?'on':''}">${icon('focus',16)}${tracking?'Following':'Follow'}</button></div>
+    <div class="row"><button id="follow" class="mini ${tracking?'on':''}">${icon('focus',16)}${tracking?'Following':'Follow'}</button>
+    <button id="removeVillager" class="icon" title="Remove villager" aria-label="Remove villager">${icon('remove',17)}</button></div></div>
     <div class="section"><div class="hero"${wait?' data-wait="'+esc(wait)+'"':''}>${face(a.id,64,expressionFor(w,a,state))}<div>
       <h2>${a.name}</h2><p class="small">Life ${a.lives} · ${a.controlled?'Codex':'Local demo'}</p><span>${esc(action(w,a,wait))}</span></div></div>
+      ${wait==='arrival'?'<p class="small">Health and energy are paused. Select this villager for a Codex run or start the local demo.</p>':''}
       ${stat(pixel('energy',17)+'Energy',a.energy,energyColor(a.energy))}${stat(pixel('heart',17)+'Health',a.health,'#ff877d')}
       ${a.alive && a.energy<=0?`<div class="crisis dying"><b>Dying of exhaustion</b><span>${wait?'Exhaustion paused':'−'+EXHAUSTION_PER_SECOND+' HP/s'} · ${timeLeft(a)}s${wait?' of active time':''} left without food or water</span></div>`:''}
       ${shock?`<div class="crisis shocked"><b>Shocked · −${a.shockLoss} HP</b><span>Saw ${(a.shockSources||[a.shockFrom]).map(id=>esc(w.agents[id].name)).join(', ')} in distress. Healing paused for ${Math.ceil(a.shockUntil-w.time)}s.</span></div>`:''}
@@ -271,15 +280,18 @@ export function detail(w,a,tracking) {
     ${section('Memory · '+a.memory.length,records(a.memory)||empty('No memories yet.'))}`
 }
 export function insights(w,browserDemo=false) {
+  const tree='<button class="outline" id="sharedTech" data-blueprint="tree">'+icon('chart',17)+local('Technology tree','Drzewo technologii')+'</button>'
+  if(!roster(w).length)return section('Population',empty(local('No villagers yet.','Brak mieszkańców.')))+
+    section('Shared knowledge',tree)+section('Workshops & transport',workshops(w))
   let talks=0,gifts=0,trades=0,returns=0,pleasure=0,suffering=0
   const pairs=[]
-  for(const a of w.agents) {
+  for(const a of roster(w)) {
     returns+=a.lives-1
     const state=feelings(w,a)
     pleasure+=state.pleasure
     suffering+=state.suffering
     for(const [id,t] of Object.entries(a.ties)) {
-      if(+id<=a.id) continue
+      if(+id<=a.id || w.agents[id]?.departed) continue
       talks+=t.talks;gifts+=t.gifts;trades+=t.trades
       pairs.push({a,b:w.agents[id],count:interactionCount(t)})
     }
@@ -291,10 +303,10 @@ export function insights(w,browserDemo=false) {
   const outside=w.agents.filter(a=>a.alive&&!home(a.x,a.y))
   const species=k=>w.beasts.filter(b=>b.health>0 && b.type===k).length
   const offers=offerRows(w)
-  return section('Population',`<div class="row split"><h2>${w.agents.filter(a=>a.alive).length} / ${w.agents.length} <small>alive</small></h2><span class="small">${returns} returns</span></div>
+  return section('Population',`<div class="row split"><h2>${w.agents.filter(a=>a.alive).length} / ${roster(w).length} <small>alive</small></h2><span class="small">${returns} returns</span></div>
     <div class="row split data"><span>Mean energy · ${mean(w,'energy')}</span><span class="small">Last ${span}s</span></div>${chart(w.history,'energy','#83dfac')}
     <div class="row split data"><span>Mean health</span><b>${mean(w,'health')} / 100</b></div>
-    ${feelingMeters({pleasure:Math.round(pleasure/w.agents.length),suffering:Math.round(suffering/w.agents.length)},true)}
+    ${feelingMeters({pleasure:Math.round(pleasure/roster(w).length),suffering:Math.round(suffering/roster(w).length)},true)}
     ${mindControls()}
     <div class="row split data"><span>Dying now</span><b>${w.agents.filter(a=>a.alive && a.energy<=0).length}</b></div>
     <div class="row split data"><span>Shocked now</span><b>${w.agents.filter(a=>a.alive && a.shockUntil>w.time).length}</b></div>
@@ -319,7 +331,7 @@ export function insights(w,browserDemo=false) {
       <div class="row split data"><span class="row">${pixel('wolf',21)} Wolves · ${species('wolf')}</span><span class="row">${pixel('spider',21)} Spiders · ${species('spider')}</span></div>
       <div class="row split data"><span>Fights · ${count('fight')}</span><span>Guards · ${count('guard')}</span><span>Escapes · ${count('flee')}</span></div>
       <div class="analysis"><button id="inspectMap" class="outline">${icon('map',17)}World atlas</button></div>`)+
-    section('Shared knowledge',`<div class="row split data"><span>Reports & lessons · ${count('share')}</span><span>Discoveries · ${count('discover')}</span></div>${recipes(w)}`)+
+    section('Shared knowledge',`<div class="row split data"><span>Reports & lessons · ${count('share')}</span><span>Discoveries · ${count('discover')}</span></div>${tree}${recipes(w)}`)+
     section('Resources',`<div class="row split data"><span>Village food · ${totals(w).apple}</span><span class="small">Last ${span}s</span></div>${chart(w.history,'food','#ffce72',Math.max(60,...w.history.map(p=>p.food)))}${regionalStocks(w)}`)+
     section('Workshops & transport',workshops(w))+
     section('World',`<div class="row split data">Seed <b>${w.seed}</b></div>`+(browserDemo?

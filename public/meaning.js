@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 import {feelings} from './experience.js'
 import {visible} from './visibility.js'
 import {localMeaning} from './meaning-local.js'
@@ -42,7 +43,7 @@ export function personalEvent(w,a,kind,text,b){
     const site=w.houses.find(h=>h.id===a.construction?.id)
     if(site)for(const id of Object.keys(site.contributors)){
       const worker=w.agents[id]
-      if(worker!==a && (!w.discovery || visible(w,worker,site)))keep(prepareMeaning(w,worker).current,kind,
+      if(worker!==a && !worker.departed && (!w.discovery || visible(w,worker,site)))keep(prepareMeaning(w,worker).current,kind,
         worker.name+' helped finish house '+site.id+' with '+a.name+'.',a,w.time)
     }
   }
@@ -100,7 +101,7 @@ function enter(book,day,answer,source,model){
 }
 
 export function closeMeaningDay(w,day){
-  for(const a of w.agents){
+  for(const a of roster(w)){
     const book=prepareMeaning(w,a)
     if(book.current.day>day)continue
     const current=book.current.day===day?book.current:begin(day,a)

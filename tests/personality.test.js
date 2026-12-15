@@ -129,9 +129,9 @@ test('loss of an expected harvest affects both planning and reward sensitivity',
 
 test('failed experimentation, taking goods and declined offers have distinct emotional costs',()=>{
   const w=setup(),[a,b]=w.agents
-  a.inventory={apple:1,water:1}
+  a.inventory={bread:1,water:1}
   b.inventory={wheat:1}
-  assert.equal(decide(w,0,{action:'discover',item:'apple',want:'water'}),false)
+  assert.equal(decide(w,0,{action:'discover',item:'bread',want:'water'}),false)
   assert.equal(profileFor(w,a).reactions[0].trait,'openness')
   step(w,4)
   assert.ok(decide(w,0,{action:'offer',item:'water',want:'wheat',target:'1'}))

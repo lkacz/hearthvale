@@ -32,11 +32,12 @@ test('the observer can navigate all recipe tiers without teaching the village',a
     await page.locator('#inspectRecipes').click()
     const detail=page.locator('#techDetail')
     const tiers=page.locator('#techLevels [data-tier]')
-    await expect(tiers).toHaveCount(3)
-    for(let i=1;i<=3;i++){
+    const levels=Math.max(...Object.keys(FORMULAS).map(recipeTier))
+    await expect(tiers).toHaveCount(levels)
+    for(let i=1;i<=levels;i++){
       await tiers.nth(i-1).click()
       const items=Object.keys(FORMULAS).filter(k=>recipeTier(k)===i)
-      expect(items).toHaveLength([16,10,4][i-1])
+      await expect(tiers.nth(i-1).locator('small')).toHaveText(String(items.length))
       await expect(page.locator('[data-tech]')).toHaveCount(items.length)
       for(const item of items){
         await page.locator('[data-tech="'+item+'"]').click()
@@ -86,12 +87,13 @@ test('the observer can navigate all recipe tiers without teaching the village',a
     await detail.locator('[data-component=basket]').click()
     await expect(detail.locator('h3')).toHaveText('Kosz')
     expect(await fits()).toBe(true)
-    for(let i=1;i<=3;i++){
+    for(let i=1;i<=levels;i++){
       await tiers.nth(i-1).click()
       const names=await page.locator('[data-tech]').evaluateAll(rows=>rows.map(el=>[el.dataset.tech,el.querySelector('span').textContent]))
       for(const [key,name] of names)expect(name.toLowerCase()).toBe(goods[key])
       expect(await fits()).toBe(true)
     }
+    await tiers.nth(recipeTier('pavilion')-1).click()
     await page.locator('[data-tech=pavilion]').click()
     await expect(detail.locator('h3')).toHaveText('Ruchomy obóz')
     await expect(detail.locator('p')).toContainText('85 px')

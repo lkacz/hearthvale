@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 import {$,esc,face,toast} from './ui.js'
 import {clock,decide,promptFor,offersAtDecision} from './sim.js'
 import {nightOf} from './night.js'
@@ -48,7 +49,7 @@ export function connection({getWorld,showDialog,refresh,setPaused,save,usage}) {
     session.record.latencyMs+=Math.round(performance.now()-began)
     session.pending.delete(a.id)
     usage.paint()
-    if(session!==run){save();return}
+    if(session!==run || a.departed){save();return}
     if(invalid){
       // The simulation's normal rejection path records the failure and
       // clears this villager's wait. Never substitute a local action.
@@ -117,6 +118,7 @@ export function connection({getWorld,showDialog,refresh,setPaused,save,usage}) {
     const w=getWorld()
     const results=run.results.splice(0)
     for(const {a,life,action,amount,model,report} of results){
+      if(a.departed)continue
       const accepted=a.lives===life && decide(w,a.id,action,report)
       a.decisions??=[]
       a.decisions.unshift({time:w.time,life,model,action,applied:accepted,tokens:amount})
@@ -129,7 +131,8 @@ export function connection({getWorld,showDialog,refresh,setPaused,save,usage}) {
     if(results.length)refresh()
     const total=run.record.total
     const capped=()=>total.sent>=run.limit || total.tokens>=run.tokenTarget
-    const active=w.agents.filter(a=>a.controlled && !a.standby && a.alive)
+    if(!roster(w).some(a=>a.controlled && !a.standby)){finish();return 0}
+    const active=roster(w).filter(a=>a.controlled && !a.standby && a.alive)
     const ready=active.filter(a=>a.ready && !a.sequence && !a.queue.length && !a.moving && !a.construction)
     // Let the final authorized trial settle, even for a single action. Its
     // measured outcome should be readable without paying for another turn.
@@ -261,8 +264,8 @@ export function connection({getWorld,showDialog,refresh,setPaused,save,usage}) {
           <div class="fine">A token target limits the first batch to two decisions. Turns in progress can exceed the target. More parallel decisions can use your allowance faster.</div>
           <p class="notice" id="pauseAfter">${status.maxParallel?'Villagers can repeat a habit for up to 64 actions or 120 seconds. New information can interrupt it.':'One reflection can plan up to six actions.'} At the limit the world pauses after authorized work finishes.</p>
           <div class="row split"><b>Villagers</b><button class="mini" id="all">Deselect all</button></div>
-          <div class="grid">${w.agents.map(a=>`<label><input type="checkbox" checked value="${a.id}">${face(a.id,26)}${a.name}</label>`).join('')}</div>
-          <div class="fine">Each decision sends rules, memories, conversations, opinions and library excerpts to Codex and uses your subscription. Nightly reviews and daily reflections use additional tokens within regular turns. The limit counts attempts. Unselected villagers wait without taking actions and still use energy. Starting the run resumes the clock.</div>
+          <div class="grid">${roster(w).map(a=>`<label><input type="checkbox" checked value="${a.id}">${face(a.id,26)}${a.name}</label>`).join('')}</div>
+          <div class="fine">Each decision sends rules, memories, conversations, opinions and library excerpts to Codex and uses your subscription. Nightly reviews and daily reflections use additional tokens within regular turns. The limit counts attempts. Unselected villagers still use energy. New arrivals in Codex mode wait safely until first selected or switched to the demo. Starting the run resumes the clock.</div>
           <button id="start" class="gold">Start Codex run</button>`)
         $('parallel').value=String(Math.min(previous?.parallel||maxParallel,maxParallel))
         $('reflection').value=previous?.parallel && previous.reflection || 'economy'

@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 import {visible} from './visibility.js'
 import {regionAt,chunk,villageTrails} from './frontier.js'
 import {passable,home} from './land.js'
@@ -150,7 +151,7 @@ export function perceive(w,a){
     .sort((p,q)=>distance(a,p)-distance(a,q)).slice(0,n)
   const offers=w.offers.filter(o=>o.to===a.id && o.until>w.time)
     .map(o=>({from:o.from,item:o.item,want:o.want,secondsLeft:Math.ceil(o.until-w.time)}))
-  const opinions=w.agents.filter(b=>b!==a && (a.affinities?.[b.id] || a.ties[b.id]))
+  const opinions=roster(w).filter(b=>b!==a && (a.affinities?.[b.id] || a.ties[b.id]))
     .map(b=>({id:b.id,name:b.name,...personalOpinion(w,a,b)}))
   const mountable=fittings.filter(k=>a.inventory[k]>0)
   return {

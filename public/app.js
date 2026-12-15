@@ -1,4 +1,5 @@
-import {createWorld,addAgent,step,clock,promptFor} from './sim.js'
+import {roster} from './roster.js'
+import {createWorld,addAgent,removeAgent,step,clock,promptFor} from './sim.js'
 import {drawIcon} from './sprites.js'
 import {$,esc,icon,pixel,stamp,toast} from './ui.js'
 import {totals,sample,showRoster,updateRoster,detail,insights,eventRow} from './panels.js'
@@ -43,14 +44,15 @@ let prevEvent=null,prevStock='',prevSky='',panelDirty=true
 let prevPanelTime=-1,sound=null
 let updateThoughts=null
 sample(w)
-function save(){
-  try {localStorage.setItem(saveKey,JSON.stringify({world:w,options,paused}))}
+function persist(world){
+  try {localStorage.setItem(saveKey,JSON.stringify({world,options,paused}))}
   catch {
     if(!saveError) toast('Could not save in this browser. Export from World settings.',5500)
     saveError=true
     return false
   }
 }
+function save(){return persist(w)}
 setInterval(save,5000)
 
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))
@@ -99,6 +101,10 @@ function demoInfo(){
 }
 
 function select(id) {
+  if(id!==null && (!w.agents[id] || w.agents[id].departed)){
+    toast(local('This villager has left the village.','Tej osoby nie ma już w wiosce.'))
+    return
+  }
   const following=scene.tracking
   selected=id
   scene.follow(id!==null && following)
@@ -121,8 +127,8 @@ function switchTab(name,keep=false,person=null) {
 }
 function renderPanel() {
   const pane=$('content')
-  $('mobilePanel').querySelector('span').textContent=w.agents.length
-  $('villagers').querySelector('span').textContent=w.agents.length
+  $('mobilePanel').querySelector('span').textContent=roster(w).length
+  $('villagers').querySelector('span').textContent=roster(w).length
   const listing=tab==='villagers' && selected===null
   document.querySelector('footer').hidden=!listing
   if(tab==='thoughts') {
@@ -147,7 +153,39 @@ function renderPanel() {
 function openHousing(house,person){
   housingView(w,scene,showDialog,house,person,()=>{panelDirty=true;return save()})
 }
+function confirmRemoval(a){
+  if(!a || a.departed)return
+  showDialog('Remove villager',`<div class="body" id="removeDialog" translate="no">
+    <h3 class="row">${icon('remove',19)}${esc(a.name)}</h3>
+    <p>${local('This villager will leave permanently, without dying or returning. Their home and office will become vacant.',
+      'Ta osoba na stałe opuści wioskę. Nie umrze i nie odrodzi się. Zwolni miejsce w chacie i złoży urząd.')}</p>
+    <p>${local('Acquired goods will fall to the ground. Private deposits will become shared. Books, comments, discoveries and votes will stay in the records.',
+      'Zdobyte przedmioty trafią na ziemię, a prywatne zapasy w skrzyniach staną się wspólne. Księgi, komentarze, odkrycia i głosy pozostaną w historii.')}</p>
+    <div class="button-row"><button id="cancelRemoval" class="outline">${local('Cancel','Anuluj')}</button>
+    <button id="confirmRemoval" class="gold">${local('Remove permanently','Usuń na stałe')}</button></div>
+    <p id="removalError" role="alert" hidden></p>
+  </div>`)
+  $('cancelRemoval').onclick=()=>$('modal').close()
+  $('cancelRemoval').focus()
+  $('confirmRemoval').onclick=()=>{
+    // Validate persistence before affecting the live avatars. Keep their
+    // identities intact for any concurrent model decisions.
+    const updated=structuredClone(w)
+    if(!removeAgent(updated,a.id) || persist(updated)===false){
+      $('removalError').hidden=false
+      $('removalError').textContent=local('Could not save. No one was removed.','Nie udało się zapisać zmiany. Nikt nie został usunięty.')
+      return
+    }
+    removeAgent(w,a.id)
+    if(brain?.running && !roster(w).some(b=>b.controlled && !b.standby))brain.stop()
+    $('modal').close()
+    select(null)
+    refresh()
+    timing()
+  }
+}
 $('content').addEventListener('click',e=>{
+  if(e.target.closest('#removeVillager'))return confirmRemoval(w.agents[selected])
   const recipe=e.target.closest('#inspectRecipes,[data-blueprint]')
   if(recipe)return techCatalog(w,showDialog,recipe.dataset.blueprint)
   if(e.target.closest('#inspectMap'))$('atlas').click()
@@ -167,10 +205,11 @@ $('content').addEventListener('click',e=>{
   if(e.target.closest('#openThoughts'))switchTab('thoughts',false,selected)
   if(e.target.closest('#inspectUsage')) usage.open()
   if(e.target.closest('#compare')) compare(w,showDialog)
-  if(e.target.closest('#inspectTraits')) personalityView(w,w.agents[selected??0],showDialog,()=>{panelDirty=true;return save()})
-  if(e.target.closest('#inspectPlans')) plansView(w,w.agents[selected??0],showDialog)
-  if(e.target.closest('#inspectLearning'))learningView(w,selected??0,showDialog)
-  if(e.target.closest('#inspectMeaning'))meaningView(w,selected??0,showDialog)
+  const person=w.agents[selected]||roster(w)[0]
+  if(e.target.closest('#inspectTraits')) personalityView(w,person,showDialog,()=>{panelDirty=true;return save()})
+  if(e.target.closest('#inspectPlans')) plansView(w,person,showDialog)
+  if(e.target.closest('#inspectLearning'))learningView(w,person.id,showDialog)
+  if(e.target.closest('#inspectMeaning'))meaningView(w,person.id,showDialog)
   if(e.target.closest('#inspectNights'))nightView(w,selected,showDialog)
   if(e.target.closest('#network')) network(w,showDialog)
   if(e.target.closest('#back')) select(null)
@@ -197,7 +236,7 @@ $('add').onclick=()=>{
   refresh()
   save()
   $('content').scrollTop=$('content').scrollHeight
-  toast(a.name+' joined the village')
+  toast(a.name+(a.awaitingFirstRun?' joined the village. Select them for the next run.':' joined the village'))
 }
 
 function timing(){
@@ -436,7 +475,8 @@ function settings() {
   $('guide').onclick=guide
 }
 function guide(){
-  const rules=promptFor(w,selected??0).split('\nWorld data')[0]
+  const id=selected??roster(w)[0]?.id
+  const rules=id==null?local('Add a villager to see the rules they receive.','Dodaj mieszkańca, aby zobaczyć jego instrukcje.'):promptFor(w,id).split('\nWorld data')[0]
   const english=`<ul>
     <li>Every villager fears death above all else. Survival in this life takes priority, even with rebirth. Each villager chooses how to stay alive.</li>
     <li>One day lasts eight minutes at normal speed. Energy drains faster at night. Resting and standing near a cottage door reduce the loss.</li>

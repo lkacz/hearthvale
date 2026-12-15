@@ -2,6 +2,8 @@
 import {goods} from './pl-economy.js'
 
 export const messages={
+  'Remove villager':'Usuń mieszkańca','left the village.':'opuszcza wioskę.',
+  'Add a villager before opening a vote.':'Przed otwarciem głosowania dodaj mieszkańca.',
   'Hearthvale · Village simulation':'Hearthvale · Symulacja wioski',
   'Source and Codex setup on GitHub':'Kod źródłowy i konfiguracja Codex na GitHubie',
   'Browser demo':'Demo w przeglądarce',
@@ -60,6 +62,8 @@ export const messages={
   'Food remaining':'Pozostałe jedzenie','Wood remaining':'Pozostałe drewno','Water remaining':'Pozostała woda','Stone remaining':'Pozostały kamień',
   Energy:'Energia',Health:'Zdrowie',HP:'PZ',Pleasure:'Przyjemność',Suffering:'Cierpienie',Shock:'Szok',Dying:'Umiera',Shocked:'W szoku',Robbed:'Po kradzieży',
   'On standby':'W gotowości',Thinking:'Myśli',Queued:'W kolejce','At limit':'Osiągnięto limit',
+  'Awaiting first run':'Czeka na pierwszą sesję',
+  'Health and energy are paused. Select this villager for a Codex run or start the local demo.':'Zdrowie i energia pozostają bez zmian. Wybierz tę osobę do sesji Codex lub uruchom lokalne demo.',
   'Nightly review':'Wieczorny przegląd','Meaning in life':'Sens życia','Learning & attention':'Nauka i uwaga','Goals & outlook':'Cele i plany',
   'Social network':'Sieć relacji','Traits & behavior':'Cechy i zachowanie',Personality:'Osobowość',World:'Świat',Seed:'Ziarno',Profile:'Profil',Tools:'Narzędzia',
   Fleeing:'Ucieka',Alert:'W gotowości',Patrolling:'Patroluje',Food:'Jedzenie',Wolf:'Wilk',Spider:'Pająk',
@@ -84,6 +88,7 @@ export const patterns=[
   [/^Day (\d+)$/,'Dzień $1'],[/^Life (\d+)$/,'Życie $1'],[/^(\d+) days?$/,(_,n)=>n+(n==='1'?' dzień':' dni')],
   [/^Paused · (.+) collapsed$/,'Pauza · Zasłabnięcie mieszkańca $1'],
   [/^(.+) joined the village$/,'$1 dołącza do wioski'],
+  [/^(.+) joined the village\. Select them for the next run\.$/,'$1 dołącza do wioski. Wybierz tę osobę do kolejnej sesji.'],
   [/^(\S+(?: \d+)?) (says|thinks) · (.+) · Read in full$/s,(_,name,verb,text)=>name+' '+messages[verb]+' · '+text+' · Przeczytaj całość'],
   [/^(\d+) dropped$/,'na ziemi $1'],
   [/^([+−-]?\d+(?:\.\d+)?) (health|energy|pleasure|suffering|HP)$/,(_,n,what)=>n.replace('.',',')+' '+({health:'PZ',energy:'energii',pleasure:'przyjemności',suffering:'cierpienia',HP:'PZ'})[what]],

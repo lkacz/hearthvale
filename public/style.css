@@ -561,3 +561,7 @@ button.cost-row{min-width:100%;margin-top:5px;font-weight:500}
   .plan-columns{grid-template-columns:minmax(0,1fr)}
   .plan-columns section{padding:12px}
 }
+#removeVillager{color:var(--red);width:32px;height:32px}
+#removeVillager:hover{background:#ff71691c}
+#confirmRemoval{background:#ff897c;color:#2c1318;box-shadow:0 2px 0 #b6524d}
+#removalError{color:var(--red)}

@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 import {FOOD,FORMULAS,RECIPES,STAPLES,MINERALS} from './exchange.js'
 import {opinion} from './affinity.js'
 import {hasEffect,normalizeConsequences} from './law-effects.js'
@@ -106,8 +107,8 @@ function title(p,discovery=false) {
   if(isTitle(p))return (p.repeal?'Recall '+p.repeal+' · ':'Elect ')+titleText(p.rule,discovery)
   return (p.repeal?'Repeal '+p.repeal+' · ':'')+ruleText(p.rule)
 }
-export const canVote=(p,a)=>!p.divine && p.status==='open' && Number.isInteger(a.id) && a.id>=0 &&
-  a.id<p.electorate && !Object.hasOwn(p.votes,a.id)
+export const canVote=(p,a)=>!a.departed && !p.divine && p.status==='open' && Number.isInteger(a.id) && a.id>=0 &&
+  (p.electors?p.electors.includes(a.id):a.id<p.electorate) && !Object.hasOwn(p.votes,a.id)
 
 const clean=value=>typeof value==='string'?value.replace(/[\s\p{Cc}\p{Bidi_Control}]+/gu,' ').replace(/\p{Cs}/gu,'').trim():''
 const containsText=s=>/[^\s\p{Default_Ignorable_Code_Point}]/u.test(s)
@@ -117,7 +118,8 @@ function ballot(w,author,rule,reason,repeal=null){
   const book=w.constitution
   const observer=author==='observer'
   const p={id:'p'+book.nextId++,author,rule,reason,reasons:observer?{}:{[author]:reason},repeal,
-    opened:w.time,until:w.time+VOTING_SECONDS,electorate:w.agents.length,votes:observer?{}:{[author]:'yes'},status:'open'}
+    opened:w.time,until:w.time+VOTING_SECONDS,electorate:roster(w).length,votes:observer?{}:{[author]:'yes'},status:'open'}
+  if(w.departedIds?.length)p.electors=roster(w).map(a=>a.id)
   book.pending.push(p)
   return p
 }
@@ -136,6 +138,7 @@ export function observerLaw(w,input,api){
   const {mode,kind,target,item,want,replace}=input||{}
   if(!['vote','divine'].includes(mode))return {error:'Choose a village vote or divine right.'}
   const old=replace!=null && book.active.find(p=>p.id===replace && p.divine)
+  if(mode==='vote' && !roster(w).length)return {error:'Add a villager before opening a vote.'}
   if(replace!=null && (mode!=='divine' || !old))return {error:'Only a current divine law can be revised.'}
   const text=clean(input.text),reason=clean(input.reason)
   if(!containsText(text) || Array.from(text).length>480)return {error:'Write a clause of up to 480 characters.'}
@@ -256,14 +259,34 @@ function finish(w,p,status,api) {
   const subject=election && passed && !p.repeal?'':' '+(election && !passed?title(p,w.discovery):ruleText(p.rule,w.discovery))+'.'
   const result=p.id+' '+verdict+' with '+yes+' yes and '+no+' no.'+subject
   const author=w.agents[p.author]
-  if(p.author==='observer')api.observerEvent?.(w,'ruling',result,p)
+  if(p.author==='observer' || author?.departed)api.observerEvent?.(w,'ruling',result,p)
   else api.event(w,author,'ruling',result)
   if(passed){
     // Everyone receives notice, including dissenters and those between lives.
-    for(const a of w.agents)if(a!==author)api.record(w,a,result)
+    for(const a of roster(w))if(a!==author)api.record(w,a,result)
     if(election && !p.repeal)api.grant(w,p)
   }
-  if(author)api.observation(w,author,'My proposal '+result)
+  if(author && !author.departed)api.observation(w,author,'My proposal '+result)
+}
+
+// Other proposals keep their original electorate and recorded votes.
+// No office can be held by, or be awarded to, someone who has left.
+export function vacateOffice(w,id){
+  const book=w.constitution
+  book.titles=book.titles.filter(p=>p.rule.holder!==id)
+  for(const p of book.pending){
+    if(isTitle(p) && p.rule.holder===id){
+      p.status='expired'
+      p.closed=w.time
+      history(book,p)
+    }
+  }
+  book.pending=book.pending.filter(p=>p.status==='open')
+  for(const p of book.active){
+    const duty=p.round?.people?.[id]
+    if(duty)duty.status='exempt'
+    if(p.heldEffects)delete p.heldEffects[id]
+  }
 }
 
 function resolveVote(w,p,api) {
@@ -668,7 +691,7 @@ function electionOptions(w,a,option,api,initiative) {
   const holders=new Set(titles.map(p=>p.rule.holder))
   // Helping a trusted neighbor competes with the benefit of nominating oneself.
   let nominee,priority=0
-  for(const b of w.agents){
+  for(const b of roster(w)){
     if(!b.alive || holders.has(b.id) || (b!==a && !a.ties[b.id] && !a.affinities?.[b.id]))continue
     const strength=b===a?35-.28*a.traits.agreeableness:opinion(w,a,b).score
     if(strength>priority){nominee=b;priority=strength}
@@ -701,7 +724,7 @@ export function councilOptions(w,a,option,api) {
   }
   if(book.pending.some(p=>p.author===a.id))return
   const initiative=(.05+(a.traits.openness+a.traits.extraversion)*.0012)/
-    (1+book.pending.length+Math.max(0,w.agents.length-10)/10)
+    (1+book.pending.length+Math.max(0,roster(w).length-10)/10)
   electionOptions(w,a,option,api,initiative)
   if(w.time>=30){
     const target=api.pick(w,dutyActions)

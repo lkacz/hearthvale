@@ -21,7 +21,7 @@ export function titleRule(w,a,c){
     return {error:'Choose a title with a letter and up to 32 characters.'}
   const target=String(c.target??'self').trim().toLowerCase()
   const nominee=target==='self'?a:w.agents.find(b=>String(b.id)===target || b.name.toLowerCase()===target)
-  if(!nominee)return {error:'Choose a villager for this title.'}
+  if(!nominee || nominee.departed)return {error:'Choose a villager for this title.'}
   if(!c.item && !c.want)return {error:'Include a daily supply, a service benefit, or both.'}
   if(c.item && !supplies.includes(c.item))return {error:'That daily supply is unavailable.'}
   if(c.want && !Object.hasOwn(services,c.want))return {error:'Choose travel, rest or meals.'}

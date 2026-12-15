@@ -1,6 +1,7 @@
 import {supplies} from './titles.js'
 import {CAPACITY,packSize} from './experience.js'
 import {MINERALS,FOOD} from './exchange.js'
+import {harvestTools} from './materials.js'
 
 // Only these resources grow in the world. Manufactured goods can turn up
 // as loose items, but a daily harvest must come from a natural source.
@@ -67,6 +68,8 @@ export function gatherUnits(a,node){
     if(node.zone)units++
     if(bag.basket || bag.wagon || bag.caravan)units++
   }
+  const tool=harvestTools[node.type]
+  if(tool && bag[tool])units=Math.max(units,3+Number(!!node.zone && node.type!=='water' && Object.hasOwn(FOOD,node.type)))
   return Math.min(units,node.amount,CAPACITY-packSize(a))
 }
 

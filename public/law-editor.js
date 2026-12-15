@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 import {$,esc,icon,cap} from './ui.js'
 import {observerLaw,revokeDivine,setConsequences} from './sim.js'
 import {lawChoices,ruleText,VOTING_SECONDS} from './constitution.js'
@@ -132,7 +133,7 @@ export function editConsequences(w,showDialog,back,prior){
 export function editLaw(w,showDialog,back,prior){
   const rule=prior?.rule
   const editing=!!prior
-  const majority=Math.floor(w.agents.length/2)+1
+  const majority=Math.floor(roster(w).length/2)+1
   let mode=editing?'divine':'vote'
   showDialog(editing?'Edit divine right':'New constitution entry',`<form id="lawEditor" class="body">
     ${editing?'':`<div class="law-path" role="group" aria-label="How this entry becomes law">
@@ -166,7 +167,7 @@ export function editLaw(w,showDialog,back,prior){
     const vote=mode==='vote'
     for(const b of form.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode))
     $('lawPath').textContent=vote?
-      'Villagers decide. '+majority+' of '+w.agents.length+' must vote yes within '+VOTING_SECONDS+' simulated seconds. You have no vote. They may later repeal it.':
+      'Villagers decide. '+majority+' of '+roster(w).length+' must vote yes within '+VOTING_SECONDS+' simulated seconds. You have no vote. They may later repeal it.':
       editing?
         'Saving replaces this right immediately and clears its pending consequences. Previous versions stay in History.':
         'Takes effect immediately without a vote. Only you can change or revoke it. Previous versions stay in History.'

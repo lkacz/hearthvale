@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 import {$,face,pixel,cap,tint} from './ui.js'
 import {regionAt,drawFrontier,drawGateways} from './frontier.js'
 import {preview} from './land.js'
@@ -22,7 +23,7 @@ export function atlas(w,scene,showDialog) {
     <form id="coordinates"><label>X<input required type="number" id="coordX" step="1"></label>
       <label>Y<input required type="number" id="coordY" step="1"></label><button class="gold">View</button></form>
     <div class="grid" id="destinations"></div>
-    <div><h3>Locate a villager</h3><div class="chips">${w.agents.map(a=>`<button class="mini" data-pin="${a.id}">${face(a.id,25)}${a.name}</button>`).join('')}</div></div>
+    <div><h3>Locate a villager</h3><div class="chips">${roster(w).map(a=>`<button class="mini" data-pin="${a.id}">${face(a.id,25)}${a.name}</button>`).join('')}</div></div>
   </div>`)
   const canvas=$('survey'),ctx=canvas.getContext('2d')
   const limit=1e9

@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 import {ALTAR,shelters,cottageAt,roomFor} from './map.js'
 import {take,put,packSize,CAPACITY} from './experience.js'
 import {FOOD} from './exchange.js'
@@ -58,7 +59,7 @@ export function prepareEconomy(w){
     const zone=/^r(-?\d+,-?\d+):/.exec(id)?.[1]
     if(zone)legacy.add(zone)
   }
-  for(const a of w.agents){
+  for(const a of roster(w)){
     for(const p of [...(a.learning?.places||[]),...(a.tips||[]),...(a.learning?.observations||[])])preserve(p.id)
     for(const id of Object.keys(a.learned||{}))preserve(id)
     preserve(a.pending?.command?.target)

@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 // The engine uses only simulation time and its saved random stream. No wall
 // clock, DOM or network access is needed to advance or replay a world.
 import {home,passable,trail,stream,grow,waypoints} from './land.js'
@@ -34,7 +35,7 @@ import {archiveEvent,archiveTick,prepareArchive,archiveAction,archiveOptions,arc
 import {HOUSING,prepareHousing,housingOptions,housingAction,housingDestination,housingTick,housingSnapshot,housingRules} from './housing.js'
 import {assignHome,homeOf,homeAddress,homeLabel,homeRequest,vacancies,passiveDrain} from './residence.js'
 import {localThought,observation,mealInsight,harvestInsight,tripInsight,modelJournal,recollection} from './journal.js'
-import {CIVIC_ACTIONS,civicRules,civicSnapshot,prepareConstitution,councilAction,expireBallots,dutyTick,fulfillDuty,noteDutyChoice,
+import {CIVIC_ACTIONS,civicRules,civicSnapshot,prepareConstitution,councilAction,expireBallots,dutyTick,fulfillDuty,noteDutyChoice,vacateOffice,
   enforce,prohibited,canEarnPrincipleReward,councilOptions,healthRisk,ruleText,observerLaw as submitLaw,revokeDivine as removeRight,
   setConsequences as setLawTerms} from './constitution.js'
 import {localizePrompt} from './language.js'
@@ -334,6 +335,38 @@ export function createWorld({seed=Date.now(), count=10, discovery=true}={}) {
   prepare(w)
   return w
 }
+
+// Old spawn points can be crowded or stripped bare by the time someone
+// joins. Compare nearby stock without assuming the value of any resource
+// or adding those locations to the new villager's knowledge.
+function arrivalPoint(w){
+  const residents=roster(w).filter(a=>a.alive)
+  const occupied=p=>residents.some(a=>distance(p,a)<62)
+  const accessible=p=>passable(w,p.x,p.y) && !deniedEntry(w,null,p)
+  let best,score=-Infinity
+  for(const p of spawns){
+    if(!accessible(p))continue
+    const observer={...p,alive:true}
+    let stock=0,crowd=0
+    for(const n of w.nodes){
+      if(!n.amount || n.dropped || !visible(w,observer,n))continue
+      stock+=Math.sqrt(n.amount)/(1+distance(p,n)/100)
+    }
+    for(const b of residents)crowd+=Math.max(0,1.3-distance(p,b)/180)
+    const value=stock-crowd-(occupied(p)?100:0)
+    if(value>score){best=p;score=value}
+  }
+  // All ten original locations may still be occupied on a paused map.
+  if(best && occupied(best))for(const p of [best,...spawns]){
+    for(let i=0;i<8;i++){
+      const angle=i*Math.PI/4
+      const q={x:p.x+Math.round(68*Math.cos(angle)),y:p.y+Math.round(68*Math.sin(angle))}
+      if(accessible(q) && !occupied(q) && clear(p,q,w))return q
+    }
+  }
+  return best
+}
+
 export function addAgent(w) {
   const id = w.agents.length
   const extra = ['Ari','Bea','Cove','Dove','Eli','Fawn','Gale','Hugo','Ida','Jude','Koa','Lark','Mae','Nico','Ollie','Paz','Quinn','Reed','Sol','Tess','Uma','Vale','Wren','Yuki','Zoe']
@@ -348,17 +381,51 @@ export function addAgent(w) {
     controlled:false, ready:true, action:'Observing', facing:'down', moving:false,
     speech:'', speechUntil:0, path:[], pending:null, queue:[], until:0,
   }
+  // Keep the original seeded cohort, starting goods and random draw order.
+  // Later arrivals start rested once. Walking, rest, rebirth and night drain
+  // use the ordinary rules from their first active tick.
+  if(w.live && (w.time>0 || w.decisionMode))Object.assign(a,arrivalPoint(w),{energy:100})
   if (random(w) < .75) put(a,pick(w,starters),'starting',w.time)
   initKnowledge(w,a)
   prepareNights(a,clock(w))
   if(w.discovery)prepareLearning(a)
-  if(w.decisionMode==='codex'){a.controlled=true;a.standby=true}
+  // Adding a villager is not permission to spend an ongoing run's budget.
+  // Their physical clock starts with their first selection or a demo run.
+  if(w.decisionMode==='codex'){a.controlled=true;a.standby=true;a.awaitingFirstRun=true}
   w.agents.push(a)
   if(w.live)stream(w)
   event(w,a,'join',name+' arrived in the village.')
   for(const p of w.constitution?.active||[])record(w,a,'Law '+p.id+' · '+ruleText(p.rule)+'.')
   for(const p of w.constitution?.titles||[])record(w,a,'Elected · '+p.id+' · '+titleText(p.rule,w.discovery)+'.')
   return a
+}
+
+// An observer action, deliberately outside the command vocabulary. Retain
+// only attribution, statistics and historical discoveries. The retired ID
+// can never receive an action, respawn or take a new resident's place.
+export function removeAgent(w,id){
+  const a=Number.isSafeInteger(id) && w.agents[id]
+  if(!a || a.departed || a.id!==id)return false
+  prepare(w)
+  // Personal starter supplies go with their owner. Repeatedly adding and
+  // removing an avatar must not become a source of renewable provisions.
+  for(const unit of possessions(a))if(unit.source!=='starting')leaveLoot(w,a.x,a.y,unit.item)
+  for(const store of w.stores)for(const unit of store.slots)if(unit.owner===id)unit.owner=null
+  w.offers=w.offers.filter(o=>o.from!==id && o.to!==id)
+  for(const b of w.beasts)if(b.targetId===id)b.targetId=null
+  for(const b of roster(w))if(b.guardTarget===id)delete b.guardTarget
+  vacateOffice(w,id)
+  setDecisionWait(a)
+  const {name,lives,stats,usage,recipes,recipeSources}=a
+  a.departed=true
+  a.alive=false
+  w.agents[id]={id,name,lives,stats,usage,recipes,recipeSources,alive:false,departed:true,departedAt:w.time,inventory:{}}
+  w.departedIds??=[]
+  w.departedIds.push(id)
+  w.events.unshift({time:w.time,type:'departure',agentId:id,x:a.x,y:a.y,text:name+' left the village.'})
+  if(w.events.length>240)w.events.length=240
+  stream(w)
+  return true
 }
 
 function other(w,a,target) {
@@ -460,7 +527,7 @@ function prepare(w) {
     // Keep knowledge from lived-in saves. An untouched save has only the
     // old starter recipes, which would spoil its very first experiment.
     w.discovery=true
-    for(const a of w.agents){
+    for(const a of roster(w)){
       if(w.time===0 && a.ready && !a.learning && !a.journal?.length)a.recipes=[]
       initKnowledge(w,a)
     }
@@ -470,7 +537,7 @@ function prepare(w) {
   prepareStorage(w)
   prepareArchive(w)
   const now=clock(w)
-  for(const a of w.agents){
+  for(const a of roster(w)){
     prepareNights(a,now)
     if(w.discovery)prepareLearning(a)
     if(!a.recipes || !a.tips)initKnowledge(w,a)
@@ -507,7 +574,7 @@ function observerEvent(w,type,text,entry){
   if(w.events.length>240)w.events.length=240
   archiveEvent(w,null,type)
   if(type==='proposal')learningEvent(w,null,type)
-  if(changed)for(const a of w.agents){
+  if(changed)for(const a of roster(w)){
     record(w,a,text)
     signal(w,a,'law',type==='terms'?'Law consequences changed':'A divine right changed')
   }
@@ -694,7 +761,7 @@ function perform(w,a,c,arrival,receipt) {
       if(w.discovery && want && (!owns(a,want) || (want===item && a.inventory[item]<2)))
         return fail('The second item is missing from my pack.')
       let gain = FOOD[item]
-      if (item==='water') a.hydratedUntil = w.time+35
+      if (item==='water') a.hydratedUntil = Math.max(a.hydratedUntil||0,w.time+35)
       const milled=item==='wheat' && owns(a,'stone')
       const cooked=want==='wood' && item!=='water' && owns(a,'wood')
       if(w.discovery && want && a.learning?.open)a.learning.open.trial.secondConsumed=cooked
@@ -731,7 +798,7 @@ function perform(w,a,c,arrival,receipt) {
       return activity(w,a,item==='sled'?'Building a sled':'Baking bread',3)
     }
     case 'steal': {
-      if(!b || distance(a,b)>RANGE || !canSee(w,a,b))return fail('No one in clear reach.')
+      if(!b || b.awaitingFirstRun || distance(a,b)>RANGE || !canSee(w,a,b))return fail('No one in clear reach.')
       if(a.energy<=0 || load(a)>=CAPACITY)return fail('Need energy and room in my pack.')
       if(!ALL_ITEMS.includes(item) || !owns(b,item))return fail('Item unavailable.')
       const unit=take(b,item)
@@ -763,7 +830,7 @@ function perform(w,a,c,arrival,receipt) {
         tie(b,a).talks++
       }
       event(w,a,'say',a.name+(b?' to '+b.name:'')+' “'+text+'”',b)
-      if (!b) for (const listener of w.agents) {
+      if (!b) for (const listener of roster(w)) {
         if (listener!==a && listener.alive && distance(a,listener)<240){
           record(w,listener,w.events[0].text)
           heardEvent(w,listener,'say',w.events[0].text,a)
@@ -840,7 +907,7 @@ function perform(w,a,c,arrival,receipt) {
 
 export function decide(w,id,input,report) {
   const a = w.agents[id]
-  if (!a?.alive || !a.ready) return false
+  if (!a?.alive || !a.ready || a.awaitingFirstRun) return false
   setDecisionWait(a)
   prepare(w)
   releaseEffects(w,api,a)
@@ -1170,10 +1237,10 @@ function tick(w,dt,onStep) {
   const previousTime=w.time
   w.time = Math.round((w.time+dt)*1e9)/1e9
   if(w.decisionMode==='codex'){
-    for(const a of w.agents)if(decisionWait(a))holdBody(a,previousTime,dt)
+    for(const a of roster(w))if(decisionWait(a))holdBody(a,previousTime,dt)
   }
   const now = clock(w)
-  if(now.hour===20 && previous.hour!==20)for(const a of w.agents)prepareNights(a,now)
+  if(now.hour===20 && previous.hour!==20)for(const a of roster(w))prepareNights(a,now)
   if(now.day!==previous.day)closeMeaningDay(w,previous.day)
   archiveTick(w)
   const night = now.hour<6 || now.hour>=20
@@ -1196,7 +1263,7 @@ function tick(w,dt,onStep) {
   titleTick(w,api)
   w.offers=w.offers.filter(o => o.until>w.time && validRequest(w,w.agents[o.from],w.agents[o.to],o.item,o.want))
   wildlifeTick(w,dt,api)
-  for (const a of w.agents) {
+  for (const a of roster(w)) {
     if(decisionWait(a)){
       if(a.speechUntil<=w.time)a.speech=''
       continue
@@ -1242,7 +1309,7 @@ function tick(w,dt,onStep) {
   // Everyone sees the same moment of distress before regeneration, death
   // or decisions. A villager who finds food in time can still recover.
   distressTick(w,api)
-  for (const a of w.agents) {
+  for (const a of roster(w)) {
     if(!a.alive || decisionWait(a))continue
     if(!w.discovery && !a.controlled && w.decisionMode!=='codex' && a.energy<=.1 && a.health>0 && hasFood(a)) {
       a.queue=[]
@@ -1311,9 +1378,9 @@ function tick(w,dt,onStep) {
   if(w.agents.some(a=>a.finalSighting || (a.alive && a.energy<=0)))distressTick(w,api)
   // Gentle separation at shared destinations. A resting body cannot displace
   // a traveler from a computed route or push another body through a wall.
-  for (const a of w.agents) {
+  for (const a of roster(w)) {
     if (!a.alive || a.moving || a.energy<=0 || decisionWait(a)) continue
-    for (const b of w.agents) {
+    for (const b of roster(w)) {
       if (!b.alive || a===b) continue
       const d=distance(a,b)
       if (d>=62) continue
@@ -1333,7 +1400,7 @@ function tick(w,dt,onStep) {
 export function step(w,seconds,onStep) {
   prepare(w)
   if (!Number.isFinite(seconds)) throw new TypeError('Expected seconds')
-  for (const a of w.agents) if (!a.stats) statsFor(w,a)
+  for (const a of roster(w)) if (!a.stats) statsFor(w,a)
   const ticks=Math.floor(seconds*10+1e-8)
   for(let i=0;i<ticks;i++)tick(w,.1,onStep)
   const tail=seconds-ticks/10
@@ -1354,7 +1421,7 @@ move: x,y or target (agent, node, s1 starter house, hN built house/site or "shel
 say: text, optional target (otherwise audible within 240). give: target,item. offer: target,item,want (1:1, 36s). accept or decline: target=sender. Give and accept auto-walk to within 85. remember: private text. invent: name,steps (1–6 of the above actions except remember). use: name to run a saved tool until finished or a step fails. teach: name,target copies a tool to a peer. 12 tools, 160 characters/text.`
 export function promptFor(w,id,{structuredNight=true,habits=true}={}) {
   const a=w.agents[id]
-  if (!a) throw new RangeError('Unknown agent')
+  if (!a || a.departed) throw new RangeError('Unknown agent')
   prepare(w)
   if(w.discovery)return localizePrompt(discoveryPrompt(w,a,clock(w),structuredNight,habits))
   const xy = p => [Math.round(p.x),Math.round(p.y)]
@@ -1377,7 +1444,7 @@ export function promptFor(w,id,{structuredNight=true,habits=true}={}) {
     ...(w.workshops?{workshops:w.workshops}:{}),
     storage:storageSnapshot(w,a),
     library:librarySnapshot(w,a),
-    opinions:w.agents.filter(b=>b!==a && (a.affinities?.[b.id]||a.ties[b.id])).map(b=>{
+    opinions:roster(w).filter(b=>b!==a && (a.affinities?.[b.id]||a.ties[b.id])).map(b=>{
       const {score,reasons}=opinion(w,a,b)
       return {id:b.id,name:b.name,score,reasons:reasons.slice(0,3)}
     }),

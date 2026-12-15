@@ -23,7 +23,7 @@ const combine=(w,id,item,want)=>{
 }
 
 test('combinations form three levels, including products of two already combined items',()=>{
-  assert.deepEqual([1,2,3].map(n=>Object.keys(FORMULAS).filter(k=>recipeTier(k)===n).length),[16,10,4])
+  assert.deepEqual([1,2,3].map(n=>Object.keys(FORMULAS).filter(k=>recipeTier(k)===n).length),[78,10,4])
   assert.equal(recipeTier('fiber'),0)
   assert.equal(recipeTier('caravan'),3)
   assert.equal(recipeTier('granary'),3)

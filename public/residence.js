@@ -1,5 +1,6 @@
 import {shelters,COTTAGE_CAPACITY} from './map.js'
 import {inCompany} from './benefits.js'
+import {gear} from './materials.js'
 
 export const HOME_PLEASURE=10
 export const HOME_NIGHT_SAVING=25
@@ -29,7 +30,7 @@ export const homeRequest=c=>c.action==='rest' && (c.want==='home' || c.want==='l
 // can also shelter at a time, independently of who lives here.
 export function assignHome(w,agentId,id){
   const a=Number.isSafeInteger(agentId) && w.agents[agentId]
-  if(!a || a.id!==agentId)return {error:'Choose a villager.'}
+  if(!a || a.id!==agentId || a.departed)return {error:'Choose a villager.'}
   if(id===null){
     if(!a.homeId)return {error:'This villager has no home.'}
   }else{
@@ -71,7 +72,17 @@ export function passiveDrain(w,a,night,rest,inside){
   let base=.32*(rest ? .3 : 1)*(inside ? .45 : 1)*(night ? 1.6 : 1)
   const camp=(night || rest) && (a.inventory?.tent || a.inventory?.pavilion ||
     w.agents?.some(b=>b.inventory?.pavilion>0 && inCompany(w,a,b)))
-  if(night && (a.inventory?.cloak || camp))base*=.6
-  if(rest && camp)base*=.4
+  const bag=a.inventory
+  // Only the strongest aid in each category applies. Home savings are separate.
+  if(night){
+    const saving=Math.max(bag?.cloak || camp ? 40 : 0,
+      bag?.prism ? gear.prism.night : 0,bag?.lantern ? gear.lantern.night : 0)
+    base*=1-saving/100
+  }
+  if(rest){
+    const saving=Math.max(camp ? 60 : 0,
+      bag?.hammock ? gear.hammock.rest : 0,bag?.warmer ? gear.warmer.rest : 0)
+    base*=1-saving/100
+  }
   return night && homeOf(w,a)?base*(1-HOME_NIGHT_SAVING/100):base
 }

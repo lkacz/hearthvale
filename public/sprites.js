@@ -376,6 +376,7 @@ export function drawPortrait(ctx, index, x, y, size, expression='') {
 }
 
 import {technologyIcons} from './tech-sprites.js'
+import {materialIcons} from './material-sprites.js'
 
 const iconColors = {
   X: INK, W: '#fff9e2', U: '#ffeca1', T: '#ffce80', t: '#e19251',
@@ -389,6 +390,7 @@ const iconColors = {
   Q: '#226379', q: '#219e9d', m: '#64dfa1', d: '#683126',
 }
 const icons = {
+  ...materialIcons,
   ...technologyIcons,
   amber: `
     .....yyyyy....

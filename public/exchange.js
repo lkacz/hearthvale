@@ -2,10 +2,11 @@ import {put,take,packSize as load,CAPACITY as capacity} from './experience.js'
 import {experience} from './personality.js'
 import {canSee} from './distress.js'
 import {heardEvent} from './meaning.js'
+import {materialPairs,materialMeals} from './materials.js'
 
 // Only learned combinations appear in an avatar's observations. A lesson copies
 // knowledge, never occupies a slot, and cannot be sold to the same pupil twice.
-export const MEALS = {porridge:54, chowder:72, cordial:52, tart:66, balsam:15, ration:78, tonic:65, feast:100}
+export const MEALS = {porridge:54, chowder:72, cordial:52, tart:66, balsam:15, ration:78, tonic:65, feast:100,...materialMeals}
 export const STAPLES = {berries:22, wheat:15, fish:32, apple:26, bread:40, mushroom:18, water:8}
 export const FOOD = {...STAPLES,...MEALS}
 export const MINERALS=['ore','amber','pearl']
@@ -18,7 +19,8 @@ export const RECIPES = {
   chariot:['sled','axe'], wagon:['cart','basket'], hoist:['cart','drill'], tent:['cloak','wood'],
   ration:['bread','berries'], feast:['tart','chowder'], tonic:['balsam','cordial'],
   greenhouse:['pump','mill'], bakery:['mill','basket'], clinic:['pump','balsam'],
-  caravan:['wagon','chariot'], crane:['hoist','axe'], granary:['greenhouse','bakery'], pavilion:['tent','sled']
+  caravan:['wagon','chariot'], crane:['hoist','axe'], granary:['greenhouse','bakery'], pavilion:['tent','sled'],
+  ...materialPairs
 }
 // In older villages two basic crafts are already common knowledge and
 // handled directly by the engine. A discovery village learns those too.

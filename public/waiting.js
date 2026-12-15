@@ -6,6 +6,9 @@ export function setDecisionWait(a,status){
   else waits.delete(a)
 }
 export function decisionWait(a){
+  // A new arrival is waiting for permission, not a network reply. Preserve
+  // that status across reloads while ordinary standby keeps its usual cost.
+  if(a?.alive && a.controlled && a.standby && a.awaitingFirstRun)return 'arrival'
   if(a?.alive && a.controlled && !a.standby && a.ready && !a.moving &&
      !a.sequence && !a.construction && !a.queue?.length)return waits.get(a)
 }

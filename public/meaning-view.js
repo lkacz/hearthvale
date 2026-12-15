@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 import {$,esc,face,icon} from './ui.js'
 import {clock} from './sim.js'
 import {MEANING_DAYS} from './meaning.js'
@@ -37,7 +38,7 @@ export function meaningView(w,personId,showDialog) {
       <div class="row">
         <span id="meaningFace"></span>
         <select id="meaningPerson" aria-label="Villager">
-          ${w.agents.map(b=>`<option value="${esc(b.id)}" ${b.id===personId?'selected':''}>${esc(b.name)}</option>`).join('')}
+          ${roster(w).map(b=>`<option value="${esc(b.id)}" ${b.id===personId?'selected':''}>${esc(b.name)}</option>`).join('')}
         </select>
       </div>
       <div class="meaning-days">

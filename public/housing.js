@@ -211,6 +211,7 @@ export function housingTick(w,a,dt,api){
     api.observation(w,a,w.discovery?'I saw the house at ('+h.x+', '+h.y+') completed.':
       'The house at ('+h.x+', '+h.y+') now shelters up to '+COTTAGE_CAPACITY+' people at once.')
     for(const person of w.agents){
+      if(person.departed)continue
       if(person.construction?.id===h.id)stopWork(w,person)
       if(person!==a && (person.id===h.builder || h.contributors[person.id]) &&
           (!w.discovery || visible(w,person,h)))api.record(w,person,message)

@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 import {$,esc,face,icon,pixel,stamp,cap} from './ui.js'
 import {bitmap,drawIcon} from './sprites.js'
 import {shelters,COTTAGE_CAPACITY,SHELTER_RADIUS,occupants} from './map.js'
@@ -224,7 +225,7 @@ function when(t){
 
 function household(w,h,person){
   const id=h.id||'s1',people=residents(w,id),full=people.length>=COTTAGE_CAPACITY
-  const choices=w.agents.filter(a=>a.homeId!==id)
+  const choices=roster(w).filter(a=>a.homeId!==id)
   const initial=!full && choices.includes(person)?person:null
   return `<div class="residents" data-full="${full}">
     <div class="row split"><strong class="row">${icon('home',16)}${people.length}/${COTTAGE_CAPACITY} residents</strong>

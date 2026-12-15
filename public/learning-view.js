@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 import {$,esc,face,icon,cap,stamp} from './ui.js'
 import {clock,promptFor} from './sim.js'
 import {stateOf} from './learning.js'
@@ -96,7 +97,7 @@ function records(m,a){
 export function learningView(w,id,showDialog){
   showDialog('Learning & attention',`<div class="body numeric" id="learning">
     <div class="row split"><div class="row"><span id="learningFace"></span>
-      <select id="learningPerson" aria-label="Villager">${w.agents.map(b=>`<option value="${b.id}" ${b.id===id?'selected':''}>${esc(b.name)}</option>`).join('')}</select>
+      <select id="learningPerson" aria-label="Villager">${roster(w).map(b=>`<option value="${b.id}" ${b.id===id?'selected':''}>${esc(b.name)}</option>`).join('')}</select>
     </div><span id="learningState"></span></div>
     <div class="learningTotals"></div>
     <div id="learningTabs">${['Activity','Memory','Model view'].map((name,i)=>`<button data-learn="${i}">${name}</button>`).join('')}</div>

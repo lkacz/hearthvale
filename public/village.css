@@ -99,20 +99,24 @@ button.recipe{width:100%;padding-block:3px;border-radius:6px;white-space:normal;
 button.recipe small{font-weight:450}
 button.recipe b{display:flex;align-items:center;gap:3px;max-width:96px}
 button.recipe b svg{color:var(--muted)}
-#inspectRecipes{padding:10px 12px;gap:10px;text-align:left;justify-content:start;color:var(--gold)}
-#inspectRecipes small{display:block;font-weight:450;color:#c4cede}
-#inspectRecipes svg:last-child{margin-left:auto}
+#inspectRecipes,#inspectTech{padding:10px 12px;gap:10px;text-align:left;justify-content:start;color:var(--gold);white-space:normal}
+#inspectRecipes small,#inspectTech small{display:block;font-weight:450;color:#c4cede}
+#inspectRecipes svg:last-child,#inspectTech svg:last-child{margin-left:auto}
+#inspectTech{color:var(--mint);background:#24373b;border-color:#446458;margin:0 0 7px}
+#inspectTech:hover{background:#2c4547}
+#inspectTech>span{flex:1}
+#inspectTech .meter{display:block;height:4px;margin-top:6px;background:#425254}
 #modal:has(#techCatalog){width:min(780px,95vw)}
 #techCatalog{grid-template-columns:minmax(0,1fr);gap:14px;overflow-wrap:anywhere}
 .tech-note{display:flex;align-items:center;gap:8px;color:#c4cede;font-size:13px;line-height:1.45}
 .tech-note svg{color:var(--mint)}
 #techCatalog button{white-space:normal;min-width:0}
-#techLevels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:11px;background:#121927;border:1px solid var(--line)}
+#techLevels{display:grid;grid-template-columns:repeat(var(--levels),minmax(0,1fr));gap:4px;padding:4px;border-radius:11px;background:#121927;border:1px solid var(--line)}
 #techLevels button{padding:5px;border-radius:8px;color:#c4cede;font-size:14px}
 #techLevels button[aria-pressed=true]{color:var(--gold);background:#40372b;box-shadow:inset 0 0 0 1px #ffcf763d}
 #techLevels small{background:#ffffff0d;min-width:23px;border-radius:6px;color:inherit;font-size:12px}
 .tech-panes{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.08fr);gap:16px;align-items:start}
-#techList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:start}
+#techList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:start;max-height:min(480px,52dvh);overflow-y:auto}
 #techList button{padding:9px 10px;justify-content:start;gap:7px;text-align:left;background:var(--tile);border:1px solid transparent;border-radius:9px;color:#e5e9f2;font-size:13px}
 #techList button:hover,.tech-links button:hover,.tech-learners button:hover{background:#374459}
 #techList button[aria-pressed=true]{color:var(--gold);background:#3c342a;border-color:#ffc65fa6}
@@ -134,6 +138,107 @@ button.recipe b svg{color:var(--muted)}
 .tech-learners button{padding:4px 8px 4px 4px}
 .tech-learners strong{font-size:11px;color:var(--mint)}
 #techDetail .meter{height:4px}
+.tech-switch{display:flex;align-items:center;gap:18px}
+#showTechTree,#backToRecipes{border:1px solid #495568;border-radius:9px;padding:7px 12px;background:#2c3647;color:var(--gold);flex:none;font-size:13px}
+#showTechTree:hover,#backToRecipes:hover{background:#39465b}
+/* The index and the recipe diagram have separate scroll positions. */
+#modal:has(#techTree){width:min(1060px,96vw)}
+#techTree{grid-template-columns:minmax(0,1fr);padding:16px 21px 20px;gap:16px;--height:clamp(420px,calc(88dvh - 166px),680px)}
+.tree-top,.tree-legend,.tree-legend span,.tree-tip,.tree-record,.tree-record strong,.tree-progress>div:first-child{display:flex;align-items:center;gap:6px}
+.tree-top{gap:20px;justify-content:space-between}
+.tree-progress{width:clamp(200px,28vw,305px)}
+.tree-progress>div:first-child{justify-content:space-between;font-size:14px;font-weight:650;color:var(--cream)}
+.tree-progress b{font-variant-numeric:tabular-nums;color:var(--mint)}
+.tree-progress .meter{height:6px;margin-top:7px}
+.tree-legend{gap:14px;flex-wrap:wrap;font-size:12px;color:#cad3e2}
+.tree-legend span{white-space:nowrap}
+#techTree [data-state=known]{--tone:var(--mint);--surface:#203e3b;--stroke:#4c8874}
+#techTree [data-state=past]{--tone:#d2b7ff;--surface:#36304a;--stroke:#9b7dc8}
+#techTree [data-state=missing]{--tone:#bac6db;--surface:#252e3d;--stroke:#57667e}
+.tree-badge{width:16px;height:16px;border-radius:50%;font:750 11px DM;line-height:1;color:#182636;background:var(--tone)}
+.tree-badge[data-state=missing]{background:none;border:1px dashed var(--tone);color:var(--tone)}
+.tree-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;align-items:start}
+#treeIndex{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;height:var(--height);min-height:0;gap:8px}
+#treeFilters,.tree-find{display:flex;gap:4px}
+#treeFilters{padding:4px;border:1px solid var(--line);border-radius:11px;background:#121927}
+#treeFilters button{border-radius:7px;color:#bac7da;font-size:12px;flex:1;flex-direction:column;gap:1px;padding:4px;line-height:1.3}
+#treeFilters button[aria-pressed=true]{color:var(--gold);background:#40372b;box-shadow:inset 0 0 0 1px #ffcf763d}
+#treeFilters small{font-size:14px;font-variant-numeric:tabular-nums;color:inherit}
+#treeQuery,#treeToggle{width:100%;min-width:0;background:#171e2b;color:var(--cream);border:1px solid #435169;border-radius:8px;padding:9px 10px;font-size:13px}
+#treeQuery::placeholder{color:var(--muted)}
+#treeToggle{display:none;width:38px;flex:none;color:var(--gold)}
+#treeToggle[aria-expanded=true] svg{transform:rotate(180deg)}
+#treeResults,.tree-focus{overflow:auto;overscroll-behavior:contain}
+#treeResults{position:relative;scroll-padding-top:34px}
+#treeResults section{display:grid;gap:4px}
+#treeResults h4{position:sticky;top:0;padding:7px 8px;display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#c3d0e7;background:var(--panel)}
+#treeResults h4 span{color:var(--mint);font-variant-numeric:tabular-nums}
+#treeResults button{justify-content:start;border:1px solid transparent;gap:10px;padding:6px 9px;border-radius:8px;font-size:13px;white-space:normal;text-align:left;background:#242d3e;color:#d9e3f2}
+#treeResults button[data-state=known],#treeResults button[data-state=past]{color:var(--tone);background:var(--surface)}
+#treeResults button .tree-badge{margin-left:auto}
+#treeResults button:hover{border-color:var(--stroke)}
+#treeResults button[aria-pressed=true]{background:#393225;border-color:#ce9c4c;color:var(--gold)}
+#treeResults p{padding:12px;text-align:center}
+.tree-focus{max-height:var(--height);display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.tree-tip{font-size:12px;line-height:1.4;color:#c4cede}
+.tree-tip svg{color:var(--mint)}
+#treeCanvas{container-type:inline-size;border-radius:13px;overflow-x:auto;border:1px solid #344057;background:radial-gradient(#283142 1px,transparent 1px) 0 0/14px 14px,#141b28}
+.tree-graph{position:relative;min-width:calc(31px * var(--width));height:calc(78px * var(--rows))}
+.tree-graph>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tree-graph>svg path{fill:none;stroke:var(--tone);stroke-width:1.75;vector-effect:non-scaling-stroke;opacity:.87}
+.tree-graph>svg path[data-state=missing]{stroke-dasharray:3 3;opacity:.55}
+.tree-graph button{position:absolute;transform:translate(-50%,-50%);flex-direction:column;gap:3px;white-space:normal;overflow-wrap:anywhere;line-height:1.12;width:min(158px,calc(100% * var(--span) / var(--width) - 7px));height:60px;border-radius:9px;background:var(--surface);border:1px solid var(--stroke);color:var(--tone);font-size:12px;box-shadow:0 2px 6px #0002}
+.tree-graph button[data-material]{background:#1b2434;border-color:#333e53;color:#cdd5e5;font-size:11px;height:51px;max-width:122px}
+.tree-graph button[data-state=missing]{border-style:dashed;color:#d8e1f1}
+.tree-graph button[aria-pressed=true]{background:#433723;border:1px solid var(--gold);color:var(--cream);box-shadow:0 0 0 3px #ffce7218}
+.tree-graph button:hover{border-style:solid;border-color:var(--gold);color:var(--gold)}
+.tree-graph .tree-badge{position:absolute;right:4px;top:4px}
+.tree-record{margin-top:8px;gap:12px;flex-wrap:wrap;color:#bec8da;font-size:12px}
+.tree-record strong{color:var(--tone)}
+#techTree #techDetail{overflow-wrap:anywhere;padding:13px 15px;grid-row:auto}
+#techTree #techDetail .tech-hero{gap:10px}
+#techTree #techDetail .tech-hero img{width:37px;height:37px}
+#techTree #techDetail h4{margin-top:11px}
+#techTree #techDetail p{margin-top:9px;font-size:13px}
+@container (max-width:540px){
+  .tree-graph{height:calc(74px * var(--rows))}
+  .tree-graph button{font-size:11px}
+  .tree-graph:is([data-leaves="6"],[data-leaves="7"],[data-leaves="8"]) button[data-material]{height:38px}
+  .tree-graph:is([data-leaves="6"],[data-leaves="7"],[data-leaves="8"]) button[data-material] span{display:none}
+}
+@container (max-width:370px){
+  .tree-graph button{font-size:10px;width:min(130px,calc(100% * var(--span) / var(--width) - 4px))}
+  .tree-graph button[data-material]{height:34px;min-height:34px}
+  .tree-graph button[data-material] span{display:none}
+  .tree-graph .tree-badge{top:2px;right:2px;width:13px;height:13px}
+  .tree-graph button[data-branch] img{width:23px;height:23px}
+}
+@media(max-width:850px){
+  #techTree{gap:11px;padding:12px 14px 14px}
+  .tree-layout{grid-template-columns:minmax(0,1fr);gap:9px}
+  #treeIndex{height:auto;grid-template-rows:auto auto;gap:6px}
+  #treeToggle{display:flex}
+  #treeResults{max-height:min(38dvh,315px)}
+  #treeIndex:not(.open) #treeResults{display:none}
+  .tree-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
+  .tree-progress{width:auto}
+  .tree-legend{grid-row:2;grid-column:1/-1}
+  #backToRecipes{font-size:12px}
+  .tree-focus{max-height:none;overflow:visible}
+  #treeFilters button{flex-direction:row;gap:5px;flex-wrap:wrap}
+  #treeFilters small{font-size:12px}
+}
+@media(max-width:480px){
+  #techTree{padding:11px;gap:8px}
+  .tree-tip{font-size:11px}
+  .tree-legend{gap:6px 12px;font-size:11px}
+  #backToRecipes{width:38px;font-size:0;gap:0}
+  .tree-progress>div:first-child{font-size:13px}
+  .tech-switch{flex-wrap:wrap;gap:8px}
+  .tech-switch button{width:100%}
+  #techTree #techDetail{padding:10px}
+  #treeFilters button{padding:4px 1px;gap:2px;font-size:11px}
+}
 @media(max-width:720px){
   #techCatalog{padding:15px;gap:10px}
   .tech-panes{grid-template-columns:minmax(0,1fr);gap:12px}
@@ -147,6 +252,7 @@ button.recipe b svg{color:var(--muted)}
   .tech-note{font-size:12px}
 }
 @media(max-width:370px){
+  #dialog:has(#techTree) h2{font-size:19px}
   #techCatalog{padding:11px}
   #techLevels small{display:none}
   .tech-links :is(span,button){padding-inline:5px;gap:4px}

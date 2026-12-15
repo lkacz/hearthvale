@@ -57,6 +57,7 @@ export function workshops(w){
       if(!device)continue
       counts[kind]++
       const maker=w.agents[device.builder]
+      const makerLabel=maker?.departed?`<span>${esc(maker.name)}</span>`:maker?`<button data-person="${maker.id}">${esc(maker.name)}</button>`:''
       const {growth,tray}=workshopEffects[kind]
       const services=growth>1 && tray?`<div class="row split small" translate="no">
           <span>${local('Food regrown','Odnowiona żywność')} <b>${device.irrigated||0}</b></span>
@@ -65,13 +66,14 @@ export function workshops(w){
       sites.push(`<div class="workshop" data-site="${esc(id)}">
         <div class="row">${pixel(kind,21)}<b>${cap(kind)}</b><span>${esc(homeLabel(id))}</span></div>
         <div class="row split small"><span>${Math.round(house.x)}, ${Math.round(house.y)}</span>
-          ${maker?`<button data-person="${maker.id}">${esc(maker.name)}</button>`:''}
+          ${makerLabel}
           <span>Uses <b>${device.uses||0}</b></span></div>
         ${services}
       </div>`)
     }
   }
-  const carried=item=>w.agents.reduce((n,a)=>n+(item==='sled'?Number(a.sledRemaining>0):a.inventory[item]||0),0)
+  const active=w.agents.filter(a=>!a.departed)
+  const carried=item=>active.reduce((n,a)=>n+(item==='sled'?Number(a.sledRemaining>0):a.inventory[item]||0),0)
   const cards=items=>items.map(([item,n])=>
     `<button data-equipment="${item}" data-blueprint="${item}"><b class="row">${pixel(item,22)}${n}</b><small>${cap(t(item))}</small></button>`).join('')
   return `<div id="workshops">

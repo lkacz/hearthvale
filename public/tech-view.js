@@ -1,21 +1,19 @@
 // Observer-only presentation. The catalogue reads the recipe graph but
 // never adds anything to a villager's knowledge, library or observations.
 import {$,esc,icon,cap,pixel,face} from './ui.js'
-import {language} from './language.js'
 import {t} from './i18n.js'
 import {FORMULAS,FOOD,recipeTier,canCraft} from './exchange.js'
 import {workshopEffects,pumpRadius,installedPart} from './industry.js'
 import {cottageAt} from './map.js'
 import {transport} from './benefits.js'
+import {extraEffect} from './materials.js'
+import {technologyTree,discoveries,local,treeMark,treeTitle,catalogueTitle as title} from './tech-tree.js'
 
-export const local=(en,pl)=>language()==='pl'?pl:en
+export {local}
 const name=k=>cap(t(k))
-const knownBy=(w,k)=>w.agents.filter(a=>a.recipes?.includes(k) ||
-  (!w.discovery && (k==='bread' || k==='sled')))
 const products=Object.keys(FORMULAS)
 export const vehicles=['sled',...products.filter(k=>Object.hasOwn(transport,k))]
 const level=n=>local('Level ','Poziom ')+n
-const title=()=>local('Recipe catalogue','Katalog receptur')
 const percent=(n,total)=>Math.round(n*100/Math.max(1,total))
 
 export function readyToCraft(w,a,item){
@@ -26,9 +24,13 @@ export function readyToCraft(w,a,item){
 }
 
 export function catalogButton(w){
-  const known=products.filter(k=>knownBy(w,k).length).length
-  return `<button id="inspectRecipes" class="outline" translate="no">${icon('book',18)}
-    <span>${title()}<small>${local('Known in this village','Znane w wiosce')} · ${known} / ${products.length}</small></span>
+  const {total,past}=discoveries(w)
+  return `<button id="inspectTech" data-blueprint="tree" class="outline" translate="no">${treeMark}
+    <span>${treeTitle()}<small>${local('Discovered','Odkryte')} · ${total} / ${products.length}</small>
+      <span class="meter"><span style="width:${100*total/products.length}%"></span></span></span>
+    ${icon('right',17)}</button>
+    <button id="inspectRecipes" class="outline" translate="no">${icon('book',18)}
+    <span>${title()}<small>${local('Known in this village','Znane w wiosce')} · ${total-past} / ${products.length}</small></span>
     ${icon('right',17)}</button>`
 }
 
@@ -46,6 +48,8 @@ function workshopEffect(item){
 }
 
 function effect(item){
+  const extra=extraEffect(item,local(false,true))
+  if(extra)return extra
   if(workshopEffects[item])return workshopEffect(item)
   const meal=FOOD[item]?local('Base energy','Energia podstawowa')+' +'+FOOD[item]+'. ':''
   const benefit={
@@ -75,7 +79,7 @@ function effect(item){
   return meal+travel+(benefit?local(...benefit):'')
 }
 
-function recipeDetail(w,item,students){
+function recipeDetail(w,item,students,residents,record=''){
   const upgrade=products.filter(k=>FORMULAS[k].includes(item))
   const link=(k,key)=>`<button data-${key}="${k}">${pixel(k,22)}${name(k)}${icon('right',13)}</button>`
   const ingredient=k=>FORMULAS[k]?link(k,'component'):`<span>${pixel(k,22)}${name(k)}</span>`
@@ -87,18 +91,21 @@ function recipeDetail(w,item,students){
   return `<div class="tech-hero">${pixel(item,54)}
       <div><small>${level(recipeTier(item))}</small><h3>${name(item)}</h3></div>
     </div>
+    ${record}
     <h4>${local('Ingredients','Składniki')}</h4>
     <div class="tech-links">${FORMULAS[item].map(ingredient).join('<b>+</b>')}</div>
     <p>${esc(effect(item))}</p>
     ${upgrade.length?`<h4>${local('Craft with this','Dalsze zastosowania')}</h4>
       <div class="tech-links">${upgrade.map(k=>link(k,'upgrade')).join('')}</div>`:''}
-    <h4 id="techKnows">${local('Villagers who know this recipe','Znają recepturę')} · ${students.length} / ${w.agents.length}</h4>
-    <div class="meter"><span style="width:${percent(students.length,w.agents.length)}%"></span></div>
+    <h4 id="techKnows">${local('Villagers who know this recipe','Znają recepturę')} · ${students.length} / ${residents}</h4>
+    <div class="meter"><span style="width:${percent(students.length,residents)}%"></span></div>
     ${pupils?`<div class="tech-learners">${pupils}</div>`:''}`
 }
 
 export function techCatalog(w,showDialog,requested){
-  const students=new Map(products.map(k=>[k,knownBy(w,k)]))
+  const tree=item=>technologyTree(w,showDialog,item,recipeDetail,techCatalog)
+  if(requested==='tree')return tree()
+  const {rows,residents}=discoveries(w)
   const groups=new Map()
   for(const item of products){
     const n=recipeTier(item)
@@ -108,34 +115,37 @@ export function techCatalog(w,showDialog,requested){
   const levels=[...groups.keys()].sort((a,b)=>a-b)
   const tabs=levels.map(n=>`<button data-tier="${n}">${level(n)} <small>${groups.get(n).length}</small></button>`).join('')
   showDialog(title(),`<div id="techCatalog" class="body" translate="no">
-    <div class="tech-note">${icon('focus',16)}${local('Only you can see this catalogue. The number beside each recipe shows how many villagers know it.',
+    <div class="tech-switch"><div class="tech-note">${icon('focus',16)}${local('Only you can see this catalogue. The number beside each recipe shows how many villagers know it.',
       'Tylko Ty widzisz ten katalog. Liczba przy recepturze pokazuje, ile osób ją zna.')}</div>
-    <div id="techLevels">${tabs}</div>
+      <button id="showTechTree">${treeMark}${treeTitle()}</button></div>
+    <div id="techLevels" style="--levels:${levels.length}">${tabs}</div>
     <div class="tech-panes"><div id="techList"></div>
       <article id="techDetail" tabindex="-1" aria-live="polite"></article>
     </div>
     <small>${local('Only the strongest bonus of each kind applies. Extra harvests require stock and pack space.',
       'Liczy się największa premia danego rodzaju. Dodatkowe zbiory wymagają zapasu i miejsca w plecaku.')}</small></div>`)
-  let activeTier
+  let activeTier,selected
   function show(item){
+    selected=item
     const tier=recipeTier(item)
     if(activeTier!==tier){
       activeTier=tier
       for(const b of $('techLevels').children)b.setAttribute('aria-pressed',+b.dataset.tier===tier)
       $('techList').innerHTML=groups.get(tier).map(k=>{
-        const n=students.get(k).length
-        const label=name(k)+' · '+local('Known by ','Znają ')+n+' / '+w.agents.length
+        const n=rows.get(k).people.length
+        const label=name(k)+' · '+local('Known by ','Znają ')+n+' / '+residents
         return `<button data-tech="${k}" title="${label}" aria-label="${label}">${pixel(k,24)}
           <span>${name(k)}</span><small class="${n?'learned':''}">${n}</small></button>`
       }).join('')
     }
     for(const b of $('techList').children)b.setAttribute('aria-pressed',b.dataset.tech===item)
-    $('techDetail').innerHTML=recipeDetail(w,item,students.get(item))
+    $('techDetail').innerHTML=recipeDetail(w,item,rows.get(item).people,residents)
   }
-  show(students.has(requested)?requested:groups.get(levels[0])[0])
+  show(rows.has(requested)?requested:groups.get(levels[0])[0])
   $('techCatalog').onclick=e=>{
     const b=e.target.closest('button')
     if(!b || b.hasAttribute('data-person'))return
+    if(b.id==='showTechTree')return tree(selected)
     const {tier,tech,component,upgrade}=b.dataset
     show(tier?groups.get(+tier)[0]:tech||component||upgrade)
     if(component || upgrade)$('techDetail').focus({preventScroll:true})

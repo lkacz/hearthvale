@@ -19,7 +19,7 @@ export function noteAffinity(w,a,type,b) {
     if(!site?.complete)return
     // Completing a house gives the people who invested in it a shared
     // memory even if they took their shifts at different times.
-    const team=w.agents.filter(p=>(p.id===site.builder || site.contributors[p.id]>0) &&
+    const team=w.agents.filter(p=>!p.departed && (p.id===site.builder || site.contributors[p.id]>0) &&
       (!w.discovery || p===a || visible(w,p,site)))
     for(const worker of team)for(const peer of team)
       if(worker!==peer)note(w,worker,peer,'built',site.id)

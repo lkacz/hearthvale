@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 import {walkable,houseAt,crossesHouse,atDoor,crossesDoor,fullCottages} from './map.js'
 import {chunk,wildernessWalkable} from './frontier.js'
 import {spawnBeast} from './wildlife.js'
@@ -62,11 +63,11 @@ export function stream(w) {
     w.growthTime=0
     w.beasts=[spawnBeast('bWest','spider',117,720),spawnBeast('bEast','wolf',1446,532)]
   }
-  const signature=w.agents.map(a=>address(cell(a.x),cell(a.y))).join('|')
+  const signature=roster(w).map(a=>address(cell(a.x),cell(a.y))).join('|')
   if(w.footprint===signature)return
   w.footprint=signature
   const needed=new Set()
-  for(const a of w.agents) {
+  for(const a of roster(w)) {
     for(let i=cell(a.x)-1;i<=cell(a.x)+1;i++)for(let j=cell(a.y)-1;j<=cell(a.y)+1;j++) {
       if(!home(i*512,j*512))needed.add(address(i,j))
     }

@@ -49,8 +49,8 @@ export const messages={
     'Jedna refleksja pozwala zaplanować do sześciu działań. Po osiągnięciu limitu symulacja zaczeka na zakończenie zleconych działań i się zatrzyma.',
   'Select all':'Zaznacz wszystkich',
   'Deselect all':'Odznacz wszystkich',
-  'Each decision sends rules, memories, conversations, opinions and library excerpts to Codex and uses your subscription. Nightly reviews and daily reflections use additional tokens within regular turns. The limit counts attempts. Unselected villagers wait without taking actions and still use energy. Starting the run resumes the clock.':
-    'Przy każdej decyzji Codex otrzymuje zasady, wspomnienia, rozmowy, opinie i fragmenty książek. Decyzje zużywają limit subskrypcji. Nocne przeglądy i codzienne refleksje zużywają dodatkowe tokeny w ramach zwykłych tur. Do limitu decyzji wlicza się każda próba. Niezaznaczeni mieszkańcy czekają bezczynnie i nadal tracą energię. Rozpoczęcie sesji wznawia upływ czasu.',
+  'Each decision sends rules, memories, conversations, opinions and library excerpts to Codex and uses your subscription. Nightly reviews and daily reflections use additional tokens within regular turns. The limit counts attempts. Unselected villagers still use energy. New arrivals in Codex mode wait safely until first selected or switched to the demo. Starting the run resumes the clock.':
+    'Przy każdej decyzji Codex otrzymuje zasady, wspomnienia, rozmowy, opinie i fragmenty książek. Decyzje zużywają limit subskrypcji. Nocne przeglądy i codzienne refleksje zużywają dodatkowe tokeny w ramach zwykłych tur. Do limitu decyzji wlicza się każda próba. Niezaznaczeni mieszkańcy nadal tracą energię. Osoby dodane w trybie Codex czekają bezpiecznie do pierwszego wyboru lub włączenia demo. Rozpoczęcie sesji wznawia upływ czasu.',
   'Start Codex run':'Rozpocznij sesję Codex',
   'Run finished':'Sesja zakończona',
   'Usage unavailable. World paused.':'Brak danych o zużyciu. Symulacja wstrzymana.',

@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 import {supplies} from './titles.js'
 import {inReach} from './housing.js'
 import {opinion} from './affinity.js'
@@ -138,14 +139,14 @@ export function fulfillDuty(w,a,command,api){
 export function advanceDuties(w,miss){
   for(const p of w.constitution.active){
     if(!p.rule.required)continue
-    for(const a of w.agents){
+    for(const a of roster(w)){
       const row=p.round.people[a.id]
       if(row && row.status!=='met' && a.standby)row.status='exempt'
     }
     if(w.time<p.round.until)continue
     // The deadline is public, but the villager cannot choose a response
     // while their next decision is queued or in flight.
-    for(const a of w.agents)if(!decisionWait(a) && dutyStatus(w,p,a)==='due')miss(a,p)
+    for(const a of roster(w))if(!decisionWait(a) && dutyStatus(w,p,a)==='due')miss(a,p)
     const start=p.round.until+Math.floor((w.time-p.round.until)/p.rule.interval)*p.rule.interval
     openRound(w,p,start)
   }

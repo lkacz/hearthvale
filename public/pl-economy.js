@@ -1,6 +1,8 @@
 // Inventory, actions, storage and law reports share these inflected names.
 // Only the observer sees the translation. Item IDs in saves stay unchanged.
+import {polish,accusative as objects} from './materials.js'
 export const goods={
+  ...polish,
   berries:'jagody',wheat:'pszenica',fish:'ryba',apple:'jabłko',bread:'chleb',mushroom:'grzyb',water:'woda',
   porridge:'owsianka',chowder:'zupa rybna',cordial:'sok',tart:'tarta',sword:'miecz',axe:'topór',shield:'tarcza',
   sled:'sanie',fiber:'włókno',stone:'kamień',wood:'drewno',crystal:'kryształ',
@@ -10,7 +12,7 @@ export const goods={
   crane:'dźwig',greenhouse:'szklarnia',bakery:'piekarnia',clinic:'lecznica',granary:'spichlerz',pavilion:'ruchomy obóz'
 }
 export const accusative={
-  ...goods,wheat:'pszenicę',fish:'rybę',water:'wodę',porridge:'owsiankę',chowder:'zupę rybną',
+  ...goods,...objects,wheat:'pszenicę',fish:'rybę',water:'wodę',porridge:'owsiankę',chowder:'zupę rybną',
   tart:'tartę',shield:'tarczę',ore:'rudę',pearl:'perłę',pump:'pompę',feast:'ucztę',
   caravan:'karawanę',greenhouse:'szklarnię',bakery:'piekarnię',clinic:'lecznicę'
 }
@@ -57,7 +59,7 @@ export const messages={
 export const patterns=[
   [/^Bread from the (mill|bakery|greenhouse|granary) · \+(\d+) energy$/,(_,place,n)=>'Chleb '+breadSource[place]+' · +'+n+' energii'],
   [/^House (h\d+) is (\d+)% complete\.$/,'Chata $1 · ukończono $2%.'],
-  [/^My health rose by ([\d.]+) after (balsam|tonic)\.$/,(_,n,item)=>'Po użyciu '+(item==='tonic'?'toniku':'balsamu')+' odzyskuję '+n.replace('.',',')+' pkt zdrowia.'],
+  [/^My health rose by ([\d.]+) after (\w+)\.$/,(_,n,item)=>'Odzyskuję '+n.replace('.',',')+' pkt zdrowia ('+goods[item]+').'],
   [/^I gained ([\d.]+) energy at a feast with (.+)\.$/,(_,n,person)=>'Dzięki uczcie u '+person+' zyskuję '+n.replace('.',',')+' pkt energii.'],
   [/^My feast restored energy for (\d+) (?:person|people)\.$/,(_,n)=>'Moja uczta przywraca energię '+n+(n==='1'?' osobie.':' osobom.')],
   [/^Lost (\w+) to theft$/,(all,item)=>Object.hasOwn(goods,item)?'Skradziono mi '+accusative[item]:all],

@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 import {$,esc,face,icon,pixel,stamp} from './ui.js'
 import {clock} from './sim.js'
 import {PENALTY,VOTING_SECONDS,ruleText,tally} from './constitution.js'
@@ -23,7 +24,7 @@ const lawId=id=>`<span class="law-id">${esc(id)}</span>`
 
 function rollCall(w,p) {
   const groups={yes:[],no:[],silent:[]}
-  for(let id=0;id<p.electorate;id++){
+  for(const id of p.electors||Array.from({length:p.electorate},(_,i)=>i)){
     const vote=p.votes[id]
     if(!vote){groups.silent.push(person(w,id));continue}
     const name=w.agents[id].name
@@ -104,7 +105,7 @@ function titleDetails(w,p,held) {
 const dutyLabels={due:'Due',met:'Completed',waiting:'Awaiting opportunity',exempt:'Exempt'}
 function dutyProgress(w,p){
   const counts={met:0,due:0}
-  for(const a of w.agents){
+  for(const a of roster(w)){
     const state=dutyStatus(w,p,a)
     if(state in counts)counts[state]++
   }
@@ -117,7 +118,7 @@ function dutyProgress(w,p){
 }
 function dutyRoll(w,p){
   const groups={due:[],met:[],waiting:[],exempt:[]}
-  for(const a of w.agents)groups[dutyStatus(w,p,a)].push(person(w,a.id))
+  for(const a of roster(w))groups[dutyStatus(w,p,a)].push(person(w,a.id))
   return Object.entries(groups).filter(([,people])=>people.length).map(([key,people])=>
     `<div class="law-group" data-duty="${key}"><b>${dutyLabels[key]} · ${people.length}</b><div>${people.join('')}</div></div>`).join('')
 }
@@ -146,7 +147,7 @@ function effects(w,p,active){
   const {penalty,reward}=termsFor(p)
   const due=e=>e.timing==='daily' && hasEffect(e)
   const nightly=active && (due(penalty) || due(reward) || p.rule.criteria?.gather?.required && hasEffect(penalty))
-  const forecast=nightly?w.agents.map(a=>{
+  const forecast=nightly?roster(w).map(a=>{
     const row=nightlyOutcome(p,a)
     if(!row || !row.positive && !hasEffect(penalty))return ''
     const punishment=!row.positive
@@ -229,7 +230,7 @@ function violation(w,v) {
 export function assembly(w,showDialog,save=()=>{},section,highlight,notice) {
   const ledger={...w.constitution,violations:[...(w.constitution.outcomes||[]),...w.constitution.violations].sort((a,b)=>b.time-a.time)}
   const nominations=ledger.pending.filter(p=>p.rule.action==='title' && !p.repeal)
-  const population=w.agents.length
+  const population=roster(w).length
   const majority=Math.floor(population/2)+1
   showDialog('Constitution',`<div class="body" id="assembly">
     <div class="law-create"><span>Write a law for the village</span>

@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 import {$,esc,face,icon,stamp,cap} from './ui.js'
 import {clock} from './sim.js'
 
@@ -34,13 +35,13 @@ function record(a,entry) {
 }
 
 export function nightView(w,personId,showDialog) {
-  const nights=[...new Set(w.agents.flatMap(a=>[...waiting(a),...history(a).map(r=>r.night)]))].sort((a,b)=>b-a)
+  const nights=[...new Set(roster(w).flatMap(a=>[...waiting(a),...history(a).map(r=>r.night)]))].sort((a,b)=>b-a)
   showDialog('Nightly review',`<div class="body numeric" id="nightView">
     <p>${begins} They can act on either, both or neither.</p>
     ${nights.length?`<div class="review-controls">
       <select id="reviewPerson" aria-label="Villager">
         <option value="all">All villagers</option>
-        ${w.agents.map(a=>`<option value="${esc(a.id)}" ${a.id===personId?'selected':''}>${esc(a.name)}</option>`).join('')}
+        ${roster(w).map(a=>`<option value="${esc(a.id)}" ${a.id===personId?'selected':''}>${esc(a.name)}</option>`).join('')}
       </select>
       <select id="reviewNight" aria-label="Review night">
         ${nights.map(n=>`<option value="${esc(n)}">Night ${esc(n)}</option>`).join('')}
@@ -53,7 +54,7 @@ export function nightView(w,personId,showDialog) {
   const person=$('reviewPerson'),picker=$('reviewNight')
   function show() {
     const night=Number(picker.value)
-    const rows=w.agents.map(a=>({a,entry:history(a).find(r=>r.night===night)}))
+    const rows=roster(w).map(a=>({a,entry:history(a).find(r=>r.night===night)}))
       .filter(({a,entry})=>entry||waiting(a).includes(night))
     $('reviewCount').textContent=rows.filter(r=>r.entry).length+' of '+rows.length+' reviewed'
     $('nightRecords').innerHTML=rows.filter(({a})=>person.value==='all'||a.id===Number(person.value))

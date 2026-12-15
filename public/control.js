@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 import {interrupted} from './plans.js'
 import {endSequence} from './sequences.js'
 import {closeTrial} from './learning.js'
@@ -24,7 +25,7 @@ function cancelUnfinished(w,a) {
 }
 
 export function awaitModel(w) {
-  for(const a of w.agents){
+  for(const a of roster(w)){
     setDecisionWait(a)
     endSequence(w,a,'The model run ended.')
     // Loading an older save is observational. Defer replacing any active
@@ -38,8 +39,9 @@ export function awaitModel(w) {
 
 export function startModel(w,ids) {
   awaitModel(w)
-  for(const a of w.agents){
+  for(const a of roster(w)){
     a.standby=!ids.includes(a.id)
+    if(!a.standby)delete a.awaitingFirstRun
     if(a.standby || a.fromLocal)cancelUnfinished(w,a)
     delete a.fromLocal
   }
@@ -47,10 +49,11 @@ export function startModel(w,ids) {
 
 export function startDemo(w) {
   w.decisionMode='local'
-  for(const a of w.agents){
+  for(const a of roster(w)){
     setDecisionWait(a)
     endSequence(w,a,'Control changed to the local demo.')
     delete a.standby
+    delete a.awaitingFirstRun
     delete a.fromLocal
     a.controlled=false
   }

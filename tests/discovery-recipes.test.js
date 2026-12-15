@@ -33,7 +33,7 @@ test('discovery villagers and newcomers begin with no formulas, while legacy vil
 })
 
 test('each real recipe can be discovered in either order and remade only with enough physical goods',()=>{
-  assert.equal(Object.keys(FORMULAS).length,30)
+  assert.equal(Object.keys(FORMULAS).length,92)
   for(const [item,parts] of Object.entries(FORMULAS))for(const [x,y] of [parts,[...parts].reverse()]){
     const w=village(),[a]=w.agents
     a.inventory={[x]:2,[y]:2}
@@ -67,7 +67,7 @@ test('each real recipe can be discovered in either order and remade only with en
 
 test('missing ingredients reveal no result and only a physically attempted bad pair creates failure evidence',()=>{
   const w=village(),[a]=w.agents
-  a.inventory={apple:1,water:1}
+  a.inventory={bread:1,water:1}
   const deny=command=>{
     assert.equal(decide(w,0,command),false)
     const message=a.memory[0].text
@@ -78,10 +78,10 @@ test('missing ingredients reveal no result and only a physically attempted bad p
   assert.equal(deny(trial('wheat','water')),deny(trial('stone','water')))
   deny(trial('water','water'))
   assert.ok(!a.psyche?.recent.some(e=>e.kind==='blocked'))
-  const message=deny(trial('apple','water'))
-  assert.match(message,/apple \+ water.*Nothing combined/)
-  assert.match(a.psyche.recent.find(e=>e.kind==='blocked').text,/apple \+ water/)
-  assert.deepEqual(a.inventory,{apple:1,water:1})
+  const message=deny(trial('bread','water'))
+  assert.match(message,/bread \+ water.*Nothing combined/)
+  assert.match(a.psyche.recent.find(e=>e.kind==='blocked').text,/bread \+ water/)
+  assert.deepEqual(a.inventory,{bread:1,water:1})
   assert.deepEqual(knownFormulas(a),[])
   assert.equal(w.events.filter(e=>e.type==='discover').length,0)
 })

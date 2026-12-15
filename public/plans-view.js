@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 import {$,esc,face,icon,pixel,stamp} from './ui.js'
 import {clock} from './sim.js'
 import {expressionFor} from './experience.js'
@@ -82,7 +83,7 @@ export function plansView(w,a,showDialog) {
       <span id="planFace"></span>
       <div>
         <select id="planPerson" aria-label="Villager">
-          ${w.agents.map(b=>`<option value="${esc(b.id)}" ${a.id===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}
+          ${roster(w).map(b=>`<option value="${esc(b.id)}" ${a.id===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}
         </select>
         <small id="planMoment"></small>
       </div>

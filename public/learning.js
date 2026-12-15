@@ -1,3 +1,4 @@
+import {roster} from './roster.js'
 import {feelings} from './experience.js'
 import {sheltered} from './map.js'
 import {decisionWait} from './waiting.js'
@@ -274,7 +275,7 @@ export function learningEvent(w,a,type,b){
   if(type==='distress')signal(w,a,'crisis','My energy reached zero')
   if(type==='discover')signal(w,a,'novelty','I found a new combination')
   if(type==='respawn')attend(w,a,'Returned after death')
-  if(type==='proposal')for(const peer of w.agents)if(a!==peer)signal(w,peer,'vote','A public ballot opened')
+  if(type==='proposal')for(const peer of roster(w))if(a!==peer)signal(w,peer,'vote','A public ballot opened')
 }
 
 // A single model call should not have to reread the entire record. Preserve
@@ -291,7 +292,7 @@ export function evidence(a,compact=false){
 
 export function stateOf(a){
   if(!a.alive)return 'Between lives'
-  if(a.standby)return 'Standby'
+  if(a.standby)return a.awaitingFirstRun?'Awaiting first run':'Standby'
   const wait=decisionWait(a)
   if(wait)return wait==='budget'?'At limit':wait==='queued'?'Queued':'Thinking'
   if(a.ready && !a.sequence && !a.queue.length)return 'Reflection'

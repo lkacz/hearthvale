@@ -591,6 +591,7 @@ export function learnChoice(view,alternatives){
     option(.3+curiosity-alarm,{action:'read',target:id,want:String(nextPage)},'I wonder what follows in “'+title+'”.')
   }
   const browse=[...(shelf.latest||[]),...volumes.filter(b=>!shelf.latest?.some(p=>p.id===b.id))]
+  for(const entry of shelf.discussion?.unread||[])if(!browse.some(p=>p.id===entry.id))browse.push(entry)
   for(const post of browse){
     if(post.author===view.id || post.id===view.library.reading?.id ||
       recent.some(t=>t.action==='read' && t.target===post.id))continue
@@ -600,17 +601,20 @@ export function learnChoice(view,alternatives){
   if(fact && !recent.some(t=>t.action==='publish')){
     // A public claim can suggest a topic, never a measurement. Replies
     // contain only our own report and any formula we have actually learned.
-    const {reading,oldest}=view.library||{}
-    const reply=reading && reading.author!==view.id && experience.item &&
-      (!oldest || Number(reading.id.slice(1))>=Number(oldest.slice(1))) &&
-      reading.text.toLowerCase().split(/[^\p{L}\p{N}-]+/u).includes(experience.item.toLowerCase())
+    const {reading,oldest,discussion}=view.library||{}
+    const bookThread=reading?.title || discussion
+    const terms=reading && reading.author!==view.id && (!oldest || Number(reading.id.slice(1))>=Number(oldest.slice(1))) &&
+      [reading.title,reading.text,bookThread?reading.recipe:'',discussion?.title].join(' ').toLowerCase().split(/[^\p{L}\p{N}-]+/u)
+    const reply=terms && (bookThread?recent:[experience]).find(t=>t.ok && t.item && !['say','publish'].includes(t.action) &&
+      terms.includes(t.item.toLowerCase()))
     const related=!reply && experience.item && recent.filter(t=>t.item===experience.item &&
       t.ok && !['say','publish'].includes(t.action))
     const topic=related?.length>1
-    const r=pick(reply || topic?recipes.filter(r=>r.item===experience.item || r.ingredients?.includes(experience.item)):recipes)
+    const subject=reply?.item||experience.item
+    const r=pick(reply || topic?recipes.filter(r=>r.item===subject || r.ingredients?.includes(subject)):recipes)
     const draft=topic && fieldAdvice(related,r)
     const advice=draft && !volumes.some(v=>v.author===view.id && v.title===draft.name)
-    const account=advice?draft:{text:fact}
+    const account=advice?draft:{text:reply?report(reply):fact}
     option(social+.35,{action:'publish',...account,...(reply?{target:reading.id}:{}),...(r?{item:r.item}:{})},
       reply?'I can compare my own result with what I read.':advice?'What I learned about '+experience.item+' might help someone else.':'I want to leave a record of what I tried.')
   }

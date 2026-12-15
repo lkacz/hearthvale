@@ -2,6 +2,7 @@
 import {goods} from './pl-economy.js'
 
 export const messages={
+  'World parameters':'Parametry świata','World parameters (P)':'Parametry świata (P)',
   'World art style':'Wygląd świata','Art style for the entire world':'Styl graficzny całego świata',
   '2D – Pixel':'2D – pikselowa','2D – Detailed':'2D – szczegółowa',
   'View characters':'Obejrzyj postacie','Character preview':'Podgląd postaci',
@@ -55,7 +56,7 @@ export const messages={
   'This browser saves the village every five seconds. Export includes the current state, recent log, memories and tools.':'Przeglądarka zapisuje wioskę co pięć sekund. Eksport obejmuje stan świata, ostatnie wydarzenia, wspomnienia i narzędzia.',
   'Export observations (.json)':'Eksportuj obserwacje (.json)','New village':'Nowa wioska',
   'Drag to pan · Scroll to zoom · Space to pause':'Przeciągnij, aby przesunąć · Kółko myszy zmienia skalę · Spacja zatrzymuje czas',
-  'M opens the atlas. C opens the constitution. L opens the library. D opens the diary. Press 0 to return to the village.':'M otwiera atlas, C konstytucję, L bibliotekę, a D dziennik. Naciśnij 0, by wrócić do wioski.',
+  'M opens the atlas. C opens the constitution. L opens the library. D opens the diary. P opens world parameters. Press 0 to return to the village.':'M otwiera atlas, C konstytucję, L bibliotekę, D dziennik, a P parametry świata. Naciśnij 0, by wrócić do wioski.',
   'This replaces your current village and stops any active Codex run. Export first to keep a record of this world.':'Nowa wioska zastąpi obecną i zakończy trwającą sesję Codex. Jeśli chcesz zachować dane tego świata, najpierw je wyeksportuj.',
   'Initial villagers':'Początkowa liczba mieszkańców','Random seed':'Ziarno losowania','Learn from experience':'Nauka przez doświadczenie',
   'Start with local senses and no recipes. Uncheck to compare with the same seed, full rules and starter knowledge.':'Na początku mieszkańcy znają tylko najbliższe otoczenie i nie znają przepisów. Odznacz, aby porównać ten sam świat z pełnymi zasadami i wiedzą początkową.',

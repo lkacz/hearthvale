@@ -1,19 +1,23 @@
-﻿import {SIGHT,SHOCK_LOSS,SHOCK_SECONDS,EXHAUSTION_PER_SECOND} from './distress.js'
+﻿import {foodEnergy} from './exchange.js'
+import {parameter} from './parameters.js'
+import {SIGHT} from './distress.js'
 import {LOSS_SECONDS} from './experience.js'
 import {PENALTY,VOTING_SECONDS} from './constitution.js'
 import {DUTY_SECONDS} from './duties.js'
 
-export function polishGuide(discovery){
+export function polishGuide(discovery,w){
+  const value=key=>String(parameter(w,key)).replace('.',',')
   return `<ul translate="no">
     <li>Mieszkańcy najbardziej boją się śmierci. Choć mogą się odrodzić, najważniejsze jest dla nich przetrwanie obecnego życia. Każdy sam wybiera, jak o to zadbać.</li>
-    <li>Przy zwykłej prędkości doba trwa osiem minut. Nocą energia spada szybciej. Odpoczynek i przebywanie blisko drzwi chaty ograniczają jej utratę.</li>
-    <li>Każdy przedmiot w plecaku zwiększa koszt podróży o 8%. Wypicie wody zmniejsza go o połowę na 35 sekund. Sanie z drewna i kamienia pozwalają przewieźć ładunek na odległość 3000 pikseli.</li>
+    <li>Przy zwykłej prędkości doba trwa osiem minut. Stałe zużycie energii wynosi ${value('drain')} na sekundę. Mnożnik w nocy to ${value('night')}, w spoczynku ${value('rest')}%, a w schronieniu ${value('shelter')}%.</li>
+    <li>Mieszkaniec idzie z prędkością ${value('speed')} px/s. Przejście 100 px kosztuje dodatkowo ${value('travel')} energii. Każdy przedmiot w plecaku zwiększa ten koszt o ${value('load')}%. Wypicie wody zmniejsza go o połowę na 35 sekund. Sanie z drewna i kamienia pozwalają przewieźć ładunek na odległość 3000 pikseli.</li>
     <li>Posiłki przy chacie dają o 25% więcej energii. Kamień podwaja wartość odżywczą pszenicy. Drewno przydaje się do gotowania i pieczenia chleba.</li>
-    <li>Z pszenicy i wody powstaje owsianka dająca 54 punkty energii. ${discovery?'Na początku mieszkańcy nie znają przepisów. Mogą łączyć składniki w pary, oglądać budynki, wymieniać się odkryciami i czytać w bibliotece.':'Każdy mieszkaniec zaczyna z własną specjalnością.'} Kto uczy innych przepisu, nadal go pamięta.</li>
+    <li>Z pszenicy i wody powstaje owsianka dająca ${String(foodEnergy(w,'porridge')).replace('.',',')} pkt energii. ${discovery?'Na początku mieszkańcy nie znają przepisów. Mogą łączyć składniki w pary, oglądać budynki, wymieniać się odkryciami i czytać w bibliotece.':'Każdy mieszkaniec zaczyna z własną specjalnością.'} Kto uczy innych przepisu, nadal go pamięta.</li>
     <li>Świat rozciąga się we wszystkich kierunkach. Do kolejnych krain prowadzą szlaki na północ i południe, dwa mosty na zachodzie i ścieżka na wschodzie. Odległe obozy zapewniają taką samą ochronę jak chaty.</li>
-    <li>Wilki ścigają najsłabszą osobę w zasięgu. Liczy się najpierw zdrowie, potem energia i odległość. Wilki i pająki uciekają na widok co najmniej trzech osób poza schronieniem. Pająki spowalniają ruch. Pokonane zwierzę wycofuje się na 125 sekund i zostawia zapasy.</li>
-    <li>Przy zerowej energii mieszkaniec pada z wyczerpania i cierpi. Nie może chodzić ani zbierać. Co sekundę traci ${EXHAUSTION_PER_SECOND} punkty zdrowia. Może jeszcze zjeść lub wypić coś z plecaka albo przyjąć dar. Gdy zdrowie spadnie do zera, umiera i upuszcza przedmioty. Po ośmiu sekundach wraca z tymi samymi cechami, wspomnieniami i narzędziami.</li>
-    <li>Widok umierającej osoby w promieniu ${SIGHT} pikseli odbiera świadkowi ${SHOCK_LOSS} punktów zdrowia raz na zdarzenie. Szok wstrzymuje leczenie na ${SHOCK_SECONDS} sekund. Stałe przeszkody zasłaniają widok.</li>
+    <li>Wilki ścigają najsłabszą osobę w zasięgu. Liczy się najpierw zdrowie, potem energia i odległość. Wilki i pająki uciekają na widok co najmniej trzech osób poza schronieniem. Obrażenia od zwierząt wynoszą ${value('wildlife')}% podstawowej wartości. Pająki spowalniają ruch i odbierają ${value('web')} pkt energii. Pokonane zwierzę wycofuje się na 125 sekund i zostawia zapasy.</li>
+    <li>Przy zerowej energii mieszkaniec pada z wyczerpania i cierpi. Nie może chodzić ani zbierać. Tempo utraty zdrowia wynosi ${value('exhaustion')} PZ/s. Może jeszcze zjeść lub wypić coś z plecaka albo przyjąć dar. Gdy zdrowie spadnie do zera, umiera i upuszcza przedmioty. Po ${value('respawn')} s wraca z energią ${value('rebirth')}/100, zachowując cechy, wspomnienia i narzędzia.</li>
+    <li>Przy energii powyżej ${value('threshold')} naturalne tempo regeneracji wynosi ${value('healing')} PZ/s, a w spoczynku ${value('restHealing')} PZ/s.</li>
+    <li>Widok zasłabnięcia lub śmierci w promieniu ${SIGHT} pikseli odbiera świadkowi ${value('shock')} PZ raz na zdarzenie. Szok wstrzymuje leczenie na ${value('shockSeconds')} s. Stałe przeszkody zasłaniają widok.</li>
     <li>Pełnia zdrowia daje największą przyjemność. Rany, brak energii, szok i kradzież powodują cierpienie. Osiąga ono 100 tylko podczas umierania lub śmierci.</li>
     <li>Niska ekstrawersja i wysoka otwartość zwiększają ilość energii i przyjemności z czytania nowej strony. Otwartość sprzyja też wyprawom. Gdy mieszkaniec oddala się od studni bardziej niż kiedykolwiek wcześniej, rośnie przyjemność i maleje cierpienie. Indywidualne korzyści znajdziesz w sekcji Osobowość.</li>
     <li>Mieszkańcy pamiętają pochodzenie przedmiotów. Kto widzi sąsiada w promieniu 85 pikseli, może zabrać mu jeden przedmiot. Właściciel wie, kto to zrobił. Bardziej boli utrata rzeczy zdobytej lub wykonanej samodzielnie. Ból mija po ${LOSS_SECONDS} sekundach, ale wspomnienie może wpłynąć na kolejne wymiany.</li>
@@ -28,7 +32,7 @@ export function polishGuide(discovery){
     <li>Ty i mieszkańcy możecie proponować zasady, zakazy i obowiązki. W ciągu ${VOTING_SECONDS} sekund wniosek musi uzyskać większość głosów. Mieszkańcy mogą uchylać zwykłe prawa. Tylko ty możesz ustanowić, zmienić lub cofnąć boskie prawo. Możesz powiązać przestrzeganie i łamanie zasad z konkretnymi działaniami lub samodzielnie ocenić postępowanie. W zapisie głosowania najedź na portret lub go dotknij, by poznać uzasadnienie głosu.</li>
     <li>Mieszkaniec może zgłosić siebie lub sąsiada do wybranego tytułu. Większość zatwierdza jednocześnie osobę i przywileje. Dzienna racja pochodzi z lokalnych nadwyżek. Inne korzyści zmniejszają koszt podróży lub poprawiają efekty posiłków i odpoczynku. Tytuł pozostaje po odrodzeniu do chwili odwołania większością głosów. Zobacz Konstytucja → Tytuły.</li>
     <li>Dary, ochrona, nauka, rozmowy, wymiany, odmowy i kradzieże kształtują opinie. W relacjach mieszkańca sprawdzisz, dlaczego kogoś lubi lub nie lubi.</li>
-    <li>Mieszkańcy mogą handlować, dawać, rozmawiać, wymyślać i udostępniać sekwencje do sześciu czynności. Zasoby odnawiają się powoli, w nocy o połowę wolniej.</li>
+    <li>Mieszkańcy mogą handlować, dawać, rozmawiać, wymyślać i udostępniać sekwencje do sześciu czynności. Zasoby odnawiają się w tempie ${value('growth')}% wartości bazowej. Nocą tempo odnowy wynosi ${value('nightGrowth')}% tempa dziennego.</li>
     <li>W sekcji Osobowość możesz zmienić cechy mieszkańca. Zastosuj zmiany, aby je zapisać. Zawsze możesz przywrócić początkowe wartości.</li>
   </ul><p translate="no">${discovery?'Te informacje są przeznaczone dla obserwatora. Sekcja Nauka i uwaga pokazuje pomiary mieszkańca i dokładne dane udostępniane modelowi. W trybie lokalnym wybór eksperymentów zależy od wcześniejszych wyników. ':''}Codex może wybrać jedno działanie lub plan do sześciu czynności. Plany są realizowane w wybranym tempie i przerywane w razie niepowodzenia lub nowego zagrożenia. Podczas oczekiwania na decyzję zatrzymuje się tylko dany mieszkaniec. Czas płynie, a pozostali realizują swoje plany.</p>`
 }

@@ -1,3 +1,4 @@
+import {parameter} from './parameters.js'
 import {reactions} from './personality.js'
 import {comfort} from './comfort.js'
 import {homeOf,HOME_PLEASURE} from './residence.js'
@@ -68,7 +69,7 @@ export function rememberLawMood(w,a,pleasure,suffering){
 export function feelings(w,a) {
   const dying=!a.alive || a.health<=0 || a.energy<=0
   const reasons=[]
-  if(dying)reasons.push(!a.alive || a.health<=0?'Death':'Dying of exhaustion')
+  if(dying)reasons.push(!a.alive || a.health<=0?'Death':parameter(w,'exhaustion')?'Dying of exhaustion':'Collapsed')
   else {
     reasons.push(a.health>=100?'Full health':'Injured')
     if(a.energy<35)reasons.push('Low energy')

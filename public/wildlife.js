@@ -1,4 +1,5 @@
 import {decisionWait} from './waiting.js'
+import {parameter} from './parameters.js'
 
 // All timers use simulated seconds. Wild creatures have their own deterministic
 // patrol phase, so the camera never consumes a villager's random stream.
@@ -56,12 +57,16 @@ function guardOf(w,a,api) {
 function encounter(w,b,a,api) {
   const guard=guardOf(w,a,api)
   const protection=guard===a ? .46 : guard ? .3 : 1
-  const hit=Math.ceil(kinds[b.type].power*protection*(owns(a,'shield') ? .5 : 1))
-  a.health=Math.max(0,a.health-hit)
+  // Scale the ordinary protected loss, preserving fractional hits so small
+  // percentage changes and low damage remain meaningful.
+  const baseline=Math.ceil(kinds[b.type].power*protection*(owns(a,'shield') ? .5 : 1))
+  const hit=baseline*parameter(w,'wildlife')/100
+  a.health=Math.max(0,Math.round((a.health-hit)*1e9)/1e9)
   const firstWeb=b.type==='spider' && !(a.webbedUntil>w.time)
+  const drain=parameter(w,'web')
   if(b.type==='spider'){
     a.webbedUntil=w.time+5
-    energy(a,3)
+    energy(a,drain)
   }
   if(guard && guard!==a)energy(guard,1)
   b.flashUntil=w.time+.45
@@ -70,7 +75,7 @@ function encounter(w,b,a,api) {
   api.event(w,a,'danger',a.name+' lost '+hit+' health to a '+b.type+help+'.',guard===a?null:guard)
   if(guard || firstWeb) {
     const cover=guard===a?' while I had my guard up':guard?' while '+guard.name+' protected me':''
-    const web=firstWeb?' The web drained energy and slowed me down.':''
+    const web=!firstWeb?'':drain?' The web drained energy and slowed me down.':' The web slowed me down.'
     api.observation(w,a,'I lost '+hit+' health to the '+b.type+cover+'.'+web)
   }
   if(a.health<=0)api.die(w,a,b.type)
@@ -254,7 +259,9 @@ export function wildlifePrompt(w,a) {
     (fleeing.length?'. Fleeing '+JSON.stringify(fleeing):'')+
     '. Guards [id,protecting,seconds] '+JSON.stringify(guards)+
     (a.webbedUntil>w.time?'. Webbed for '+Math.ceil(a.webbedUntil-w.time)+'s (25% slower)':'')+
-    '. Wildlife can cost health. Spiders also drain energy and slow travel. Shelters are safe.'+
+    (parameter(w,'wildlife')?'. Wildlife can cost health.':'. Wildlife costs no health.')+
+    (parameter(w,'web')?' Spiders also drain energy and slow travel.':' Spiders slow travel.')+
+    ' Shelters are safe.'+
     ' fight: target creature ID within '+reach+' px, costs 3 energy. flee: creature ID within '+escapeRange+' px.'+
     ' guard: optional villager ID within '+range+' px, lasts 11s, costs 2 energy.'+
     ' Carried sword or axe raises encounter score, shield halves health losses.'

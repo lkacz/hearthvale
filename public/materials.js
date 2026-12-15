@@ -90,11 +90,11 @@ for(const [item,left,right,effect,shape,name,of,object=name] of rows){
 
 const resourceNames={apple:'jabłka',berries:'jagody',mushroom:'grzyby',wheat:'pszenica',fish:'ryby',water:'woda',
   amber:'bursztyn',ore:'ruda',pearl:'perły',fiber:'włókno',crystal:'kryształy'}
-export function extraEffect(item,pl=false){
+export function extraEffect(item,pl=false,energy=gear[item]?.energy){
   if(!Object.hasOwn(gear,item))return ''
-  const {energy,health,wet,harvest,night,rest,travel,work}=gear[item]
+  const {health,wet,harvest,night,rest,travel,work}=gear[item]
   const parts=[]
-  if(energy)parts.push(pl?'Energia podstawowa +'+energy+'.':'Base energy +'+energy+'.')
+  if(energy)parts.push(pl?'Energia podstawowa +'+String(energy).replace('.',',')+'.':'Base energy +'+energy+'.')
   if(health)parts.push(pl?'Przywraca '+health+' pkt zdrowia.':'Restores '+health+' health.')
   if(wet)parts.push(pl?'Przez '+wet+' s nawodnienie zmniejsza koszt marszu o połowę.':
     'Hydrates for '+wet+' seconds, halving walking cost.')

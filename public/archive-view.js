@@ -12,7 +12,7 @@ const author=(w,id)=>id==='observer'?`<span class="row observer-writer">${icon('
   w.agents[id].departed?`<span class="row">${face(id,25)}${esc(w.agents[id].name)}</span>`:
   `<button class="library-writer" data-person="${esc(id)}" style="color:${tint(id)}">
   ${face(id,29)}${esc(w.agents[id].name)}</button>`
-const recipe=(w,p)=>p.item?`<div class="library-recipe">${icon('scroll',15)} ${esc(attachment(p.item,w.discovery===true))}</div>`:''
+const recipe=(w,p)=>p.item?`<div class="library-recipe">${icon('scroll',15)} ${esc(attachment(p.item,w.discovery===true,w))}</div>`:''
 const byline=(w,p)=>`<div class="row split">${author(w,p.author)}
   <small>${when(p.time)}${p.life==null?'':' · Life '+esc(p.life)}</small>
 </div>`
@@ -177,7 +177,7 @@ function library(w,save) {
       // author filters can still find a comment and jump to its context.
       if(p.replyTo && titles.has(p.thread) && !writer.value && !query)return false
       if(!query || p.text.toLowerCase().includes(query) || p.title?.toLowerCase().includes(query))return true
-      const labels=[p.id,libraryAuthor(w,p.author),when(p.time),p.item?attachment(p.item,w.discovery===true):'']
+      const labels=[p.id,libraryAuthor(w,p.author),when(p.time),p.item?attachment(p.item,w.discovery===true,w):'']
       if(p.author!=='observer')labels.push(p.title||'',p.text)
       return labels
         .some(s=>s.toLowerCase().includes(query) || t(s).toLowerCase().includes(query))

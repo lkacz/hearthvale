@@ -1,6 +1,7 @@
 // Short plans connect independent decisions. Nothing here enqueues executable
 // steps. Each turn still checks present conditions and offers other choices.
-import {FOOD,RECIPES} from './exchange.js'
+import {FOOD,RECIPES,foodEnergy} from './exchange.js'
+import {parameter} from './parameters.js'
 import {priorities,exposed} from './personality.js'
 import {prohibited} from './constitution.js'
 import {tripCost,project} from './foresight.js'
@@ -14,7 +15,7 @@ const gather=n=>({action:'gather',target:n.id,kind:n.type,label:'Collect '+n.typ
 const eat=item=>({action:'eat',item,label:(item==='water'?'Drink ':'Eat ')+item})
 const craft=item=>({action:'craft',item,label:'Make '+item})
 const recipe=item=>item==='bread'?['wood','wheat']:item==='sled'?['wood','stone']:RECIPES[item]
-const foodValue=(w,a,item)=>FOOD[item]?FOOD[item]*mealFactor(w,a,item):0
+const foodValue=(w,a,item)=>foodEnergy(w,item)*mealFactor(w,a,item)
 const routeCost=(w,a,to,night,api)=>{
   const path=api.distance(a,to)<=9?[]:api.route(w,a,to)
   return path?tripCost(w,a,path,night,api):null
@@ -91,7 +92,7 @@ function harvestGoal(w,a,node,state,night,api) {
   let cost=trip.cost,item=node.type
   const tasks=[gather(node)]
   const after={...a,x:node.x,y:node.y,inventory:{...a.inventory,[item]:(a.inventory[item]||0)+1},
-    energy:a.energy-cost,sledRemaining:Math.max(0,a.sledRemaining-trip.seconds*46)}
+    energy:a.energy-cost,sledRemaining:Math.max(0,a.sledRemaining-trip.seconds*parameter(w,'speed'))}
   if(!state.low && !state.threat){
     // Compare known ways to use this harvest with simply keeping it.
     // Knowledge and the villager's own previous results determine value.
@@ -115,7 +116,7 @@ function harvestGoal(w,a,node,state,night,api) {
     }
   }
   const cooked=tasks.at(-1).action==='craft'
-  const energy=FOOD[item]
+  const energy=foodEnergy(w,item)
   const consume=energy && (state.low || a.energy-cost<state.reserve+14)
   if(consume)tasks.push(eat(item))
   const text=consume?'Restore energy with '+item+'.':cooked?'Make '+item+' for later.':'Collect '+item+'.'
@@ -141,7 +142,7 @@ export function undertake(w,a,c,state,night,api) {
         {action:'exchange',label:'Complete the exchange with '+peer.name}]})
   }else if(action==='craft' && FOOD[item] && a.energy<state.reserve+20){
     begin({text:'Replenish energy with '+item+'.',item,tasks:[craft(item),eat(item)],
-      prediction:'The meal can restore '+FOOD[item]+' energy before bonuses.'})
+      prediction:'The meal can restore '+foodEnergy(w,item)+' energy before bonuses.'})
   }else if(action==='move' || (action==='rest' && target==='shelter')){
     const to=peer || (target==='shelter'?api.refugeFor(w,a):c)
     if(!Number.isFinite(to?.x))return

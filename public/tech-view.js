@@ -2,7 +2,7 @@
 // never adds anything to a villager's knowledge, library or observations.
 import {$,esc,icon,cap,pixel,face} from './ui.js'
 import {t} from './i18n.js'
-import {FORMULAS,FOOD,recipeTier,canCraft} from './exchange.js'
+import {FORMULAS,FOOD,recipeTier,canCraft,foodEnergy,nutritionEnergy} from './exchange.js'
 import {workshopEffects,pumpRadius,installedPart} from './industry.js'
 import {cottageAt} from './map.js'
 import {transport} from './benefits.js'
@@ -47,15 +47,18 @@ function workshopEffect(item){
   return text.join(' ')
 }
 
-function effect(item){
-  const extra=extraEffect(item,local(false,true))
+function effect(w,item){
+  const energy=foodEnergy(w,item)
+  const extra=extraEffect(item,local(false,true),energy)
   if(extra)return extra
   if(workshopEffects[item])return workshopEffect(item)
-  const meal=FOOD[item]?local('Base energy','Energia podstawowa')+' +'+FOOD[item]+'. ':''
+  const number=n=>local(String(n),String(n).replace('.',','))
+  const meal=FOOD[item]?local('Base energy','Energia podstawowa')+' +'+number(energy)+'. ':''
+  const shared=number(nutritionEnergy(w,25))
   const benefit={
     balsam:['Restores 35 health.','Przywraca 35 pkt zdrowia.'],
     tonic:['Restores 70 health.','Przywraca 70 pkt zdrowia.'],
-    feast:['Others in sight within 85 px also gain 25 energy.','Widoczni sąsiedzi w promieniu 85 px otrzymują po 25 pkt energii.'],
+    feast:['Others in sight within 85 px also gain '+shared+' energy.','Widoczni sąsiedzi w promieniu 85 px otrzymują po '+shared+' pkt energii.'],
     basket:['Gather 1 extra food per harvest, except water.','Pozwala zebrać o 1 porcję żywności więcej. Nie dotyczy wody.'],
     drill:['Gather 1 extra unit of stone or minerals.','Pozwala zebrać o 1 sztukę kamienia lub minerałów więcej.'],
     axe:['Gather 1 extra wood per harvest. Helps in wildlife encounters.','Daje 1 dodatkową sztukę drewna przy zbiorze. Pomaga w starciach ze zwierzętami.'],
@@ -94,7 +97,7 @@ function recipeDetail(w,item,students,residents,record=''){
     ${record}
     <h4>${local('Ingredients','Składniki')}</h4>
     <div class="tech-links">${FORMULAS[item].map(ingredient).join('<b>+</b>')}</div>
-    <p>${esc(effect(item))}</p>
+    <p>${esc(effect(w,item))}</p>
     ${upgrade.length?`<h4>${local('Craft with this','Dalsze zastosowania')}</h4>
       <div class="tech-links">${upgrade.map(k=>link(k,'upgrade')).join('')}</div>`:''}
     <h4 id="techKnows">${local('Villagers who know this recipe','Znają recepturę')} · ${students.length} / ${residents}</h4>

@@ -551,9 +551,10 @@ export function learnChoice(view,alternatives){
     const weight=social+trust
     const text=E<=0?'I’ve run out of energy. Can anyone help?':fact || 'What have you noticed here?'
     option(weight+(E<=0?2:0),{action:'say',text,target},'I want to hear what '+p.name+' thinks.')
-    const item=pick(items.filter(k=>bag[k]>1 || p.dying && benefit(k) || items.length>1 && !benefit(k)))
+    const needsHelp=p.dying || p.collapsed
+    const item=pick(items.filter(k=>bag[k]>1 || needsHelp && benefit(k) || items.length>1 && !benefit(k)))
     if(item){
-      option(weight+(p.dying?2*kindness:0),{action:'give',target,item},'I could spare some '+item+' for '+p.name+'.')
+      option(weight+(needsHelp?2*kindness:0),{action:'give',target,item},'I could spare some '+item+' for '+p.name+'.')
       // A witnessed harvest or a voluntary offer is evidence of possible
       // supply. A private pack is never a source of candidate terms.
       const request=k=>k && k!==item && !bag[k]

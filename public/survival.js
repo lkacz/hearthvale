@@ -1,4 +1,4 @@
-import {FOOD, MEALS, RECIPES} from './exchange.js'
+import {FOOD, MEALS, RECIPES, foodEnergy, nutritionEnergy} from './exchange.js'
 import {prohibited,healthRisk} from './constitution.js'
 import {priorities,exposed} from './personality.js'
 import {tripCost} from './foresight.js'
@@ -34,7 +34,7 @@ function eatBest(w,a,night,inside) {
     const penalty=prohibited(w,a,eat,night,inside)
     if(penalty && a.health<=healthRisk(w,a,eat,night,inside))continue
     // Prefer permitted food. A costly meal can still beat starvation.
-    const raw=FOOD[item]*(item==='wheat' && a.inventory.stone?2:1)+(cook?10:0)
+    const raw=foodEnergy(w,item)*(item==='wheat' && a.inventory.stone?2:1)+(cook?nutritionEnergy(w,10):0)
     const energy=raw*mealFactor(w,a,item)-(penalty?100:0)
     if(energy<=gain)continue
     gain=energy
@@ -66,7 +66,7 @@ function findFood(w,a,night,api) {
     if(penalties && a.health<=healthRisk(w,a,gather,night,inside,n)+healthRisk(w,a,eat,night,inside))continue
     const unsafe=exposed(w,n)
     const race=w.agents.filter(b=>b!==a && b.pending?.command.target===n.id && api.distance(b,n)<d).length
-    const gain=FOOD[n.type]*(n.type==='wheat' && a.inventory.stone?2:1)*(inside?1.25:1)*mealFactor(w,a,n.type)
+    const gain=foodEnergy(w,n.type)*(n.type==='wheat' && a.inventory.stone?2:1)*(inside?1.25:1)*mealFactor(w,a,n.type)
     // At zero energy movement stops. A bigger meal beyond walking range
     // cannot compensate for missing one we can still reach.
     const shortfall=Math.max(0,cost-a.energy)
@@ -122,12 +122,12 @@ export function survivalAction(w,a,state,night,api) {
       const item=bag.find(k=>a.inventory[k]>1) || bag.find(k=>!['shield','axe','sword'].includes(k)) || bag[0]
       return {action:'drop',item}
     }
-    const saved=storedMeal(w,a,api,(s,item)=>{
+    const saved=storedMeal(w,a,night,api,(s,item)=>{
       const covered=api.sheltered(w,s)
       const withdraw={action:'withdraw',item},eat={action:'eat',item}
       const penalties=Number(prohibited(w,a,withdraw,night,covered))+Number(prohibited(w,a,eat,night,covered))
       if(penalties && healthRisk(w,a,withdraw,night,covered)+healthRisk(w,a,eat,night,covered)>=a.health)return -Infinity
-      return FOOD[item]*mealFactor(w,a,item)-penalties*100
+      return foodEnergy(w,item)*mealFactor(w,a,item)-penalties*100
     })
     if(saved)return saved
     if(a.energy<=0)return {action:'rest'}

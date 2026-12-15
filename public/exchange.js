@@ -3,12 +3,19 @@ import {experience} from './personality.js'
 import {canSee} from './distress.js'
 import {heardEvent} from './meaning.js'
 import {materialPairs,materialMeals} from './materials.js'
+import {parameter} from './parameters.js'
 
 // Only learned combinations appear in an avatar's observations. A lesson copies
 // knowledge, never occupies a slot, and cannot be sold to the same pupil twice.
 export const MEALS = {porridge:54, chowder:72, cordial:52, tart:66, balsam:15, ration:78, tonic:65, feast:100,...materialMeals}
 export const STAPLES = {berries:22, wheat:15, fish:32, apple:26, bread:40, mushroom:18, water:8}
 export const FOOD = {...STAPLES,...MEALS}
+
+// FOOD identifies edible items even in discovery mode. Scale only the
+// current world's energy yield, never other effects or prior observations.
+export const nutritionEnergy=(w,amount)=>amount*parameter(w,'nutrition')/100
+export const foodEnergy=(w,item)=>Object.hasOwn(FOOD,item)?nutritionEnergy(w,FOOD[item]):0
+export const foodTable=w=>Object.fromEntries(Object.keys(FOOD).map(item=>[item,foodEnergy(w,item)]))
 export const MINERALS=['ore','amber','pearl']
 export const RECIPES = {
   porridge:['wheat','water'], chowder:['mushroom','fish'],
@@ -39,8 +46,8 @@ const hasPart=(a,item)=>owns(a,item) || (item==='sled' && a.sledRemaining>0)
 export const canCraft=(a,item,installed)=>Object.hasOwn(FORMULAS,item) &&
   (!installed || FORMULAS[item].includes(installed)) && FORMULAS[item].every(k=>k===installed || hasPart(a,k))
 export const recipeTier=item=>Object.hasOwn(FORMULAS,item)?1+Math.max(...FORMULAS[item].map(recipeTier)):0
-export const formula = (item,discovery=false) => FORMULAS[item].join(' + ')+' = '+item+
-  (!discovery && MEALS[item]?' (+'+MEALS[item]+' energy)':'')
+export const formula = (item,discovery=false,w={}) => FORMULAS[item].join(' + ')+' = '+item+
+  (!discovery && MEALS[item]?' (+'+foodEnergy(w,item)+' energy)':'')
 
 export function initKnowledge(w,a) {
   if(w.discovery===true){
@@ -123,7 +130,7 @@ function share(w,a,{item,target},api) {
   const teaching=knows(a,recipe)
   const tip=!teaching && item && sighting(w,a,item,api)
   if (!teaching && !tip) return fail('Unknown recipe or no current sighting nearby.')
-  const report=teaching ? formula(recipe,w.discovery===true) :
+  const report=teaching ? formula(recipe,w.discovery===true,w) :
     'I saw '+tip.type+' at ('+tip.x+', '+tip.y+').'
   const text=a.name+(peer?' told '+peer.name:' announced')+' “'+report+'”'
   let heard=0
@@ -192,7 +199,7 @@ export function exchangeAction(w,a,c,api) {
   if(installed)api.observation(w,a,'I fitted a '+item+' at '+c.target+'.')
   else if(item==='sled')a.sledRemaining=3000
   else put(a,item,'crafted',w.time)
-  api.observation(w,a,(discover?'I discovered ':'I made ')+formula(item,learning)+'.')
+  api.observation(w,a,(discover?'I discovered ':'I made ')+formula(item,learning,w)+'.')
   api.event(w,a,c.action,a.name+(discover?' discovered ':' made ')+item+'.')
   return api.activity(w,a,(discover?'Discovering ':'Making ')+item,3)
 }
@@ -281,7 +288,7 @@ export function exchangeOptions(w,a,option,api) {
 
 export function exchangePrompt(w,a) {
   if(w.discovery===true)return 'discover: item and want are two distinct goods in your pack. craft: item is an output from knownRecipes. share: item is a learned recipe or a sighting ID. You may offer a known lesson as recipe:<item>.'
-  const known=a.recipes.map(item=>formula(item)).join(', ')
+  const known=a.recipes.map(item=>formula(item,false,w)).join(', ')
   const distance=b=>Math.hypot(a.x-b.x,a.y-b.y)
   const sellers=[]
   for (const meal of specialties) {

@@ -1,7 +1,7 @@
 import {feelings} from './experience.js'
 import {enjoyPage} from './comfort.js'
 import {experience} from './personality.js'
-import {MEALS,STAPLES,FORMULAS,formula,learnFormula} from './exchange.js'
+import {MEALS,STAPLES,FORMULAS,formula,learnFormula,foodEnergy,nutritionEnergy} from './exchange.js'
 import {ruleText,tally} from './constitution.js'
 import {roster} from './roster.js'
 
@@ -94,7 +94,7 @@ export function publishBookComment(w,target,body,save){
 
 function visible(w,p,full=false) {
   const {id,time,author,replyTo,text,item,title,page,pages,nextPage}=p
-  const recipe=item && (w.discovery===true && !full?item:attachment(item,w.discovery===true))
+  const recipe=item && (w.discovery===true && !full?item:attachment(item,w.discovery===true,w))
   return {id,author,name:libraryAuthor(w,author),time,replyTo,...(title?{title}:{}),
     ...(pages?{page,pages,...(nextPage!=null?{nextPage}:{})}:{}),
     text:full?text:preview(text),...(recipe?{recipe}:{})}
@@ -198,7 +198,7 @@ export function archiveAction(w,a,c,api) {
     api.event(w,a,'read',a.name+' read '+writer+'’s '+label+(learned?' and learned to make '+item:'')+
       (effect?' ('+effect+')':'')+'.')
     api.observation(w,a,'Library · '+writer+' · '+(title?title+' · ':'')+(effect?effect+' · ':'')+
-      (item?attachment(item,w.discovery===true)+' · ':'')+text)
+      (item?attachment(item,w.discovery===true,w)+' · ':'')+text)
     return api.activity(w,a,'Reading the library',2)
   }
   const text=clean(c.text)
@@ -227,9 +227,9 @@ function recipeAdvice(w,item){
   const method='combine '+first+' and '+second+' to make '+item+'.'
   if(w.discovery===true || !STAPLES[first] || !STAPLES[second])
     return 'With both ingredients in your pack, '+method+' Set aside one of each for every batch.'
-  const separate=STAPLES[first]+STAPLES[second]
+  const separate=nutritionEnergy(w,STAPLES[first]+STAPLES[second])
   return 'If you need energy, '+method+' Before bonuses, the meal restores up to '+
-    MEALS[item]+' energy. The ingredients on their own give just '+separate+' in total.'
+    foodEnergy(w,item)+' energy. The ingredients on their own give just '+separate+' in total.'
 }
 
 // Optional local choices use only the author's own field reports or known

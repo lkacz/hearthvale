@@ -1,3 +1,5 @@
+import {parameter} from './parameters.js'
+
 // The journal is separate from conversations and action selection. Descriptions
 // of local choices use no random draws, and never enter a model's observation.
 const place = p => '('+Math.round(p.x)+', '+Math.round(p.y)+')'
@@ -76,7 +78,8 @@ export function localThought(w,a,c,inside,night,risk) {
       line=(peer?'I’ll visit '+peer.name+'. ':'I’ll explore around '+place(c)+'. ')+(pack(a)?'I’m carrying '+plural(pack(a),'item')+' on this walk.':'My pack is empty.')
       break
     case 'rest':
-      line=a.energy<=0?'I can’t get up. I need food or water before my health runs out.':
+      line=a.energy<=0?(parameter(w,'exhaustion')?'I can’t get up. I need food or water before my health runs out.':
+        'I can’t get up. I need food or water.'):
         c.want==='home'?'I’ll see if I can make this cottage my home.':
         target==='shelter'?'I’ll head for shelter and rest there.':
         (night?'It’s dark. ':inside?'I’m sheltered here. ':'I have '+energy+' energy left. ')+'I’ll stop here for a short rest.'

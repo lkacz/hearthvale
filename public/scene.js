@@ -11,8 +11,10 @@ import {drawHouses,drawOccupancy,drawWorkshops,cottageLabel} from './housing-vie
 import {drawAltar,altarLights} from './altar-view.js'
 import {drawChests,chestLabel} from './storage-view.js'
 import {titleOf} from './titles.js'
+import {foodEnergy} from './exchange.js'
 import {clock,FOOD} from './sim.js'
 import {SHOCK_SECONDS} from './distress.js'
+import {parameter} from './parameters.js'
 import {expressionFor,recentTheft} from './experience.js'
 import {$,cap} from './ui.js'
 import {createBubbles} from './bubbles.js'
@@ -188,8 +190,8 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
     const hint=$('hint')
     hint.textContent=altar?'Altar':house?cottageLabel(getWorld(),house):chest?chestLabel(chest):
       beast?cap(beast.type)+' · '+Math.ceil(beast.health)+' HP · '+(beast.retreat?'Fleeing':beast.alert?'Alert':'Patrolling'):
-      node.millId?'Bread from the '+(node.millKind||'mill')+' · +'+FOOD.bread+' energy':
-      cap(node.type)+' · '+node.amount+(node.dropped?' dropped':' / '+node.max)+(FOOD[node.type]?' · +'+FOOD[node.type]+' energy':'')
+      node.millId?'Bread from the '+(node.millKind||'mill')+' · +'+foodEnergy(getWorld(),'bread')+' energy':
+      cap(node.type)+' · '+node.amount+(node.dropped?' dropped':' / '+node.max)+(FOOD[node.type]?' · +'+foodEnergy(getWorld(),node.type)+' energy':'')
     hint.hidden=false
     hint.style.left=clamp(x,108,width-108)+'px'
     hint.style.top=Math.max(10,y-(altar?scale*76+48:72))+'px'
@@ -307,9 +309,10 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
       }
       const chosen=a===focus,hot=hover?.a===a
       const dying=a.energy<=0,shocked=a.shockUntil>t
-      const age=shocked?clamp(SHOCK_SECONDS+t-a.shockUntil,0,SHOCK_SECONDS):SHOCK_SECONDS
+      const duration=a.shockDuration||SHOCK_SECONDS
+      const age=shocked?clamp(duration+t-a.shockUntil,0,duration):SHOCK_SECONDS
       if(dying)distressRing(ctx,x,y,unit,(t*.72+a.id*.37)%1,'#ff746f')
-      if(shocked)distressRing(ctx,x,y,unit,age/SHOCK_SECONDS,'#ffe493')
+      if(shocked)distressRing(ctx,x,y,unit,age/duration,'#ffe493')
       if(a.guardUntil>t || a.webbedUntil>t){
         ctx.strokeStyle=a.webbedUntil>t?'#fff5ce':'#6fe8ff'
         ctx.lineWidth=2
@@ -349,8 +352,9 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
       const rank=!alert && displayName(titleOf(world,a)?.rule.name)
       const suffix=rank?' · '+(Array.from(rank).length>14?Array.from(rank).slice(0,13).join('')+'…':rank):''
       const name=options.labels||active?a.name+suffix:''
-      const title=alert?[name,translate(dying?'Dying':shocked?'Shocked':'Robbed')].filter(Boolean).join(' · '):name
-      const loss=shocked?'  '+(dying?translate('Shock')+' ':'')+'−'+Math.ceil(a.shockLoss):''
+      const status=dying?(parameter(world,'exhaustion')?'Dying':'Collapsed'):shocked?'Shocked':'Robbed'
+      const title=alert?[name,translate(status)].filter(Boolean).join(' · '):name
+      const loss=shocked && a.shockLoss?'  '+(dying?translate('Shock')+' ':'')+'−'+Math.ceil(a.shockLoss):''
       const detail=robbed?'−1 '+translate(robbed):alert?Math.ceil(a.health)+' '+translate('HP')+loss:''
       const h=alert?39:22
       const w=Math.ceil(Math.max(ctx.measureText(title).width,alert?ctx.measureText(detail).width+18:0))+19

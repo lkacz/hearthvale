@@ -1,3 +1,4 @@
+import {parameter} from './parameters.js'
 import {roster} from './roster.js'
 import {visible} from './visibility.js'
 import {regionAt,chunk,villageTrails} from './frontier.js'
@@ -140,7 +141,8 @@ function constitution(w,a){
 }
 
 const resource=n=>({id:n.id,type:n.type,...point(n),...(n.dropped?{loose:true}:{})})
-const peer=b=>({id:b.id,name:b.name,...point(b),...(b.energy<=0?{dying:true}:{})})
+const peer=(w,b)=>({id:b.id,name:b.name,...point(b),
+  ...(b.energy<=0?{[parameter(w,'exhaustion')?'dying':'collapsed']:true}:{})})
 const threat=(b,a)=>({id:b.id,type:b.type,...point(b),...(b.targetId===a.id?{pursuingMe:true}:{}),...(b.retreat?{fleeing:true}:{})})
 const cottage=(w,h,a)=>({id:h.id,complete:h.complete,...point(h),
   ...(deviceAt(w,h.id)?{device:deviceAt(w,h.id),inReach:!!installedPart(w,a,h.id)}:{})})
@@ -158,7 +160,7 @@ export function perceive(w,a){
     pack:{slots:CAPACITY,free:Math.max(0,CAPACITY-packSize(a))},cottagePlan,
     terrain:terrain(w,a),
     resources:nearby(w.nodes.filter(n=>n.amount>0),16).map(resource),
-    peers:nearby(w.agents,12).map(peer),
+    peers:nearby(w.agents,12).map(b=>peer(w,b)),
     threats:nearby(w.beasts,6).map(b=>threat(b,a)),
     cottages:nearby(cottages(w),6).map(h=>cottage(w,h,a)),
     ...(mountable.length?{mountable}:{}),
@@ -182,7 +184,7 @@ export function inspect(w,a,target){
   const node=find(w.nodes)
   if(node)return {kind:'resource',...resource(node),amount:node.amount}
   const b=find(w.agents)
-  if(b)return {kind:'peer',...peer(b),moving:b.moving,resting:b.action==='Resting'}
+  if(b)return {kind:'peer',...peer(w,b),moving:b.moving,resting:b.action==='Resting'}
   const beast=find(w.beasts)
   if(beast)return {kind:'threat',...threat(beast,a),moving:beast.moving}
   const h=find(cottages(w))

@@ -14,6 +14,24 @@ In **World settings → World art style**, switch between [**2D – Pixel**](doc
 
 W menu **Ustawienia świata → Wygląd świata** wybierz [**2D – pikselowa**](docs/pixel-world.jpg) (domyślnie) lub [**2D – szczegółowa**](docs/illustrated-world.jpg). Wybór obejmuje krajobraz, atlas, budynki, zwierzęta, mieszkańców, przedmioty i interfejs. Przeglądarka go zapamięta. Możesz kontynuować grę w tej samej wiosce. Kliknij portret mieszkańca w jego profilu, żeby obrócić postać i zobaczyć, jak chodzi lub odpoczywa. [Porównaj wygląd dziesięciu mieszkańców](docs/villagers.png).
 
+## Live world parameters / Parametry świata
+
+Press **P**, click the sliders above zoom, or go to **World settings → World parameters**. The simulation keeps its current speed or pause state. Drag a slider for an immediate change, or type a value and confirm with Enter. The preview shows the total cost of walking 100 pixels outdoors by day with an empty pack, and how long 100 HP lasts at zero energy. Seconds follow the simulation clock.
+
+- **Energy** controls travel, load, speed, passive drain, night, rest, shelter and construction.
+- **Health** controls exhaustion, healing, shock and rebirth. Zero exhaustion damage still leaves a villager collapsed without energy. Changes to shock and respawn durations apply to future events.
+- **World** controls food and water energy, day and night resource regrowth, animal damage and web energy loss.
+
+Changes are saved with this village and included in its JSON export. Reset one row with its arrow or restore all defaults. You can undo that reset before editing again or closing the panel. New villages use the original defaults described below. In Discovery, villagers learn changes through their own experience.
+
+Naciśnij **P**, kliknij ikonę suwaków nad przybliżeniem mapy lub wybierz **Ustawienia świata → Parametry świata**. Gra zachowuje bieżącą prędkość lub pauzę. Suwak działa od razu. Możesz też wpisać liczbę i zatwierdzić ją klawiszem Enter. Podgląd pokazuje całkowity koszt przejścia 100 pikseli w dzień, poza schronieniem, z pustym plecakiem oraz czas, na jaki wystarczy 100 PZ przy braku energii. Sekundy odmierza zegar gry.
+
+- **Energia** pozwala zmieniać koszt i prędkość marszu, wpływ bagażu, stałe zużycie energii oraz wpływ nocy, odpoczynku, schronienia i budowy.
+- **Zdrowie** obejmuje wyczerpanie, regenerację, szok i odrodzenie. Gdy ustawisz utratę PZ na zero, wyczerpany mieszkaniec nadal pada. Nowe czasy szoku i odrodzenia dotyczą kolejnych zdarzeń.
+- **Świat** pozwala zmieniać energię z jedzenia i wody, tempo odnawiania zasobów w dzień i w nocy, obrażenia od zwierząt i utratę energii w pajęczynie.
+
+Ustawienia zapisują się razem z wioską i trafiają do eksportu JSON. Strzałka przy suwaku przywraca jedną wartość. Możesz też przywrócić wszystkie wartości domyślne i cofnąć tę operację przed kolejną zmianą lub zamknięciem panelu. Nowe wioski zaczynają z wartościami domyślnymi opisanymi poniżej. W trybie odkrywania mieszkańcy poznają zmiany przez doświadczenie.
+
 ## Connect Codex
 
 1. On the same computer, use [Node.js 22+ with npm](https://nodejs.org/en/download). Run the command below in a terminal (Command Prompt on Windows). Review npm's package prompt. The first download includes Hearthvale and the OpenAI Codex CLI. Keep this terminal open. If a current local Hearthvale server is already running with Codex, skip this command.

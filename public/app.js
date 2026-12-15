@@ -20,7 +20,10 @@ import {usageView} from './usage-view.js'
 import {createThoughts} from './thoughts.js'
 import {learningView} from './learning-view.js'
 import {atlas} from './atlas.js'
-import {SIGHT,SHOCK_LOSS,SHOCK_SECONDS,EXHAUSTION_PER_SECOND} from './distress.js'
+import {SIGHT} from './distress.js'
+import {foodEnergy} from './exchange.js'
+import {parameter,setParameters} from './parameters.js'
+import {parameterPanel,parameterButton} from './parameter-view.js'
 import {LOSS_SECONDS} from './experience.js'
 import {assembly} from './assembly.js'
 import {PENALTY,VOTING_SECONDS} from './constitution.js'
@@ -37,6 +40,7 @@ const saveKey='hearthvale.v1'
 let saved,saveError=false
 try {saved=JSON.parse(localStorage.getItem(saveKey))} catch {}
 let w=saved?.world || createWorld()
+if(w.parameters)setParameters(w,w.parameters)
 step(w,0)
 restoreUsage(w)
 if(browserDemo ? !pairable || w.decisionMode!=='codex' : w.decisionMode==='local')startDemo(w)
@@ -61,6 +65,7 @@ setInterval(save,5000)
 
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))
 headerSymbol($('brand'),'fire')
+const tuning=parameterPanel(()=>w,save,()=>{panelDirty=true})
 const scene=createScene({
   getWorld:()=>w,getSelected:()=>w.agents[selected],options,select,showDialog,
   onHousing:house=>openHousing(house),
@@ -324,6 +329,15 @@ document.addEventListener('fullscreenchange',()=>{
 })
 window.addEventListener('keydown',e=>{
   if($('modal').open || e.ctrlKey || e.metaKey || e.altKey)return
+  if(e.key==='Escape' && !$('parameters').hidden){
+    tuning.close(true)
+    return
+  }
+  if(e.key.toLowerCase()==='p' && !e.repeat && !e.target.closest('input,textarea')){
+    tuning.open()
+    return
+  }
+  if(e.target.closest('#parameters'))return
   if(e.key==='Escape'){
     if(selected!==null)select(null)
     else $('panel').classList.remove('open')
@@ -419,6 +433,7 @@ function collapse() {
 }
 $('collapse').onclick=()=>{options.collapsed=!options.collapsed;collapse()}
 function showDialog(title,html) {
+  tuning.close()
   paintClock()
   $('dialog').innerHTML=`<div class="row split"><h2>${esc(title)}</h2><button id="close" class="icon" aria-label="Close">${icon('close')}</button></div>${html}`
   $('close').onclick=()=>$('modal').close()
@@ -471,6 +486,7 @@ function settings() {
         <option value="en" lang="en">English</option><option value="pl" lang="pl">Polski</option>
       </select>
     </label>
+    ${parameterButton()}
     ${avatarSetting(w)}
     ${[['labels','Name tags and energy'],['resources','Resource markers'],['speech','Speech bubbles'],['thoughtBubbles','Thought bubbles'],['pauseOnCollapse','Pause and focus on collapse']].map(([key,title])=>
       `<label class="split">${title}<input type="checkbox" data-option="${key}" ${options[key]?'checked':''}></label>`).join('')}
@@ -481,9 +497,10 @@ function settings() {
     <p>${saveError?'Autosave unavailable.':'This browser saves the village every five seconds.'} Export includes the current state, recent log, memories and tools.</p>
     <button id="export" class="outline">${icon('save',18)}Export observations (.json)</button>
     <button id="new" class="outline">New village</button>
-    <div class="fine">Drag to pan · Scroll to zoom · Space to pause<br>M opens the atlas. C opens the constitution. L opens the library. D opens the diary. Press 0 to return to the village.</div>
+    <div class="fine">Drag to pan · Scroll to zoom · Space to pause<br>M opens the atlas. C opens the constitution. L opens the library. D opens the diary. P opens world parameters. Press 0 to return to the village.</div>
   </div>`)
   bindAvatarSetting(w,selected,options,save,id=>avatarStudio(w,id,options,save,showDialog,settings))
+  $('openParameters').onclick=tuning.open
   $('language').value=language()
   $('language').onchange=e=>changeLanguage(e.target.value)
   document.querySelectorAll('[data-option]').forEach(el=>el.onchange=()=>{
@@ -497,16 +514,18 @@ function settings() {
 function guide(){
   const id=selected??roster(w)[0]?.id
   const rules=id==null?local('Add a villager to see the rules they receive.','Dodaj mieszkańca, aby zobaczyć jego instrukcje.'):promptFor(w,id).split('\nWorld data')[0]
+  const value=key=>parameter(w,key)
   const english=`<ul>
     <li>Every villager fears death above all else. Survival in this life takes priority, even with rebirth. Each villager chooses how to stay alive.</li>
-    <li>One day lasts eight minutes at normal speed. Energy drains faster at night. Resting and standing near a cottage door reduce the loss.</li>
-    <li>Every carried item adds 8% to travel costs. Water halves travel costs for 35 seconds. A wood and stone sled carries a load for 3,000 pixels.</li>
+    <li>One day lasts eight minutes at normal speed. Passive loss is ${value('drain')} energy/s, multiplied by ${value('night')} at night, ${value('rest')}% at rest and ${value('shelter')}% in shelter.</li>
+    <li>Walking ${value('speed')} px/s costs ${value('travel')} energy per 100 px. Each item adds ${value('load')}%. Water halves travel costs for 35 seconds. A wood and stone sled carries a load for 3,000 pixels.</li>
     <li>Meals give 25% more energy at a cottage. Stone doubles the value of wheat. Wood can cook food or bake bread.</li>
-    <li>Wheat and water make porridge worth 54 energy. ${w.discovery?'Villagers start without recipes. They can test pairs, inspect visible buildings, share findings and read the library.':'Each villager starts with a specialty.'} Sharing a recipe leaves the teacher’s knowledge intact.</li>
+    <li>Wheat and water make porridge worth ${foodEnergy(w,'porridge')} energy. ${w.discovery?'Villagers start without recipes. They can test pairs, inspect visible buildings, share findings and read the library.':'Each villager starts with a specialty.'} Sharing a recipe leaves the teacher’s knowledge intact.</li>
     <li>The world grows in every direction. North and south trails, two western bridges and an eastern trail lead to other regions. Remote camps provide the same shelter as cottages.</li>
-    <li>Wolves pursue the most vulnerable villager they can reach, by health, energy and then distance. Wolves and spiders flee when they see three or more villagers outside shelter. Spiders slow movement. A defeated creature retreats for 125 seconds and leaves supplies.</li>
-    <li>At zero energy, a villager collapses in pain. They cannot walk or gather and lose ${EXHAUSTION_PER_SECOND} health per second. They can still eat or drink from their pack or accept a gift. At zero health they die, drop their goods and return eight seconds later with their traits, memories and tools.</li>
-    <li>Seeing a villager dying within ${SIGHT} pixels costs a witness ${SHOCK_LOSS} health once per episode. Shock pauses healing for ${SHOCK_SECONDS} seconds. Solid obstacles block sight.</li>
+    <li>Wolves pursue the most vulnerable villager they can reach, by health, energy and then distance. Wolves and spiders flee when they see three or more villagers outside shelter. Animal damage is ${value('wildlife')}% of normal. Spiders slow movement and drain ${value('web')} energy. A defeated creature retreats for 125 seconds and leaves supplies.</li>
+    <li>At zero energy, a villager collapses in pain. They cannot walk or gather and lose ${value('exhaustion')} health per second. They can still eat or drink from their pack or accept a gift. At zero health they die, drop their goods and return after ${value('respawn')}s with ${value('rebirth')} energy, their traits, memories and tools.</li>
+    <li>Above ${value('threshold')} energy, natural recovery is ${value('healing')} HP/s or ${value('restHealing')} HP/s when resting.</li>
+    <li>Seeing a villager collapse or die within ${SIGHT} pixels costs a witness ${value('shock')} health once per episode. Shock pauses healing for ${value('shockSeconds')} seconds. Solid obstacles block sight.</li>
     <li>Full health brings the most pleasure. Injury, low energy, shock and theft cause suffering. Only dying or death reaches 100 suffering.</li>
     <li>Low extraversion and high openness each make a new book page restore energy and lift pleasure. For open villagers, walking farther from the well than ever before also lifts pleasure and eases suffering. Open Personality to see how much each villager gains.</li>
     <li>Villagers know how they got each item. A villager within 85 pixels in clear sight can take one item from another’s pack. The owner knows who took it. Losing something they gathered or made hurts more. The pain fades over ${LOSS_SECONDS} seconds, and the memory can affect future exchanges.</li>
@@ -521,13 +540,13 @@ function guide(){
     <li>You and the villagers can propose written principles, bans and duties. A majority of villagers must agree within ${VOTING_SECONDS} seconds. Villagers may vote to repeal ordinary laws. Only you can enact, revise or revoke a divine right. Written principles can reward or penalize completed actions. Choose Review conduct to judge behavior that needs context. Hover or tap a portrait in the voting record for the reason.</li>
     <li>Villagers can nominate themselves or a neighbor for a title of their choice. The same majority approves the holder and benefits together. A daily ration comes from local surplus. Other benefits reduce travel costs or improve rest or meals. Titles survive rebirth until a majority votes to recall the holder. See Constitution → Titles.</li>
     <li>Gifts, protection, teaching, speech, trades, refusals and theft shape personal opinions. Inspect a villager’s relationships to see why they like or dislike a peer.</li>
-    <li>Villagers can trade, give, speak, invent and share sequences of up to six actions. Resources regrow slowly, at half speed overnight.</li>
+    <li>Villagers can trade, give, speak, invent and share sequences of up to six actions. Resource regrowth is ${value('growth')}% of normal. At night the rate is ${value('nightGrowth')}% of the daytime rate.</li>
     <li>Open Personality to edit a villager’s scores. Apply changes to save them. Original scores remain available to restore.</li>
   </ul><p>${w.discovery?'These details are for observers. Open Learning &amp; attention to see a villager’s measurements and the exact information available for a model turn. The local demo samples experiments using past results. ':''}Codex can choose one action or a plan of up to six. Plans run at the selected speed and stop for failed steps or new risks. Only villagers waiting for decisions pause. The clock keeps running and other villagers can continue their plans.</p>
   `
   showDialog('World rules',`<div class="body">
   <details id="economyGuide"><summary>Where resources come from</summary>
-    <p>Frequent harvests slow the recovery of food and materials in the village. Leave a full source untouched to restore its growth rate. At night, resources recover at half speed.</p>
+    <p>Frequent harvests slow the recovery of food and materials in the village. Leave a full source untouched to restore its growth rate.</p><p translate="no">${local('Night regrowth is '+value('nightGrowth')+'% of the daytime rate.','Nocą tempo odnowy wynosi '+value('nightGrowth')+'% tempa dziennego.')}</p>
     <p>Ore, fiber, amber, pearls and crystals occur naturally beyond the village. Compare active regions with the village in Insights → Resources.</p>
     <p>Outside the village, a villager can gather two units of food at once if the source has enough and the pack has room. This excludes water.</p>
     <p>Villagers can install a device by placing it at a finished cottage. Each cottage has room for one device.</p>
@@ -542,7 +561,7 @@ function guide(){
       'Z gotowych wyrobów można tworzyć kolejne przedmioty. Zamontowane urządzenie da się ulepszyć na miejscu, przynosząc do chaty drugi składnik. W katalogu znajdziesz wszystkie połączenia.')}</p>
     <button id="guideRecipes" class="outline">${icon('book',17)}${local('Recipe catalogue','Katalog receptur')}</button>
   </details>
-  ${language()==='pl'?polishGuide(w.discovery):english}
+  ${language()==='pl'?polishGuide(w.discovery,w):english}
   <details><summary>Read the Codex rules</summary><pre>${esc(rules)}</pre></details>
   <button id="return" class="outline">Back to settings</button></div>`)
   $('return').onclick=settings
@@ -568,6 +587,7 @@ function newVillage(){
     brain?.stop()
     const count=Number($('population').value)
     w=createWorld({seed:Number($('seed').value),count,discovery:$('discovery').checked})
+    tuning.badge()
     restoreUsage(w)
     w.initialCount=count
     paused=$('startPaused').checked;speed=1;accumulator=0
@@ -617,6 +637,7 @@ function frame(now) {
   requestAnimationFrame(frame)
 }
 const changeLanguage=localizePage(()=>{
+  tuning.localize()
   panelDirty=true
   usage.paint()
   refresh()

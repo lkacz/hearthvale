@@ -5,13 +5,14 @@ import {chunk} from './frontier.js'
 import {take} from './experience.js'
 import {withinNotice} from './wildlife.js'
 import {workRate} from './benefits.js'
+import {parameter} from './parameters.js'
 import {visible,knownPlace} from './visibility.js'
 import {vacancies,HOME_PLEASURE,HOME_NIGHT_SAVING} from './residence.js'
 
 export const HOUSING=Object.freeze({
   wood:2,stone:1,seconds:18,shift:6,cost:1,reach:68,width:120,height:100
 })
-const {wood,stone,seconds,shift,cost,reach,width,height}=HOUSING
+const {wood,stone,seconds,shift,reach,width,height}=HOUSING
 const half=width/2,survey=450
 // The shared building plan gives no coordinates. A survey is a private
 // observation of visible ground, and a builder must still reach a free site.
@@ -182,6 +183,12 @@ function stopWork(w,a){
   delete a.construction
 }
 
+// Use the same energy limit for both a real shift and a projected one.
+// A free shift still takes time and is capped by the remaining work.
+export function shiftTime(dt,remaining,progress,rate,energy,cost){
+  return Math.min(dt,remaining,(seconds-progress)/rate,cost>0?energy/cost:dt)
+}
+
 // This only advances a shift that the villager has explicitly started.
 // A partial shift leaves measured progress on site, even across a death.
 export function housingTick(w,a,dt,api){
@@ -195,8 +202,8 @@ export function housingTick(w,a,dt,api){
     a.queue=[]
     return stopWork(w,a)
   }
-  const rate=workRate(a)
-  const amount=Math.min(dt,job.remaining,(seconds-h.progress)/rate,a.energy/cost)
+  const rate=workRate(a),cost=parameter(w,'work')
+  const amount=shiftTime(dt,job.remaining,h.progress,rate,a.energy,cost)
   if(rate>1)h.assisted=true
   h.progress=precision(h.progress+amount*rate)
   h.contributors[a.id]=precision((h.contributors[a.id]||0)+amount)
@@ -238,17 +245,18 @@ export function housingSnapshot(w,a) {
     .sort((p,q)=>distance(a,p)-distance(a,q)).slice(0,10)
     .map(h=>({id:h.id,x:h.x,y:h.y,builder:h.builder,progress:h.progress,complete:h.complete,
       ...(h.complete?places(h):{})}))
-  return {recipe:{wood,stone,seconds,shift,cost},capacity:COTTAGE_CAPACITY,starter,nearby,
+  return {recipe:{wood,stone,seconds,shift,cost:parameter(w,'work')},capacity:COTTAGE_CAPACITY,starter,nearby,
     residentSlotsFree:Object.fromEntries([starter,...nearby.filter(h=>h.complete)].map(h=>[h.id,vacancies(w,h.id)])),
     plots:availablePlots(w,a).map(p=>[p.x,p.y])}
 }
 
-export const housingRules='Each finished cottage, including s1, shelters up to '+COTTAGE_CAPACITY+' living villagers within '+SHELTER_RADIUS+'px of its door. Places go to arrivals, never reserved. Leaving or dying frees a place. A full cottage blocks new entry and gives outsiders no protection. housing shows occupant IDs and free places. Camps are uncapped. Separately, each completed cottage has '+COTTAGE_CAPACITY+' resident slots. Use standalone rest target=cottage ID want=home to settle or move in on arrival if there is a vacancy. Standalone rest want=leave without a target releases your home. A home gives +'+HOME_PLEASURE+' pleasure and '+HOME_NIGHT_SAVING+'% less passive energy loss at night even away. Your residence persists through rebirth. build: integer x,y for the entrance within '+survey+'px. Use a spare '+width+'×'+height+' plot extending north, clear of people, roads, supplies, stores and obstacles. housing.plots suggests open [x,y]. Walk there automatically. On arrival spend '+wood+' wood and '+stone+' stone, then work for up to '+shift+'s. work: target=unfinished house ID, walk there for another shift. Each worker spends '+cost+' extra energy/s. Progress persists. Shelter begins at '+seconds+' worker-seconds.'
+export const housingRules=w=>'Each finished cottage, including s1, shelters up to '+COTTAGE_CAPACITY+' living villagers within '+SHELTER_RADIUS+'px of its door. Places go to arrivals, never reserved. Leaving or dying frees a place. A full cottage blocks new entry and gives outsiders no protection. housing shows occupant IDs and free places. Camps are uncapped. Separately, each completed cottage has '+COTTAGE_CAPACITY+' resident slots. Use standalone rest target=cottage ID want=home to settle or move in on arrival if there is a vacancy. Standalone rest want=leave without a target releases your home. A home gives +'+HOME_PLEASURE+' pleasure and '+HOME_NIGHT_SAVING+'% less passive energy loss at night even away. Your residence persists through rebirth. build: integer x,y for the entrance within '+survey+'px. Use a spare '+width+'×'+height+' plot extending north, clear of people, roads, supplies, stores and obstacles. housing.plots suggests open [x,y]. Walk there automatically. On arrival spend '+wood+' wood and '+stone+' stone, then work for up to '+shift+'s. work: target=unfinished house ID, walk there for another shift. Each worker spends '+parameter(w,'work')+' extra energy/s. Progress persists. Shelter begins at '+seconds+' worker-seconds.'
 
 // Offline choices remain optional. A villager weighs the value of additional
 // shelter against travel, current needs, and how much work is already nearby.
 export function housingOptions(w,a,option,api){
   if(w.discovery || a.controlled || w.decisionMode==='codex' || !a.alive || a.energy<46 || a.health<60)return
+  const cost=parameter(w,'work')
   const {conscientiousness:c,agreeableness:g,openness:o}=a.traits
   const nearby=w.houses.filter(h=>distance(a,h)<480)
   const site=nearby.filter(h=>!h.complete)

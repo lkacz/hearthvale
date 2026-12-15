@@ -43,7 +43,7 @@ export const messages={
   'A finished cottage can house one pump or one mill.':'W gotowej chacie można zamontować jedną pompę lub jeden młyn.',
   'Accepted offerings':'Przyjęte dary',
   'Where resources come from':'Skąd się biorą zasoby',
-  'Frequent harvests slow the recovery of food and materials in the village. Leave a full source untouched to restore its growth rate. At night, resources recover at half speed.':'Częste zbiory we wsi spowalniają odnawianie się żywności i materiałów. Pełne źródło z czasem odzyskuje zwykłe tempo wzrostu, jeśli nikt z niego nie korzysta. Nocą zasoby odnawiają się o połowę wolniej.',
+  'Frequent harvests slow the recovery of food and materials in the village. Leave a full source untouched to restore its growth rate.':'Częste zbiory we wsi spowalniają odnawianie się żywności i materiałów. Pełne źródło z czasem odzyskuje zwykłe tempo wzrostu, jeśli nikt z niego nie korzysta.',
   'Ore, fiber, amber, pearls and crystals occur naturally beyond the village. Compare active regions with the village in Insights → Resources.':'Naturalne źródła rudy, włókna, bursztynu, pereł i kryształów znajdują się poza wsią. W sekcji Analizy → Zasoby porównasz zapasy wioski i aktywnych okolic.',
   'Outside the village, a villager can gather two units of food at once if the source has enough and the pack has room. This excludes water.':'Poza wsią mieszkaniec może zebrać dwie porcje jedzenia naraz, jeśli w źródle jest ich dość, a w plecaku są dwa wolne miejsca. Nie dotyczy to wody.',
   'Villagers can install a device by placing it at a finished cottage. Each cottage has room for one device.':'Mieszkańcy mogą zamontować urządzenie, kładąc je przy gotowej chacie. Każda chata ma miejsce na jedno urządzenie.',
@@ -57,7 +57,7 @@ export const messages={
   'Travel':'Podróże','Irrigation':'Nawadnianie','Milling':'Mielenie'
 }
 export const patterns=[
-  [/^Bread from the (mill|bakery|greenhouse|granary) · \+(\d+) energy$/,(_,place,n)=>'Chleb '+breadSource[place]+' · +'+n+' energii'],
+  [/^Bread from the (mill|bakery|greenhouse|granary) · \+([\d.]+) energy$/,(_,place,n)=>'Chleb '+breadSource[place]+' · +'+n.replace('.',',')+' energii'],
   [/^House (h\d+) is (\d+)% complete\.$/,'Chata $1 · ukończono $2%.'],
   [/^My health rose by ([\d.]+) after (\w+)\.$/,(_,n,item)=>'Odzyskuję '+n.replace('.',',')+' pkt zdrowia ('+goods[item]+').'],
   [/^I gained ([\d.]+) energy at a feast with (.+)\.$/,(_,n,person)=>'Dzięki uczcie u '+person+' zyskuję '+n.replace('.',',')+' pkt energii.'],

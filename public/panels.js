@@ -10,7 +10,7 @@ import {learningPreview} from './learning-view.js'
 import {mindControls} from './plans-view.js'
 import {meaningPreview} from './meaning-view.js'
 import {nightPreview} from './night-view.js'
-import {RECIPES,MEALS,FORMULAS,knownFormulas,MINERALS,recipeTier} from './exchange.js'
+import {RECIPES,MEALS,FORMULAS,knownFormulas,MINERALS,recipeTier,foodEnergy} from './exchange.js'
 import {readyToCraft,local} from './tech-view.js'
 import {regionAt} from './frontier.js'
 import {opinion} from './affinity.js'
@@ -20,7 +20,7 @@ import {homeOf,homeLabel,HOME_PLEASURE,HOME_NIGHT_SAVING} from './residence.js'
 import {home} from './land.js'
 import {regionalStocks,workshops} from './economy-view.js'
 import {survivalState} from './survival.js'
-import {EXHAUSTION_PER_SECOND} from './distress.js'
+import {parameter} from './parameters.js'
 import {decisionWait} from './waiting.js'
 import {CAPACITY,feelings,possessions,expressionFor,recentTheft} from './experience.js'
 
@@ -58,7 +58,16 @@ const stat=(key,v,color,max=100)=>`<div class="stat"><div class="row split"><spa
 const section=(title,body)=>`<div class="section"><h3>${title}</h3>${body}</div>`
 const empty=message=>`<p class="empty">${message}</p>`
 const formatCount=v=>String(v>0 && v<1?1:Math.round(v))
-const timeLeft=a=>Number((a.health/EXHAUSTION_PER_SECOND).toFixed(2))
+const shockLabel=a=>a.shockLoss?'Shocked · −'+Number(a.shockLoss.toFixed(2))+' HP':'Shocked'
+function exhaustionPanel(w,a,wait){
+  if(!a.alive || a.energy>0)return ''
+  const rate=parameter(w,'exhaustion')
+  if(!rate)return '<div class="crisis dying"><b>Collapsed</b><span>'+local(
+    'No health loss from exhaustion. Food or water can restore energy.',
+    'Wyczerpanie nie odbiera zdrowia. Jedzenie lub woda mogą przywrócić energię.')+'</span></div>'
+  const seconds=Number((a.health/rate).toFixed(2))
+  return `<div class="crisis dying"><b>Dying of exhaustion</b><span>${wait?'Exhaustion paused':'−'+rate+' HP/s'} · ${seconds}s${wait?' of active time':''} left without food or water</span></div>`
+}
 export function showRoster(w) {
   $('content').className='list'
   if(!roster(w).length){
@@ -85,8 +94,8 @@ export function updateRoster(w) {
     const wait=decisionWait(a)
     const loss=recentTheft(w,a)
     const condition=!a.alive?'':a.energy<=0?'dying':a.shockUntil>w.time?'shocked':loss?'robbed':''
-    const label=condition==='dying'?'Dying · '+formatCount(a.health)+' HP':
-      condition==='shocked'?'Shocked · −'+a.shockLoss+' HP':
+    const label=condition==='dying'?(parameter(w,'exhaustion')?'Dying':'Collapsed')+' · '+formatCount(a.health)+' HP':
+      condition==='shocked'?shockLabel(a):
       condition==='robbed'?'Robbed · −1 '+loss.item:action(w,a,wait)
     if(el.dataset.condition!==condition)el.dataset.condition=condition
     const expression=expressionFor(w,a)
@@ -199,7 +208,7 @@ function recipes(w,a) {
   const benefit={axe:'Gear · Wood',sword:'Gear',shield:'Protection',mill:'Milling',pump:'Irrigation',cart:'Travel'}
   const rows=known.map(k=>{
     const parts=RECIPES[k]
-    const value=MEALS[k]?'+'+MEALS[k]+' energy':benefit[k] || (language()==='pl'?'Poziom ':'Level ')+recipeTier(k)
+    const value=MEALS[k]?'+'+foodEnergy(w,k)+' energy':benefit[k] || (language()==='pl'?'Poziom ':'Level ')+recipeTier(k)
     const ready=a && readyToCraft(w,a,k)
     const students=roster(w).filter(b=>b.recipes.includes(k)).length
     return `<button class="recipe" data-blueprint="${k}">${pixel(k,22)}<span>${cap(k)}<small>${parts.join(' + ')}${a?'':' · '+value}</small></span><b>${a?(ready?'Ready · ':'')+value:students+' / '+roster(w).length}${icon('right',13)}</b></button>`
@@ -237,8 +246,8 @@ export function detail(w,a,tracking) {
       <h2>${a.name}</h2><p class="small">Life ${a.lives} · ${a.controlled?'Codex':'Local demo'}</p><span>${esc(action(w,a,wait))}</span></div></div>
       ${wait==='arrival'?'<p class="small">Health and energy are paused. Select this villager for a Codex run or start the local demo.</p>':''}
       ${stat(pixel('energy',17)+'Energy',a.energy,energyColor(a.energy))}${stat(pixel('heart',17)+'Health',a.health,'#ff877d')}
-      ${a.alive && a.energy<=0?`<div class="crisis dying"><b>Dying of exhaustion</b><span>${wait?'Exhaustion paused':'−'+EXHAUSTION_PER_SECOND+' HP/s'} · ${timeLeft(a)}s${wait?' of active time':''} left without food or water</span></div>`:''}
-      ${shock?`<div class="crisis shocked"><b>Shocked · −${a.shockLoss} HP</b><span>Saw ${(a.shockSources||[a.shockFrom]).map(id=>esc(w.agents[id].name)).join(', ')} in distress. Healing paused for ${Math.ceil(a.shockUntil-w.time)}s.</span></div>`:''}
+      ${exhaustionPanel(w,a,wait)}
+      ${shock?`<div class="crisis shocked"><b>${shockLabel(a)}</b><span>Saw ${(a.shockSources||[a.shockFrom]).map(id=>esc(w.agents[id].name)).join(', ')} in distress. Healing paused for ${Math.ceil(a.shockUntil-w.time)}s.</span></div>`:''}
       ${office?`<button id="inspectTitle">${icon('crown',19)}<span><b translate="no">${esc(displayName(office.rule.name))}</b>
         <span>${esc(benefitsText(office.rule))}</span>${office.rule.item?`<span>${esc(grantStatus(w,office))}</span>`:''}</span>${icon('right',15)}</button>`:''}
       ${packSlots(bag)}
@@ -309,7 +318,7 @@ export function insights(w,browserDemo=false) {
     <div class="row split data"><span>Mean health</span><b>${mean(w,'health')} / 100</b></div>
     ${feelingMeters({pleasure:Math.round(pleasure/roster(w).length),suffering:Math.round(suffering/roster(w).length)},true)}
     ${mindControls()}
-    <div class="row split data"><span>Dying now</span><b>${w.agents.filter(a=>a.alive && a.energy<=0).length}</b></div>
+    <div class="row split data"><span>${parameter(w,'exhaustion')?'Dying now':local('Collapsed now','Bez energii')}</span><b>${w.agents.filter(a=>a.alive && a.energy<=0).length}</b></div>
     <div class="row split data"><span>Shocked now</span><b>${w.agents.filter(a=>a.alive && a.shockUntil>w.time).length}</b></div>
     <div class="row split data"><span>Witness shocks across all lives</span><b>${count('shock')}</b></div>`)+
     section('Constitution',`<div class="row split small"><span>Laws · ${w.constitution.active.length}</span><span>Open votes · ${w.constitution.pending.length}</span><span>Violations · ${count('violation')}</span></div>

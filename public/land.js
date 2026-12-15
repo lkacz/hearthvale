@@ -77,13 +77,20 @@ export function stream(w) {
     for(const n of w.nodes) if(n.zone===key && n.amount<n.max)
       stocks[n.id.split(':')[1]]={amount:n.amount,growth:n.growth}
     const beasts=w.beasts.filter(b=>b.zone===key)
-    if(beasts.length || Object.keys(stocks).length)w.sleeping[key]={at:w.growthTime,stocks,beasts}
+    if(beasts.length || Object.keys(stocks).length)w.sleeping[key]={at:w.growthTime,since:w.time,stocks,beasts}
   }
   const keep=obj=>!obj.zone || needed.has(obj.zone)
   w.nodes=w.nodes.filter(keep)
   w.beasts=w.beasts.filter(keep)
   w.camps=w.camps.filter(keep)
-  for(const [key,value] of Object.entries(w.sleeping)) if(w.growthTime-value.at>500)delete w.sleeping[key]
+  // Regrowth can stop or advance much faster than the village clock. Age
+  // wildlife separately so a replenished field cannot end a retreat early.
+  for(const [key,value] of Object.entries(w.sleeping)){
+    value.since??=w.time // Earlier saves recorded only the growth clock.
+    if(value.beasts.length && w.time-value.since>500 && !value.beasts.some(b=>b.returnAt>w.time))value.beasts=[]
+    if(!value.beasts.length && (w.growthTime-value.at>500 || !Object.keys(value.stocks).length))
+      delete w.sleeping[key]
+  }
   for(const key of needed)if(!w.live.includes(key)){
     const {nodes,beasts,camps}=contents(w,key,true)
     w.nodes.push(...nodes)

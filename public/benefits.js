@@ -1,6 +1,7 @@
 import {cottageAt,roomFor} from './map.js'
 import {visible} from './visibility.js'
 import {gear} from './materials.js'
+import {parameter} from './parameters.js'
 
 // Evaluate the actual pack on each step. Passing equipment to a neighbour
 // transfers its effect immediately, even during a long journey or a shift.
@@ -18,18 +19,21 @@ export const inCompany=(w,a,b)=>a.id!==b.id && b.alive && b.health>0 &&
   (b.x-a.x)**2+(b.y-a.y)**2<=85**2 && visible(w,a,b)
 
 // A web slows the first part of the interval by a quarter.
-export const walkDistance=(seconds,webSeconds)=>46*seconds-11.5*Math.min(seconds,webSeconds)
+export function walkDistance(seconds,webSeconds,w){
+  const speed=parameter(w,'speed')
+  return speed*seconds-speed*.25*Math.min(seconds,webSeconds)
+}
 
 // Shared by motion and the trip estimate. Split the exact distance at the
 // end of a sled's life and at the end of hydration, even within a tick.
 export function travelEnergy(w,a,length,wet,load){
   const sled=Math.min(length,a.sledRemaining||0)
   const rig=vehicle(a)
-  const loaded=a.inventory?.pendant ? 1-gear.pendant.travel/100 : a.inventory?.staff ? 1-gear.staff.travel/100 : 1+load*.08
+  const loaded=a.inventory?.pendant ? 1-gear.pendant.travel/100 : a.inventory?.staff ? 1-gear.staff.travel/100 : 1+load*(parameter(w,'load')/100)
   const cost=rig ? transport[rig]*(length-.5*wet) :
     Math.min(loaded,.75)*(sled-.5*Math.min(sled,wet))+loaded*(length-sled-.5*Math.max(0,wet-sled))
   const company=w.agents?.some(b=>b.inventory?.caravan>0 && inCompany(w,a,b))
-  return .032*cost*(company ? .75 : 1)
+  return parameter(w,'travel')/100*cost*(company ? .75 : 1)
 }
 
 export function serveMeal(w,a,item,api){
@@ -44,7 +48,7 @@ export function serveMeal(w,a,item,api){
   let count=0
   for(const b of w.agents){
     if(b.energy>=100 || !inCompany(w,a,b))continue
-    const gain=Math.min(100-b.energy,25)
+    const gain=Math.min(100-b.energy,parameter(w,'nutrition')*25/100)
     b.energy+=gain
     api.recovered(w,b,api)
     api.observation(w,b,'I gained '+Number(gain.toFixed(2))+' energy at a feast with '+a.name+'.')

@@ -384,8 +384,8 @@ function bookAdvice(s){
   return s.replace(/^([\w ]+), here’s a recipe you can try\. /,(_,n)=>who(n)+', oto przepis do wypróbowania. ')
     .replace(/With both ingredients in your pack, combine (\w+) and (\w+) to make (\w+)\. Set aside one of each for every batch\./,
       (_,a,b,c)=>'Mając oba składniki w plecaku, połącz '+subject(a)+' i '+subject(b)+', aby uzyskać '+subject(c)+'. Na każdą porcję odłóż po jednej sztuce każdego składnika.')
-    .replace(/If you need energy, combine (\w+) and (\w+) to make (\w+)\. Before bonuses, the meal restores up to (\d+) energy\. The ingredients on their own give just (\d+) in total\./,
-      (_,a,b,c,n,m)=>'Jeśli potrzebujesz energii, połącz '+subject(a)+' i '+subject(b)+', aby uzyskać '+subject(c)+'. Bez premii ten posiłek przywraca do '+n+' energii. Osobno składniki dają razem tylko '+m+'.')
+    .replace(/If you need energy, combine (\w+) and (\w+) to make (\w+)\. Before bonuses, the meal restores up to ([\d.]+) energy\. The ingredients on their own give just ([\d.]+) in total\./,
+      (_,a,b,c,n,m)=>'Jeśli potrzebujesz energii, połącz '+subject(a)+' i '+subject(b)+', aby uzyskać '+subject(c)+'. Bez premii ten posiłek przywraca do '+number(n)+' energii. Osobno składniki dają razem tylko '+number(m)+'.')
     .replace(/Be careful if you try ([\w ]+)\. I lost ([\d.]+) health that time, though I’m unsure why\./,
       (_,k,n)=>'Zachowaj ostrożność, gdy próbujesz jeść '+serving(k)+'. U mnie zdrowie spadło o '+number(n)+' punktów, choć nie wiem dlaczego.')
     .replace(/Keep a backup if you rely on ([\w ]+)\. I gained ([\d.]+) energy once, but another time my energy (?:fell by ([\d.]+)|stayed the same)\. I don’t know what made the difference\./,
@@ -404,8 +404,8 @@ function bookAdvice(s){
     .replace(/To make (\w+), combine (\w+) and (\w+)\./,(_,c,a,b)=>'Aby uzyskać '+subject(c)+', połącz '+subject(a)+' i '+subject(b)+'.')
     // Older journal records can end in the middle of a sentence. Translate
     // only the facts that made it into the saved excerpt.
-    .replace(/If you need energy, combine (\w+) and (\w+) to make (\w+)\. Before bonuses, the meal restores up to (\d+) energy\. The ingredient.*$/,
-      (_,a,b,c,n)=>'Jeśli potrzebujesz energii, połącz '+subject(a)+' i '+subject(b)+', aby uzyskać '+subject(c)+'. Bez premii ten posiłek przywraca do '+n+' energii…')
+    .replace(/If you need energy, combine (\w+) and (\w+) to make (\w+)\. Before bonuses, the meal restores up to ([\d.]+) energy\. The ingredient.*$/,
+      (_,a,b,c,n)=>'Jeśli potrzebujesz energii, połącz '+subject(a)+' i '+subject(b)+', aby uzyskać '+subject(c)+'. Bez premii ten posiłek przywraca do '+number(n)+' energii…')
     .replace(/Allow for the cost of gathering it, too\. I spent ([\d.]+) energy.*$/,(_,n)=>'Uwzględnij też koszt zbierania. U mnie ubyło '+number(n)+' energii…')
     .replace(/To make (\w+), comb\w*[\w ]*$/,(_,k)=>'Aby uzyskać '+subject(k)+', połącz…')
     .replace(/I tried adding (\w+) (?:b.*)?$/,(_,k)=>'Próba dodania '+ofGood(k)+'…')
@@ -612,8 +612,8 @@ export const patterns=[
   [/^Thread (l\d+)$/,'Wątek $1'],
   [/^(\d+) books?$/,(_,n)=>quantity(n,'książka','książki','książek')],
   [/^(\d+) posts?$/,(_,n)=>quantity(n,'wpis','wpisy','wpisów')],
-  [/^([a-z]+) \+ ([a-z]+) = ([a-z]+)(?: \(\+(\d+) energy\))?$/,
-    (_,a,b,c,n)=>good(a)+' + '+good(b)+' = '+good(c)+(n?' (+'+n+' energii)':'')],
+  [/^([a-z]+) \+ ([a-z]+) = ([a-z]+)(?: \(\+([\d.]+) energy\))?$/,
+    (_,a,b,c,n)=>good(a)+' + '+good(b)+' = '+good(c)+(n?' (+'+number(n)+' energii)':'')],
 
   // Constitution, guide and voting details.
   [/^(\d+) of (\d+) to pass a proposal$/,'Potrzeba $1 z $2 głosów'],

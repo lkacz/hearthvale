@@ -5,11 +5,12 @@ import {$,esc,face,icon,pixel,stamp,cap} from './ui.js'
 import {bitmap,drawIcon} from './sprites.js'
 import {shelters,COTTAGE_CAPACITY,SHELTER_RADIUS,occupants} from './map.js'
 import {HOUSING} from './housing.js'
+import {parameter} from './parameters.js'
 import {deviceAt} from './industry.js'
 import {homeLabel,residents,observerHome,HOME_PLEASURE,HOME_NIGHT_SAVING} from './residence.js'
 import {clock} from './sim.js'
 
-const {seconds,shift,cost,wood,stone,width,height}=HOUSING
+const {seconds,shift,wood,stone,width,height}=HOUSING
 const homeName=h=>h.id?(h.complete?'House ':'Building site ')+h.id:'First cottage'
 // The progress bar measures work units. A crane can add more than one
 // unit per second, so time is the sum of the actual shifts contributed.
@@ -282,8 +283,8 @@ export function housingView(w,scene,showDialog,selected,person,save){
     </div>
     <p>Each villager can have one home. Residents keep these benefits while away and after rebirth. Visitors use temporary shelter. Moving to a new home frees the old resident slot.</p>
     <details><summary>Visiting and building cottages</summary>
-      <p>Up to ${COTTAGE_CAPACITY} villagers can take shelter within ${SHELTER_RADIUS} pixels of a door, whoever lives there. They lose energy more slowly and gain 25% more from meals. Leaving or dying frees shelter. Camps have no limit.</p>
-      <p>A new cottage needs clear ground, ${wood} wood, ${stone} stone and ${seconds}s of work. Anyone can help in shifts of up to ${shift}s. Each second of work costs ${cost} extra energy.</p>
+      <p>Up to ${COTTAGE_CAPACITY} villagers can take shelter within ${SHELTER_RADIUS} pixels of a door, whoever lives there. Passive drain is ${parameter(w,'shelter')}% of normal and meals give 25% more energy. Leaving or dying frees shelter. Camps have no limit.</p>
+      <p>A new cottage needs clear ground, ${wood} wood, ${stone} stone and ${seconds}s of work. Anyone can help in shifts of up to ${shift}s. Each second of work costs ${parameter(w,'work')} extra energy.</p>
     </details>
     ${cards}</div>`)
   $('housing').onchange=e=>{

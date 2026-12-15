@@ -3,10 +3,12 @@ import {FOOD,MINERALS} from './exchange.js'
 import {passable} from './land.js'
 import {visible,knownPlace} from './visibility.js'
 import {advancesGather} from './gather-rule.js'
+import {tripCost} from './foresight.js'
 
 const homeStores=[['Market chest',588,550],['East chest',1046,460],['Riverside chest',386,715]]
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 export const STORAGE_REACH=32
+const withdrawalSeconds=1.3
 
 // Earlier saves retain the person, time and owner on each deposited unit.
 // Reconstruct only that person's own recorded private transactions once.
@@ -129,7 +131,7 @@ export function storageAction(w,a,c,api,receipt){
   }
   if(!s.slots.length && s.id.includes(','))w.stores=w.stores.filter(x=>x!==s)
   api.event(w,a,'withdraw',a.name+' withdrew '+item+' from '+s.name+' ('+s.id+').')
-  return api.activity(w,a,'Withdrawing '+item,1.3)
+  return api.activity(w,a,'Withdrawing '+item,withdrawalSeconds)
 }
 
 export function counts(slots){
@@ -147,14 +149,19 @@ export function storageSnapshot(w,a){
   }))
 }
 
-export function storedMeal(w,a,api,score){
+export function storedMeal(w,a,night,api,score){
   if(w.discovery || packSize(a)>=CAPACITY)return
   const near=chests(w).filter(s=>dist(s,a)<180).sort((p,q)=>dist(a,p)-dist(a,q))
   for(const s of near){
     const meal=s.slots.filter(u=>allowed(u,a) && FOOD[u.item]).map(u=>({item:u.item,score:score(s,u.item)}))
       .filter(u=>Number.isFinite(u.score)).sort((p,q)=>q.score-p.score)[0]
-    if(meal && (dist(s,a)<=STORAGE_REACH || (a.energy>dist(s,a)*.08+2 && api.route(w,a,s))))
-      return {action:'withdraw',item:meal.item,target:s.id}
+    if(!meal)continue
+    // At arm's reach even a collapsed villager can retrieve a meal.
+    if(dist(s,a)>STORAGE_REACH){
+      const path=api.route(w,a,s)
+      if(!path || a.energy<=tripCost(w,a,path,night,api,withdrawalSeconds).cost)continue
+    }
+    return {action:'withdraw',item:meal.item,target:s.id}
   }
 }
 

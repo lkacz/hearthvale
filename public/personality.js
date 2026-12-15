@@ -1,3 +1,4 @@
+import {parameter} from './parameters.js'
 import {sheltered} from './map.js'
 import {withinNotice} from './wildlife.js'
 
@@ -229,7 +230,7 @@ export function notice(w,a,type,b) {
     case 'sanction':
       if(a.lastConsequence?.summary)feel('violation','My daily penalty · '+a.lastConsequence.summary)
       break
-    case 'shock':feel('shock','I saw '+b.name+' dying.');break
+    case 'shock':feel('shock','I saw '+b.name+(b.alive && !parameter(w,'exhaustion')?' collapse.':' dying.'));break
     case 'danger':feel('alarm','I was in danger near ('+Math.round(a.x)+', '+Math.round(a.y)+').');break
     case 'relief':feel('safety','I recovered from exhaustion.');break
     case 'death':feel('death','I died in life '+a.lives+'.');break

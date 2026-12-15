@@ -2,11 +2,12 @@ import {solids,intersects,crossesHouse} from './map.js'
 import {chunk} from './frontier.js'
 import {closeTrial} from './learning.js'
 import {decisionWait} from './waiting.js'
+import {parameter,parameters} from './parameters.js'
 
 export const SIGHT=240
-export const SHOCK_LOSS=8
-export const SHOCK_SECONDS=6
-export const EXHAUSTION_PER_SECOND=4
+export const SHOCK_LOSS=parameters.shock.base
+export const SHOCK_SECONDS=parameters.shockSeconds.base
+export const EXHAUSTION_PER_SECOND=parameters.exhaustion.base
 
 // Rivers and ponds stop walkers but not sight.
 export function canSee(w,a,b) {
@@ -36,31 +37,39 @@ export function dyingInSight(w,a) {
 export function recovered(w,a,api) {
   if(!a.distress || a.energy<=0)return
   delete a.distress
-  api.event(w,a,'relief',a.name+' regained energy and stopped losing health to exhaustion.')
-  api.observation(w,a,w.discovery?'I have energy again. My health is '+Number(a.health.toFixed(2))+'.':
+  const drain=parameter(w,'exhaustion')
+  api.event(w,a,'relief',a.name+(drain?' regained energy and stopped losing health to exhaustion.':' regained energy.'))
+  const threshold=parameter(w,'threshold')
+  const measured=w.discovery || !drain || threshold!==parameters.threshold.base || !parameter(w,'healing') || !parameter(w,'restHealing')
+  api.observation(w,a,measured?'I have energy again. My health is '+Number(a.health.toFixed(2))+'.':
     a.shockUntil>w.time?'I have energy again. The shock is still keeping me from healing.':
-    a.energy>35?'My energy is above 35 and my health can recover again.':
+    a.energy>threshold?'My energy is above 35 and my health can recover again.':
     'I have energy again. My health has stopped falling, but it won’t recover until my energy is above 35.')
 }
 
 function shock(w,a,patient,api) {
-  const loss=Math.min(a.health,SHOCK_LOSS)
+  const loss=Math.min(a.health,parameter(w,'shock'))
+  const duration=parameter(w,'shockSeconds')
+  if(!loss && !duration)return
   a.health-=loss
   // Combine simultaneous reactions for the overhead indicator. The event log
   // and memory keep a separate named record of every person witnessed.
-  if(a.shockUntil!==w.time+SHOCK_SECONDS){
+  if(a.shockDuration==null || a.shockUntil!==w.time+a.shockDuration){
     a.shockLoss=0
     a.shockSources=[]
+    // Each episode keeps its deadline. A later shorter pause can overlap it
+    // but cannot cancel its remaining time. Store this span for the animation.
+    a.shockUntil=Math.max(a.shockUntil||0,w.time+duration)
+    a.shockDuration=a.shockUntil-w.time
   }
   a.shockSources.push(patient.id)
   a.shockLoss+=loss
   a.shockFrom=patient.id
-  a.shockUntil=w.time+SHOCK_SECONDS
-  const sight=patient.alive?'dying':'die'
+  const sight=!patient.alive?'die':parameter(w,'exhaustion')?'dying':'collapse'
   const amount=Number(loss.toFixed(2))
   api.event(w,a,'shock',a.name+' saw '+patient.name+' '+sight+' and lost '+amount+' health to shock.',patient)
   api.observation(w,a,'I saw '+patient.name+' '+sight+'. The shock cost me '+amount+' health.'+
-    (a.health>0 && !w.discovery?' I need a few seconds before I can heal.':''))
+    (a.health>0 && a.shockUntil>w.time && !w.discovery?' I need a few seconds before I can heal.':''))
 }
 
 // Process new witnesses as a group before resolving fatal shock. Two people
@@ -81,9 +90,10 @@ export function distressTick(w,api) {
         delete a.restJournal
         api.activity(w,a,'Collapsed',0)
         a.ready=!w.discovery || !a.sequence
-        api.event(w,a,'distress',a.name+' collapsed and is dying of exhaustion.')
-        api.observation(w,a,w.discovery?'I collapsed at zero energy. I’m in pain.':
-          'I’m in pain and too weak to walk. I’m losing '+EXHAUSTION_PER_SECOND+' health every second until I regain energy.')
+        const drain=parameter(w,'exhaustion')
+        api.event(w,a,'distress',a.name+(drain?' collapsed and is dying of exhaustion.':' collapsed at zero energy.'))
+        api.observation(w,a,w.discovery || !drain?'I collapsed at zero energy. I’m in pain.':
+          'I’m in pain and too weak to walk. I’m losing '+drain+' health every second until I regain energy.')
       }
     }else if(!a.finalSighting)continue
     const seen=a.distress?.witnesses || []

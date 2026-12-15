@@ -2,6 +2,7 @@
 // envelope and rule text, not the truth of observations. All world data,
 // including books and speech, still enters an isolated, tool-free turn.
 import {createWorld,promptFor} from './sim.js'
+import {overrides} from './parameters.js'
 import {formula,FORMULAS} from './exchange.js'
 import {shelters} from './map.js'
 import {nightInstructions} from './night.js'
@@ -9,15 +10,19 @@ import {meaningRules} from './meaning.js'
 import {habitRules} from './sequences.js'
 
 const marker='\nWorld data\n'
-const recipes=new Set(Object.keys(FORMULAS).map(item=>formula(item)))
 const templates=new Map()
 const english=s=>s.replace(' in Polish.',' in English.')
 const split=s=>english(s).split('\n')
 // Fetch the fixed text from the installed engine once per mode. No visitor
 // save or model call is involved. Include every conditional discovery hint.
-function template(discovery){
-  if(templates.has(discovery))return templates.get(discovery)
-  const world=createWorld({count:1,seed:71,discovery}),a=world.agents[0]
+function template(discovery,settings){
+  // Rebuild only from validated numeric coefficients. Never accept arbitrary
+  // rule text from a paired site or cache every intermediate slider value.
+  const key=JSON.stringify(settings)
+  const previous=templates.get(discovery)
+  if(previous?.key===key)return previous
+  const world=createWorld({count:1,seed:71,discovery,parameters:settings}),a=world.agents[0]
+  const recipes=new Set(Object.keys(FORMULAS).map(item=>formula(item,false,world)))
   const rules=()=>split(promptFor(world,0,{habits:false}).split(marker)[0])
   a.recipes=[]
   world.beasts=[]
@@ -28,14 +33,14 @@ function template(discovery){
     world.workshops={s1:{mill:true}}
     for(const hint of rules().slice(fixed.length))optional.add(hint)
   }
-  const result={fixed,optional}
+  const result={key,fixed,optional,recipes}
   templates.set(discovery,result)
   return result
 }
 
 // In reference mode two rule lines interpolate learned recipes, typed
 // sighting/teacher tuples, creature and guard IDs and time remaining.
-function stripFacts(line){
+function stripFacts(line,recipes){
   return line.replace(/^(craft: item from known recipes, costs both inputs\. )(.+?)(?=\. discover: )/,
     (original,prefix,list)=>list.split(', ').every(value=>recipes.has(value))?prefix:original)
     .replace(/ Teachers \[id,meal\] \[[\w\[\]",-]+\]\./,'')
@@ -68,10 +73,13 @@ export function validVillageTurn(turn){
     const meaning=meaningOptions?[meaningRules]:[]
     const suffix=discovery?[...night,...meaning]:[...meaning,...night]
     while(suffix.length)if(lines.pop()!==suffix.pop())return false
-    const {fixed,optional}=template(discovery)
+    const settings=overrides(v.parameters)
+    if(v.parameters!==undefined && (discovery || !record(v.parameters) ||
+        Object.keys(v.parameters).some(k=>!Object.hasOwn(settings,k) || v.parameters[k]!==settings[k])))return false
+    const {fixed,optional,recipes}=template(discovery,settings)
     const remaining=new Set(optional)
     const required=lines.filter(line=>!remaining.delete(line))
     return required.length===fixed.length && required.every((line,i)=>
-      (discovery || i<fixed.length-2?line:stripFacts(line))===fixed[i])
+      (discovery || i<fixed.length-2?line:stripFacts(line,recipes))===fixed[i])
   }catch{return false}
 }

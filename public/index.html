@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="meaning.css">
   <link rel="stylesheet" href="locale.css">
   <link rel="stylesheet" href="avatar.css">
+  <link rel="stylesheet" href="parameters.css">
   <link rel="icon" href="data:,">
 </head>
 <body>
@@ -57,7 +58,9 @@
         </div>
         <div id="feed"></div>
       </section>
+      <section id="parameters" role="dialog" aria-labelledby="parameterTitle" translate="no" hidden></section>
       <div id="viewport">
+        <button id="tune" class="glass" data-icon="tune" title="World parameters (P)" aria-label="World parameters" aria-controls="parameters" aria-expanded="false"></button>
         <div class="glass">
           <button id="zoomIn" data-icon="plus" title="Zoom in (+)" aria-label="Zoom in"></button>
           <button id="zoomOut" data-icon="minus" title="Zoom out (-)" aria-label="Zoom out"></button>

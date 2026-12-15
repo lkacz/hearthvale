@@ -1,0 +1,721 @@
+{
+  "mode": "offline discovery",
+  "population": 10,
+  "seconds": 2400,
+  "tickSeconds": 0.05,
+  "probeIntervalSeconds": 20,
+  "intermediateBeforeLocalTradeAndReplyChanges": [
+    {
+      "seed": 11,
+      "actions": 34,
+      "trials": {
+        "pairs": 1183,
+        "changed": 978,
+        "verbChanged": 833
+      },
+      "opinions": {
+        "pairs": 1168,
+        "changed": 62,
+        "verbChanged": 38
+      },
+      "recipes": {
+        "pairs": 1158,
+        "changed": 592,
+        "verbChanged": 468
+      },
+      "probeVerbs": [
+        "build",
+        "craft",
+        "decline",
+        "discover",
+        "drop",
+        "eat",
+        "fight",
+        "flee",
+        "gather",
+        "give",
+        "guard",
+        "invent",
+        "move",
+        "nominate",
+        "observe",
+        "offer",
+        "plan",
+        "propose",
+        "publish",
+        "read",
+        "repeal",
+        "require",
+        "rest",
+        "say",
+        "share",
+        "store",
+        "teach",
+        "use",
+        "vote",
+        "withdraw"
+      ],
+      "counts": {
+        "offer": 269,
+        "trade": 3,
+        "publish": 358,
+        "read": 548,
+        "share": 12,
+        "teach": 20,
+        "build": 3,
+        "work": 4,
+        "store": 27,
+        "withdraw": 2,
+        "proposal": 146,
+        "vote": 1021,
+        "ruling": 143,
+        "violation": 102,
+        "death": 39
+      },
+      "exchange": {
+        "visibleAfterTick": 160,
+        "recipientHadPayment": 9,
+        "declined": 109
+      },
+      "society": {
+        "replies": 0,
+        "bans": 26,
+        "duties": 4,
+        "elections": 6,
+        "repeals": 26,
+        "recalls": 0,
+        "rejected": 81,
+        "expired": 0
+      }
+    },
+    {
+      "seed": 71,
+      "actions": 34,
+      "trials": {
+        "pairs": 1193,
+        "changed": 980,
+        "verbChanged": 837
+      },
+      "opinions": {
+        "pairs": 1182,
+        "changed": 85,
+        "verbChanged": 29
+      },
+      "recipes": {
+        "pairs": 1179,
+        "changed": 624,
+        "verbChanged": 493
+      },
+      "probeVerbs": [
+        "craft",
+        "decline",
+        "discover",
+        "drop",
+        "eat",
+        "flee",
+        "gather",
+        "give",
+        "guard",
+        "invent",
+        "move",
+        "nominate",
+        "observe",
+        "offer",
+        "plan",
+        "propose",
+        "publish",
+        "read",
+        "repeal",
+        "require",
+        "rest",
+        "say",
+        "share",
+        "store",
+        "teach",
+        "use",
+        "vote",
+        "work"
+      ],
+      "counts": {
+        "offer": 328,
+        "trade": 2,
+        "publish": 374,
+        "read": 363,
+        "share": 16,
+        "teach": 25,
+        "build": 5,
+        "work": 8,
+        "store": 21,
+        "withdraw": 8,
+        "proposal": 139,
+        "vote": 954,
+        "ruling": 138,
+        "violation": 155,
+        "death": 26
+      },
+      "exchange": {
+        "visibleAfterTick": 197,
+        "recipientHadPayment": 8,
+        "declined": 130
+      },
+      "society": {
+        "replies": 0,
+        "bans": 35,
+        "duties": 8,
+        "elections": 6,
+        "repeals": 39,
+        "recalls": 0,
+        "rejected": 50,
+        "expired": 0
+      }
+    },
+    {
+      "seed": 216,
+      "actions": 34,
+      "trials": {
+        "pairs": 1174,
+        "changed": 963,
+        "verbChanged": 834
+      },
+      "opinions": {
+        "pairs": 1158,
+        "changed": 119,
+        "verbChanged": 68
+      },
+      "recipes": {
+        "pairs": 1146,
+        "changed": 557,
+        "verbChanged": 458
+      },
+      "probeVerbs": [
+        "build",
+        "craft",
+        "decline",
+        "discover",
+        "drop",
+        "eat",
+        "fight",
+        "flee",
+        "gather",
+        "give",
+        "guard",
+        "invent",
+        "move",
+        "nominate",
+        "observe",
+        "offer",
+        "plan",
+        "propose",
+        "publish",
+        "read",
+        "repeal",
+        "require",
+        "rest",
+        "say",
+        "share",
+        "store",
+        "teach",
+        "use",
+        "vote",
+        "withdraw"
+      ],
+      "counts": {
+        "offer": 268,
+        "trade": 2,
+        "publish": 268,
+        "read": 565,
+        "share": 17,
+        "teach": 22,
+        "build": 1,
+        "work": 2,
+        "store": 34,
+        "withdraw": 14,
+        "proposal": 190,
+        "vote": 1192,
+        "ruling": 190,
+        "violation": 325,
+        "death": 68
+      },
+      "exchange": {
+        "visibleAfterTick": 146,
+        "recipientHadPayment": 4,
+        "declined": 118
+      },
+      "society": {
+        "replies": 0,
+        "bans": 69,
+        "duties": 7,
+        "elections": 6,
+        "repeals": 67,
+        "recalls": 0,
+        "rejected": 41,
+        "expired": 0
+      }
+    }
+  ],
+  "finalTrials": [
+    {
+      "seed": 11,
+      "openingChars": {
+        "discovery": 3662,
+        "reference": 13431
+      },
+      "progress": [
+        {
+          "day": 1,
+          "trials": 1053,
+          "decisions": 979,
+          "recipes": 17,
+          "ownDiscoveries": 6,
+          "completedHouses": 0,
+          "deaths": 1,
+          "penalties": 0
+        },
+        {
+          "day": 2,
+          "trials": 2699,
+          "decisions": 2465,
+          "recipes": 22,
+          "ownDiscoveries": 8,
+          "completedHouses": 0,
+          "deaths": 5,
+          "penalties": 4
+        },
+        {
+          "day": 3,
+          "trials": 4428,
+          "decisions": 3980,
+          "recipes": 32,
+          "ownDiscoveries": 10,
+          "completedHouses": 1,
+          "deaths": 9,
+          "penalties": 16
+        },
+        {
+          "day": 4,
+          "trials": 6253,
+          "decisions": 5523,
+          "recipes": 50,
+          "ownDiscoveries": 11,
+          "completedHouses": 2,
+          "deaths": 11,
+          "penalties": 36
+        },
+        {
+          "day": 5,
+          "trials": 8052,
+          "decisions": 7048,
+          "recipes": 50,
+          "ownDiscoveries": 11,
+          "completedHouses": 3,
+          "deaths": 15,
+          "penalties": 94
+        }
+      ],
+      "at2400s": {
+        "meanPromptChars": 9853,
+        "observations": 685,
+        "trades": 9,
+        "read": 567,
+        "published": 285,
+        "votes": 909,
+        "repeals": 28,
+        "nightReviews": 50,
+        "bytes": 771584
+      }
+    },
+    {
+      "seed": 71,
+      "openingChars": {
+        "discovery": 3655,
+        "reference": 13375
+      },
+      "progress": [
+        {
+          "day": 1,
+          "trials": 1033,
+          "decisions": 997,
+          "recipes": 20,
+          "ownDiscoveries": 4,
+          "completedHouses": 0,
+          "deaths": 2,
+          "penalties": 1
+        },
+        {
+          "day": 2,
+          "trials": 2690,
+          "decisions": 2529,
+          "recipes": 30,
+          "ownDiscoveries": 5,
+          "completedHouses": 0,
+          "deaths": 13,
+          "penalties": 10
+        },
+        {
+          "day": 3,
+          "trials": 4416,
+          "decisions": 4052,
+          "recipes": 50,
+          "ownDiscoveries": 7,
+          "completedHouses": 1,
+          "deaths": 20,
+          "penalties": 20
+        },
+        {
+          "day": 4,
+          "trials": 6159,
+          "decisions": 5530,
+          "recipes": 68,
+          "ownDiscoveries": 12,
+          "completedHouses": 1,
+          "deaths": 24,
+          "penalties": 24
+        },
+        {
+          "day": 5,
+          "trials": 7852,
+          "decisions": 6973,
+          "recipes": 78,
+          "ownDiscoveries": 12,
+          "completedHouses": 1,
+          "deaths": 27,
+          "penalties": 33
+        }
+      ],
+      "at2400s": {
+        "meanPromptChars": 10569,
+        "observations": 736,
+        "trades": 8,
+        "read": 591,
+        "published": 383,
+        "votes": 598,
+        "repeals": 18,
+        "nightReviews": 50,
+        "bytes": 765384
+      }
+    },
+    {
+      "seed": 216,
+      "openingChars": {
+        "discovery": 3669,
+        "reference": 13436
+      },
+      "progress": [
+        {
+          "day": 1,
+          "trials": 1005,
+          "decisions": 966,
+          "recipes": 10,
+          "ownDiscoveries": 3,
+          "completedHouses": 0,
+          "deaths": 0,
+          "penalties": 0
+        },
+        {
+          "day": 2,
+          "trials": 2632,
+          "decisions": 2450,
+          "recipes": 22,
+          "ownDiscoveries": 5,
+          "completedHouses": 0,
+          "deaths": 14,
+          "penalties": 15
+        },
+        {
+          "day": 3,
+          "trials": 4421,
+          "decisions": 4027,
+          "recipes": 33,
+          "ownDiscoveries": 7,
+          "completedHouses": 2,
+          "deaths": 27,
+          "penalties": 76
+        },
+        {
+          "day": 4,
+          "trials": 6211,
+          "decisions": 5622,
+          "recipes": 51,
+          "ownDiscoveries": 8,
+          "completedHouses": 4,
+          "deaths": 39,
+          "penalties": 176
+        },
+        {
+          "day": 5,
+          "trials": 8034,
+          "decisions": 7232,
+          "recipes": 51,
+          "ownDiscoveries": 8,
+          "completedHouses": 6,
+          "deaths": 50,
+          "penalties": 295
+        }
+      ],
+      "at2400s": {
+        "meanPromptChars": 10250,
+        "observations": 753,
+        "trades": 8,
+        "read": 538,
+        "published": 353,
+        "votes": 1051,
+        "repeals": 70,
+        "nightReviews": 50,
+        "bytes": 769761
+      }
+    }
+  ],
+  "finalProbes": [
+    {
+      "seed": 11,
+      "actions": 34,
+      "trials": {
+        "pairs": 1194,
+        "changed": 995,
+        "verbChanged": 881
+      },
+      "opinions": {
+        "pairs": 1179,
+        "changed": 64,
+        "verbChanged": 46
+      },
+      "recipes": {
+        "pairs": 1174,
+        "changed": 564,
+        "verbChanged": 458
+      },
+      "probeVerbs": [
+        "accept",
+        "build",
+        "craft",
+        "decline",
+        "discover",
+        "drop",
+        "eat",
+        "fight",
+        "flee",
+        "gather",
+        "give",
+        "guard",
+        "invent",
+        "move",
+        "nominate",
+        "observe",
+        "offer",
+        "plan",
+        "propose",
+        "publish",
+        "read",
+        "repeal",
+        "require",
+        "rest",
+        "say",
+        "share",
+        "store",
+        "teach",
+        "use",
+        "vote",
+        "withdraw",
+        "work"
+      ],
+      "counts": {
+        "offer": 309,
+        "trade": 9,
+        "publish": 285,
+        "read": 567,
+        "share": 7,
+        "teach": 17,
+        "build": 3,
+        "work": 6,
+        "store": 27,
+        "withdraw": 11,
+        "proposal": 130,
+        "vote": 909,
+        "ruling": 129,
+        "violation": 106,
+        "death": 16
+      },
+      "exchange": {
+        "visibleAfterTick": 169,
+        "recipientHadPayment": 26,
+        "declined": 140
+      },
+      "society": {
+        "replies": 35,
+        "bans": 26,
+        "duties": 7,
+        "elections": 6,
+        "repeals": 28,
+        "recalls": 0,
+        "rejected": 62,
+        "expired": 0
+      }
+    },
+    {
+      "seed": 71,
+      "actions": 34,
+      "trials": {
+        "pairs": 1185,
+        "changed": 965,
+        "verbChanged": 830
+      },
+      "opinions": {
+        "pairs": 1174,
+        "changed": 77,
+        "verbChanged": 50
+      },
+      "recipes": {
+        "pairs": 1171,
+        "changed": 584,
+        "verbChanged": 465
+      },
+      "probeVerbs": [
+        "accept",
+        "craft",
+        "decline",
+        "discover",
+        "drop",
+        "eat",
+        "fight",
+        "flee",
+        "gather",
+        "give",
+        "guard",
+        "invent",
+        "move",
+        "nominate",
+        "observe",
+        "offer",
+        "plan",
+        "propose",
+        "publish",
+        "read",
+        "repeal",
+        "rest",
+        "say",
+        "share",
+        "store",
+        "teach",
+        "use",
+        "vote",
+        "withdraw"
+      ],
+      "counts": {
+        "offer": 337,
+        "trade": 8,
+        "publish": 383,
+        "read": 591,
+        "share": 10,
+        "teach": 22,
+        "build": 3,
+        "work": 4,
+        "store": 21,
+        "withdraw": 10,
+        "proposal": 88,
+        "vote": 598,
+        "ruling": 87,
+        "violation": 43,
+        "death": 32
+      },
+      "exchange": {
+        "visibleAfterTick": 191,
+        "recipientHadPayment": 24,
+        "declined": 146
+      },
+      "society": {
+        "replies": 34,
+        "bans": 18,
+        "duties": 7,
+        "elections": 6,
+        "repeals": 18,
+        "recalls": 0,
+        "rejected": 38,
+        "expired": 0
+      }
+    },
+    {
+      "seed": 216,
+      "actions": 34,
+      "trials": {
+        "pairs": 1178,
+        "changed": 989,
+        "verbChanged": 860
+      },
+      "opinions": {
+        "pairs": 1161,
+        "changed": 131,
+        "verbChanged": 71
+      },
+      "recipes": {
+        "pairs": 1152,
+        "changed": 589,
+        "verbChanged": 472
+      },
+      "probeVerbs": [
+        "build",
+        "craft",
+        "decline",
+        "discover",
+        "drop",
+        "eat",
+        "fight",
+        "flee",
+        "gather",
+        "give",
+        "guard",
+        "invent",
+        "move",
+        "nominate",
+        "observe",
+        "offer",
+        "plan",
+        "propose",
+        "publish",
+        "read",
+        "repeal",
+        "require",
+        "rest",
+        "say",
+        "share",
+        "store",
+        "teach",
+        "use",
+        "vote",
+        "withdraw",
+        "work"
+      ],
+      "counts": {
+        "offer": 252,
+        "trade": 8,
+        "publish": 353,
+        "read": 538,
+        "share": 14,
+        "teach": 24,
+        "build": 6,
+        "work": 13,
+        "store": 31,
+        "withdraw": 19,
+        "proposal": 170,
+        "vote": 1051,
+        "ruling": 169,
+        "violation": 318,
+        "death": 57
+      },
+      "exchange": {
+        "visibleAfterTick": 139,
+        "recipientHadPayment": 14,
+        "declined": 113
+      },
+      "society": {
+        "replies": 35,
+        "bans": 64,
+        "duties": 12,
+        "elections": 6,
+        "repeals": 70,
+        "recalls": 0,
+        "rejected": 17,
+        "expired": 0
+      }
+    }
+  ]
+}

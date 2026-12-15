@@ -1,0 +1,79 @@
+﻿/* The Polish glyphs are from the same locally bundled DM Sans family. */
+@font-face{
+  font-family:DM;src:url(fonts/dm-ext.woff2);font-weight:100 1000;font-display:swap;
+  unicode-range:U+0100-024F,U+1E00-1EFF
+}
+#languageToggle{
+  width:33px;height:30px;font:700 12px DM,sans-serif;letter-spacing:.04em;
+  color:#ffda8b;border:1px solid #ffcf763d;background:#ffc75a0a
+}
+#languageToggle:hover{background:#ffcf761c}
+#language{width:auto;min-width:8.5rem}
+@media(max-width:680px){
+  #atlas{top:calc(71px + var(--usage-height, 34px))}
+}
+@media(min-width:1580px) and (max-width:1630px){
+  header nav{gap:3px}
+}
+:lang(pl) #clock b{white-space:nowrap}
+html[lang=pl] .tabs button:not(.icon){gap:5px;font-size:13px}
+html[lang=pl] #villagers i{display:none}
+html[lang=pl] #dialog .row.split{gap:8px}
+html[lang=pl] #dialog :is(label,.fine,p,small,summary,.law-effect){overflow-wrap:anywhere}
+html[lang=pl] #dialog button:not(.icon),html[lang=pl] #content :is(.outline,.mini){white-space:normal}
+html[lang=pl] #dialog button svg{flex-shrink:0}
+html[lang=pl] #readyGate .row{flex-wrap:wrap}
+@media(min-width:1141px) and (max-width:1450px){
+  header nav{gap:2px}
+  #constitution span{display:none}
+  #constitution{width:36px;padding:0}
+  :is(#codex,#source){margin-left:5px;padding:0 12px}
+}
+@media(min-width:976px) and (max-width:1090px){
+  header{gap:8px}
+  :is(#codex,#source){padding:0 10px}
+  nav .icon{width:33px}
+  #clock{padding-left:9px}
+}
+@media(max-width:1140px){
+  html[lang=pl] .tabs button:not(.icon){font-size:12px;gap:4px}
+  html[lang=pl] .tabs i{display:none}
+}
+@media(min-width:801px) and (max-width:900px){
+  header{gap:6px;padding:0 8px}
+  nav .icon{width:32px}
+  #clock{padding-left:8px}
+}
+@media(min-width:621px) and (max-width:710px){
+  header{gap:6px;padding:0 8px}
+  #speed button{width:30px}
+  nav .icon{width:29px}
+  #languageToggle{width:29px}
+}
+@media(max-width:458px){
+  header{padding:0 8px}
+  header nav{gap:0}
+  .brand{gap:5px}
+  #languageToggle{font-size:11px;width:27px;height:27px;margin:0 2px}
+  :is(#codex,#source){margin-left:2px;min-height:29px;padding:0 5px}
+  #clock{gap:4px}
+}
+@media(max-width:405px){
+  header nav .icon{width:28px}
+  #brand{width:24px;height:24px}
+  h1{font-size:27px}
+}
+@media(max-width:366px){
+  header{padding:0 5px}
+  #brand{display:none}
+  #clock{font-size:12px}
+  #clock canvas{display:none}
+  #speed button{width:27px}
+  header nav .icon{width:26px}
+  h1{font-size:25px}
+}
+@media(max-width:480px){
+  html[lang=pl] #account label.split:has(select),html[lang=pl] .cost-body label.split{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+  html[lang=pl] #account label.split select,html[lang=pl] .cost-body label.split select{max-width:100%;width:100%}
+  #coordinates input[type=number]{padding-inline:3px;font-size:13px}
+}

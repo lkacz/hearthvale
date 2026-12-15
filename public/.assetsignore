@@ -1,0 +1,6 @@
+connection.js
+turns.js
+village.png
+*.log
+.env*
+.dev.vars*

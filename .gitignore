@@ -1,0 +1,10 @@
+node_modules/
+.test-results/
+.env
+.env.*
+.dev.vars*
+.wrangler/
+playwright-report/
+test-results/
+*.log
+.DS_Store

@@ -1,0 +1,362 @@
+// Polish labels and sentence templates for Codex, usage, homes and the atlas.
+// Model identifiers, quoted commands and numeric form values stay unchanged.
+import {t} from './i18n.js'
+import {accusative} from './pl-economy.js'
+
+export const messages={
+  'Connect Codex':'Połącz z Codex',
+  'Codex settings':'Ustawienia Codex',
+  'Manage subscription run':'Zarządzaj sesją w ramach subskrypcji',
+  'Codex connection':'Połączenie z Codex',
+  'Checking your local Codex installation…':'Sprawdzanie lokalnej instalacji Codex…',
+  'Check again':'Sprawdź ponownie',
+  'Connect a ChatGPT subscription so the model can choose each villager’s actions. No decisions are requested until you start a run.':
+    'Połącz konto z subskrypcją ChatGPT, aby model mógł decydować o działaniach mieszkańców. Pierwsze zapytania trafią do modelu dopiero po rozpoczęciu sesji.',
+  'Sign in on the official ChatGPT page. Codex stores your session in a separate local profile. No API key is needed.':
+    'Zaloguj się na oficjalnej stronie ChatGPT. Codex zapisze sesję w osobnym profilu na tym urządzeniu. Nie potrzebujesz klucza API.',
+  'Sign in with ChatGPT':'Zaloguj się przez ChatGPT',
+  'Signing in uses no turns. You choose the model and a decision limit before starting.':
+    'Logowanie nie zużywa tur. Przed rozpoczęciem sesji wybierzesz model i limit decyzji.',
+  'Complete sign-in in your browser, then return to the village.':'Dokończ logowanie w przeglądarce i wróć do wioski.',
+  'Open ChatGPT sign-in':'Otwórz stronę logowania ChatGPT',
+  'Check sign-in':'Sprawdź stan logowania',
+  'ChatGPT connected':'Połączono z ChatGPT',
+  'Sign out':'Wyloguj się',
+  'View usage & cost':'Sprawdź zużycie i koszt',
+  'This window pauses the village and new requests. During play, the clock keeps running while Codex replies. Only waiting villagers pause. Urgent decisions go first.':
+    'Otwarcie tego okna wstrzymuje symulację i wysyłanie zapytań. Podczas gry czas płynie także wtedy, gdy Codex przygotowuje odpowiedzi. Zatrzymują się tylko mieszkańcy czekający na decyzję. Pilne sprawy mają pierwszeństwo.',
+  'Stop run & pause':'Zakończ sesję i wstrzymaj grę',
+  'Model speed':'Tryb pracy modelu',
+  'Standard':'Standardowy',
+  'Fast':'Szybki',
+  'Fast · higher usage':'Szybki · większe zużycie',
+  'Reflection effort':'Poziom rozumowania',
+  'Economy':'Oszczędny',
+  'Model default':'Domyślny',
+  'Parallel decisions':'Decyzje równoległe',
+  'Each villager gets a private JSON decision. Replies take effect as they arrive.':
+    'Każdy mieszkaniec otrzymuje osobną decyzję w formacie JSON. Symulacja wykonuje ją od razu po otrzymaniu odpowiedzi.',
+  'This server supports two simultaneous decisions. Restart Hearthvale to enable batches and habits.':
+    'Ten serwer obsługuje dwie decyzje naraz. Uruchom Hearthvale ponownie, aby korzystać z grupowania zapytań i nawyków.',
+  'Decision limit':'Limit decyzji',
+  'Token target':'Próg tokenów',
+  'Optional':'Opcjonalnie',
+  'A token target limits the first batch to two decisions. Turns in progress can exceed the target. More parallel decisions can use your allowance faster.':
+    'Po ustawieniu progu tokenów pierwsza grupa obejmie najwyżej dwie decyzje. Rozpoczęte już tury mogą przekroczyć próg. Więcej równoległych decyzji może szybciej wyczerpać limit subskrypcji.',
+  'Villagers can repeat a habit for up to 64 actions or 120 seconds. New information can interrupt it. At the limit the world pauses after authorized work finishes.':
+    'Mieszkańcy mogą powtarzać nawyk przez maksymalnie 64 działania lub 120 sekund. Nowe informacje mogą przerwać nawyk. Po osiągnięciu limitu symulacja zaczeka na zakończenie zleconych działań i się zatrzyma.',
+  'One reflection can plan up to six actions. At the limit the world pauses after authorized work finishes.':
+    'Jedna refleksja pozwala zaplanować do sześciu działań. Po osiągnięciu limitu symulacja zaczeka na zakończenie zleconych działań i się zatrzyma.',
+  'Select all':'Zaznacz wszystkich',
+  'Deselect all':'Odznacz wszystkich',
+  'Each decision sends rules, memories, conversations, opinions and library excerpts to Codex and uses your subscription. Nightly reviews and daily reflections use additional tokens within regular turns. The limit counts attempts. Unselected villagers wait without taking actions and still use energy. Starting the run resumes the clock.':
+    'Przy każdej decyzji Codex otrzymuje zasady, wspomnienia, rozmowy, opinie i fragmenty książek. Decyzje zużywają limit subskrypcji. Nocne przeglądy i codzienne refleksje zużywają dodatkowe tokeny w ramach zwykłych tur. Do limitu decyzji wlicza się każda próba. Niezaznaczeni mieszkańcy czekają bezczynnie i nadal tracą energię. Rozpoczęcie sesji wznawia upływ czasu.',
+  'Start Codex run':'Rozpocznij sesję Codex',
+  'Run finished':'Sesja zakończona',
+  'Usage unavailable. World paused.':'Brak danych o zużyciu. Symulacja wstrzymana.',
+  'Codex stopped. World paused.':'Zatrzymano Codex. Symulacja wstrzymana.',
+  'Response rejected. The village continues.':'Odrzucono odpowiedź. Życie w wiosce toczy się dalej.',
+
+  'Usage & cost':'Zużycie i koszt',
+  'Usage and cost':'Zużycie i koszt',
+  'Standard rates':'Stawki standardowe',
+  'Fast rates':'Stawki trybu szybkiego',
+  'Account usage ↗':'Zużycie na koncie ↗',
+  'per 1M tokens in credits':'w kredytach za milion tokenów',
+  'No published rate saved for this model. Reported tokens will still be tracked.':
+    'Brak zapisanej stawki dla tego modelu. Symulacja nadal będzie zliczać zgłoszone tokeny.',
+  'No published Fast rate saved for this model. Reported tokens will still be tracked.':
+    'Brak zapisanej stawki trybu szybkiego dla tego modelu. Symulacja nadal będzie zliczać zgłoszone tokeny.',
+  'Business uses Standard rates through 31 Dec 2026.':'W planie Business do 31 grudnia 2026 r. obowiązują stawki standardowe.',
+  'Input':'Wejście',
+  'Cached':'Z pamięci',
+  'Output':'Wyjście',
+  'Codex tokens':'Tokeny Codex',
+  'Estimated cost':'Szacowany koszt',
+  'Earlier usage':'Wcześniejsze zużycie',
+  'Live':'Na żywo',
+  'Last run':'Ostatnia sesja',
+  'Awaiting model':'Oczekiwanie na model',
+  'Village':'Wioska',
+  'Local demo':'Demo lokalne',
+  'Awaiting usage':'Oczekiwanie na dane o zużyciu',
+  'Reported tokens':'Zarejestrowane tokeny',
+  'Unavailable':'Brak danych',
+  'Local decisions use no Codex tokens. Model usage appears here when you start a Codex run.':
+    'Lokalne decyzje nie zużywają tokenów Codex. Dane o zużyciu pojawią się tu po rozpoczęciu sesji Codex.',
+  '* Partial estimate.':'* Szacunek częściowy.',
+  'Requests sent':'Wysłane zapytania',
+  'Speed':'Tryb pracy',
+  'Parallel slots':'Równoległe zapytania',
+  'Batches sent':'Wysłane grupy zapytań',
+  'Average response time':'Średni czas odpowiedzi',
+  'Actions applied':'Wykonane działania',
+  'Rejected actions':'Odrzucone działania',
+  'Included follow-up actions':'W tym kolejne kroki planów',
+  'Actions per response':'Działania na odpowiedź',
+  'Failed requests':'Nieudane zapytania',
+  'Average per request':'Średni koszt zapytania',
+  'Token breakdown':'Podział tokenów',
+  'Uncached input':'Wejście spoza pamięci podręcznej',
+  'Cached input':'Wejście z pamięci podręcznej',
+  'Reasoning included in output':'W tym tokeny rozumowania',
+  'Without a breakdown':'Bez podziału',
+  'By model':'Według modelu',
+  'Earlier saves':'Wcześniejsze zapisy',
+  'By villager':'Według mieszkańca',
+  'Value at your price':'Wartość według Twojej ceny',
+  'Show':'Pokaż',
+  'Entire village':'Cała wioska',
+  'Estimates use OpenAI’s':'Szacunki opierają się na cennikach OpenAI',
+  'and':'i',
+  'from 15 Dec 2026. Your plan may cover some or all of this usage. Check':
+    'z 15 grudnia 2026 r. Twój plan może pokrywać część lub całość zużycia. Sprawdź',
+  'for plan limits.':'i limity swojego planu.',
+  'Your price per credit':'Twoja cena za kredyt',
+  'Price per credit':'Cena za kredyt',
+  'Currency':'Waluta',
+  'Use your pack price divided by its credits. This preference stays in this browser.':
+    'Podziel cenę pakietu przez liczbę kredytów. Ustawienie zostanie zapisane w tej przeglądarce.',
+  'this village':'ta wioska',
+
+  // Locally generated or normalized errors from the Codex bridge.
+  'Codex CLI unavailable.':'Narzędzie Codex CLI jest niedostępne.',
+  'Failed to fetch':'Nie udało się połączyć z serwerem.',
+  'Load failed':'Nie udało się wczytać danych.',
+  'Could not reach Codex.':'Nie udało się połączyć z Codex.',
+  'Could not reach Codex. Check your network.':'Nie udało się połączyć z Codex. Sprawdź połączenie z siecią.',
+  'Unexpected Codex batch entry.':'Nieoczekiwana odpowiedź w grupie zapytań do Codex.',
+  'Unexpected batch acknowledgement.':'Nieoczekiwane potwierdzenie grupy zapytań.',
+  'The Codex result stream ended.':'Strumień odpowiedzi Codex został przerwany.',
+  'No usable action in the reply.':'W odpowiedzi brakuje prawidłowego działania.',
+  'Install or update the Codex CLI, then restart Hearthvale.':'Zainstaluj lub zaktualizuj Codex CLI i uruchom Hearthvale ponownie.',
+  'Codex could not isolate the village. Check your dedicated Hearthvale profile and Codex version.':
+    'Codex nie mógł odizolować wioski. Sprawdź osobny profil Hearthvale i wersję Codex.',
+  'The Codex session ended. Reconnect and try again.':'Sesja Codex dobiegła końca. Połącz się ponownie i spróbuj jeszcze raz.',
+  'Codex timed out. Check your connection and try again.':'Upłynął czas oczekiwania na odpowiedź Codex. Sprawdź połączenie i spróbuj ponownie.',
+  'Codex usage limit reached. Check your subscription and reset time.':'Wyczerpano limit Codex. Sprawdź subskrypcję i termin odnowienia limitu.',
+  'Sign in to ChatGPT again to use Codex.':'Aby używać Codex, zaloguj się ponownie do ChatGPT.',
+  'Codex could not use this model. Check access or select another model.':'Codex nie mógł użyć tego modelu. Sprawdź dostęp lub wybierz inny model.',
+  'Could not start ChatGPT sign-in. Close other pending Codex logins and retry.':
+    'Nie udało się rozpocząć logowania do ChatGPT. Zamknij pozostałe okna logowania Codex i spróbuj ponownie.',
+  'ChatGPT sign-in did not finish. Please try again.':'Logowanie do ChatGPT nie zostało zakończone. Spróbuj ponownie.',
+  'Codex returned an invalid daily meaning or experience reference.':'Codex zwrócił nieprawidłową refleksję o sensie życia lub odwołanie do doświadczenia.',
+  'Codex returned an invalid nightly review of the constitution and library.':'Codex zwrócił nieprawidłowy nocny przegląd konstytucji i biblioteki.',
+  'Codex returned an invalid village action.':'Codex zwrócił nieprawidłowe działanie mieszkańca.',
+  'Could not start Codex. Check your CLI installation and Hearthvale profile permissions.':
+    'Nie udało się uruchomić Codex. Sprawdź instalację CLI i uprawnienia profilu Hearthvale.',
+  'Codex returned an unexpected sign-in address.':'Codex zwrócił nieoczekiwany adres logowania.',
+  'Decision cancelled':'Anulowano decyzję',
+  'Missing village observation.':'Brak obserwacji wioski.',
+  'Choose economy or default reflection.':'Wybierz oszczędny lub domyślny poziom rozumowania.',
+  'Sign in to ChatGPT before using Codex.':'Zanim użyjesz Codex, zaloguj się do ChatGPT.',
+  'Select a model listed by Codex.':'Wybierz model z listy Codex.',
+  'Fast speed is unavailable for this model.':'Ten model nie obsługuje trybu szybkiego.',
+  'Codex request failed.':'Zapytanie do Codex nie powiodło się.',
+  'Request too large.':'Zapytanie jest zbyt duże.',
+  'Invalid JSON.':'Nieprawidłowy format JSON.',
+  'Missing observation.':'Brak obserwacji.',
+  'Observation too large.':'Obserwacja jest zbyt obszerna.',
+  'Expected 1 to 8 personal experiences.':'Oczekiwano od 1 do 8 osobistych doświadczeń.',
+  'Expected a boolean nightReview flag.':'Pole nightReview musi mieć wartość logiczną.',
+  'Invalid speed setting.':'Nieprawidłowe ustawienie szybkości.',
+  'Choose between 1 and 1,000 decisions.':'Wybierz od 1 do 1000 decyzji.',
+  'Sign in with ChatGPT first.':'Najpierw zaloguj się przez ChatGPT.',
+  'Model unavailable.':'Model niedostępny.',
+  'This run ended or another tab started a new run.':'Ta sesja się skończyła lub w innej karcie uruchomiono nową.',
+  'Unknown endpoint.':'Nieznany adres usługi.',
+  'Invalid batch size.':'Nieprawidłowa wielkość grupy zapytań.',
+  'Decision budget used.':'Wyczerpano limit decyzji.',
+  'All decision slots are occupied.':'Osiągnięto limit równoległych decyzji.',
+  'Invalid batch ID.':'Nieprawidłowy identyfikator grupy zapytań.',
+  'This run ended.':'Sesja zakończona.',
+  'Batch already submitted.':'Ta grupa zapytań została już wysłana.',
+  'Loopback only.':'Dostęp tylko z tego urządzenia.',
+  'Use the local Hearthvale application.':'Użyj lokalnej aplikacji Hearthvale.',
+
+  // Atlas, map labels and homes.
+  'World atlas':'Atlas świata',
+  'Select a location on the map':'Wybierz miejsce na mapie',
+  'Choose a point or enter world coordinates. Moving the camera leaves villagers where they are.':
+    'Wybierz punkt na mapie lub wpisz współrzędne. Przesunięcie widoku nie zmienia położenia mieszkańców.',
+  'View':'Pokaż',
+  'Locate a villager':'Znajdź mieszkańca',
+  'No supplies in sight':'W pobliżu nie widać zasobów',
+  'North':'Północ',
+  'South':'Południe',
+  'West':'Zachód',
+  'East':'Wschód',
+  'Bloomfields':'Kwietne Łąki',
+  'Amberwood':'Bursztynowy Las',
+  'Frostpine':'Mroźna Knieja',
+  'Sunstone Hills':'Słoneczne Wzgórza',
+  'Willowfen':'Wierzbowe Bagna',
+  'Mosswood':'Mszysty Bór',
+  'Village housing':'Chaty w wiosce',
+  'Housing':'Chaty',
+  'Shelter':'Schronienie',
+  'First cottage':'Pierwsza chata',
+  'Cottage':'Chata',
+  'No home':'Brak domu',
+  'Manage':'Zarządzaj',
+  'Assign home':'Przydziel dom',
+  'Having a home':'Własny dom',
+  'Full':'Brak miejsc',
+  'Remove':'Usuń',
+  'All places assigned':'Wszystkie miejsca są zajęte',
+  'Choose villager':'Wybierz mieszkańca',
+  'Everyone lives here':'Wszyscy już tu mieszkają',
+  'Move here':'Przenieś tutaj',
+  'Assign':'Przydziel',
+  'Materials delivered':'Dostarczono materiały',
+  'Here since day one.':'Ta chata stoi tu od pierwszego dnia.',
+  'Each villager can have one home. Residents keep these benefits while away and after rebirth. Visitors use temporary shelter. Moving to a new home frees the old resident slot.':
+    'Każdy mieszkaniec może mieć jeden dom. Korzyści z posiadania domu utrzymują się w podróży i po odrodzeniu. Goście mogą tymczasowo się schronić. Przeprowadzka zwalnia miejsce w poprzednim domu.',
+  'Visiting and building cottages':'Odwiedzanie i budowanie chat',
+  'Choose a villager.':'Wybierz mieszkańca.',
+  'This villager has no home.':'Ten mieszkaniec nie ma domu.',
+  'Choose a finished cottage.':'Wybierz ukończoną chatę.',
+  'This villager already lives here.':'Ten mieszkaniec już tu mieszka.',
+  'All resident places here are taken.':'Wszystkie miejsca dla stałych mieszkańców są zajęte.',
+  'Could not save this change. The previous home assignment is unchanged.':
+    'Nie udało się zapisać zmiany. Poprzedni przydział domu pozostaje w mocy.',
+  'I have no energy to change homes.':'Brakuje mi energii na przeprowadzkę.',
+  'My home assignment changed.':'Zmienił się mój przydział domu.',
+  'Choose a cottage ID.':'Wybierz identyfikator chaty.',
+  'To give up my home, leave the rest target empty.':'Aby zrezygnować z domu, muszę pominąć cel odpoczynku.',
+  'I need to reach a finished cottage first.':'Najpierw muszę dotrzeć do ukończonej chaty.',
+  'Choose a home in a separate action.':'Wybierz miejsce zamieszkania w osobnym działaniu.',
+  'I need energy to build.':'Do budowy potrzebuję energii.',
+  'I lack building materials.':'Brakuje mi materiałów budowlanych.',
+  'Choose an entrance on nearby ground with whole x and y coordinates.':
+    'Wybierz w pobliżu miejsce na wejście. Podaj współrzędne x i y jako liczby całkowite.',
+  'I have not seen that plot.':'Nie znam tej działki.',
+  'That plot is occupied or unsuitable.':'Ta działka jest zajęta albo nie nadaje się pod budowę.',
+  'Choose an unfinished house.':'Wybierz nieukończoną chatę.',
+  'I need to reach the building site.':'Muszę dotrzeć na plac budowy.',
+
+  'Storage':'Magazyn',
+  'In storage':'W magazynie',
+  'Shared':'Wspólne',
+  'Empty':'Pusto',
+  'Market chest':'Skrzynia na targu',
+  'East chest':'Skrzynia na wschodzie',
+  'Riverside chest':'Skrzynia nad rzeką',
+  'Camp chest':'Skrzynia w obozie',
+  'Villagers walk to a chest to put away or retrieve one item. Private deposits stay with their owner across lives. Anyone can take items marked shared.':
+    'Mieszkańcy podchodzą do skrzyni, by odłożyć lub wyjąć jeden przedmiot. Rzeczy prywatne pozostają własnością tej samej osoby także po odrodzeniu. Przedmioty oznaczone jako wspólne może zabrać każdy.',
+  'Village chests hold 24 items. Camp chests hold 12. Select coordinates to visit a chest.':
+    'W skrzyniach w wiosce mieszczą się 24 przedmioty, a w obozie 12. Wybierz współrzędne, aby zobaczyć skrzynię na mapie.',
+  'Choose an item in my pack.':'Wybierz przedmiot z mojego plecaka.',
+  'Choose an item in storage.':'Wybierz przedmiot z magazynu.',
+  'My pack is full.':'Mój plecak jest pełny.',
+  'Only deposits may use public sharing.':'Tylko odkładane przedmioty można oznaczyć jako wspólne.',
+  'No eligible chest in travel range.':'W zasięgu podróży nie ma odpowiedniej skrzyni.',
+  'I need to reach the chest.':'Muszę dotrzeć do skrzyni.',
+  'This chest is full.':'Ta skrzynia jest pełna.'
+}
+
+// Cardinal agreement is based on the displayed number. The decimal comma in
+// a fractional credit is significant even when a meter has already rounded it.
+const plural=new Intl.PluralRules('pl-PL',{maximumFractionDigits:12})
+function count(n,one,few,many,other=many){
+  const value=Number(n.replace(/\s/g,'').replace(',','.'))
+  return n+' '+({one,few,many,other}[plural.select(value)]||many)
+}
+const tokens=n=>n==='—'?'— tokenów':count(n,'token','tokeny','tokenów')
+const places=n=>count(n,'miejsce','miejsca','miejsc')
+const runs={Running:'W toku',Completed:'Zakończona',Failed:'Błąd',Interrupted:'Przerwana',Stopped:'Zatrzymana'}
+const effort={none:'brak',minimal:'minimalny',low:'niski',medium:'średni',high:'wysoki',xhigh:'bardzo wysoki'}
+const home=(name,caseName='nom')=>{
+  if(name==='First cottage')return {nom:'Pierwsza chata',loc:'pierwszej chacie',gen:'pierwszej chaty'}[caseName]
+  return {nom:'Chata ',loc:'chacie ',gen:'chaty '}[caseName]+name.slice(6)
+}
+const subject=name=>name?name+' ':''
+const object=item=>Object.hasOwn(accusative,item)?accusative[item]:t(item)
+
+export const patterns=[
+  [/^ChatGPT connected · (.+)$/,'Połączono z ChatGPT · $1'],
+  [/^(Economy|Model default) · ([a-z]+)$/,(_,label,level)=>messages[label]+' · '+(effort[level]||level)],
+  [/^(\d+) villagers?$/,(_,n)=>count(n,'mieszkaniec','mieszkańców','mieszkańców')],
+  [/^(\d+) \/ (\d+) decisions? requested$/,'Zlecone decyzje · $1 / $2'],
+  [/^(\d+) actions? started$/,'Rozpoczęte działania · $1'],
+  [/^(\d+) parallel slots?$/,'Równoległe zapytania · $1'],
+  [/^(Fast|Standard) speed$/,(_,speed)=>speed==='Fast'?'Tryb szybki':'Tryb standardowy'],
+  [/^(\d+) rejected$/,'Odrzucono · $1'],
+  [/^(\d+) thinking$/,'$1 w trakcie namysłu'],
+  [/^(\d+) queued$/,'$1 w kolejce'],
+  [/^(\d+) at limit$/,'$1 po wyczerpaniu limitu'],
+  [/^Codex enabled for (\d+) · (\d+) decisions?$/,(_,people,n)=>
+    'Włączono Codex dla '+people+' '+(people==='1'?'mieszkańca':'mieszkańców')+' · '+count(n,'decyzja','decyzje','decyzji')],
+  [/^(\d+) actions?$/,(_,n)=>count(n,'działanie','działania','działań')],
+  [/^Codex stopped\. (.+) World paused\.$/,(_,reason)=>'Zatrzymano Codex. '+t(reason)+' Symulacja wstrzymana.'],
+  [/^Codex could not complete ([^ ]+)\. Check your CLI version and account access\.$/,
+    'Codex nie mógł wykonać operacji „$1”. Sprawdź wersję CLI i uprawnienia konta.'],
+  [/^Choose between 1 and (\d+) parallel decisions\.$/,'Wybierz od 1 do $1 równoległych decyzji.'],
+  [/^Fast uses ([\d.]+)× the included allowance or ([\d.]+)× the credits\.$/,(_,included,credits)=>
+    'W trybie szybkim limit planu zużywa się w tempie '+included.replace('.',',')+'×, a kredyty w tempie '+credits.replace('.',',')+'×.'],
+  [/^Run (\d+) · (.+) · (Running|Completed|Failed|Stopped|Interrupted)$/,(_,id,model,state)=>'Sesja '+id+' · '+model+' · '+runs[state]],
+  [/^(Running|Completed|Failed|Stopped|Interrupted) · Day (\d+) · (\d\d:\d\d)$/,(_,state,day,time)=>runs[state]+' · Dzień '+day+' · '+time],
+  [/^(\d+) Codex runs?$/,(_,n)=>count(n,'sesja','sesje','sesji')+' Codex'],
+  [/^(\d+) models$/,(_,n)=>count(n,'model','modele','modeli')],
+  [/^(\d+) requests? in progress\.$/,(_,n)=>count(n,'zapytanie','zapytania','zapytań')+' w toku.'],
+  [/^Usage missing for ([\d ,\u00a0\u202f]+) requests?\. Interrupted turns may still consume allowance\.$/,(_,n)=>
+    'Brak danych o zużyciu dla '+n+' '+(n==='1'?'zapytania':'zapytań')+'. Przerwane tury też mogą zużywać limit.'],
+  [/^([\d ,\u00a0\u202f]+) tokens? excluded from cost because rates or the token breakdown are unavailable\.$/,(_,n)=>
+    'W kosztach pominięto '+count(n,'token','tokeny','tokenów')+' z powodu braku stawek lub podziału tokenów.'],
+  [/^([\d ,\u00a0\u202f]+|—) tokens?$/,(_,n)=>tokens(n)],
+  [/^([\d ,\u00a0\u202f]+) tokens? reported(\. World paused\.)?$/,(_,n,paused)=>'Zgłoszono '+tokens(n)+(paused?'. Symulacja wstrzymana.':'')],
+  [/^Target ([\d ,\u00a0\u202f]+)$/,'Próg · $1'],
+  [/^(≈ )?([\d., \u00a0\u202f]+) credits?(\*)?$/,(_,approx,n,partial)=>
+    (approx||'')+count(n.replace('.',','),'kredyt','kredyty','kredytów','kredytu')+(partial||'')],
+
+  [/^House (h\d+)$/,'Chata $1'],
+  [/^Building site (h\d+)$/,'Plac budowy $1'],
+  [/^Shelter · (\d+\/\d+) occupied · (Full|\d+ places? free)$/,(_,ratio,free)=>'Schronienie '+ratio+' · '+t(free)],
+  [/^(\d+\/\d+) residents$/,'Mieszkańcy · $1'],
+  [/^(\d+\/\d+) (inside|full)$/,(_,ratio,state)=>'W środku · '+ratio+(state==='full'?' (brak miejsc)':'')],
+  [/^(\d+) places when finished$/,(_,n)=>'Po ukończeniu · '+places(n)],
+  [/^(\d+\/\d+) occupied$/,'Zajęte · $1'],
+  [/^(\d+) places? free$/,(_,n)=>count(n,'wolne miejsce','wolne miejsca','wolnych miejsc')],
+  [/^(\d+) open$/,(_,n)=>count(n,'wolne miejsce','wolne miejsca','wolnych miejsc')],
+  [/^(\d+) ready$/,'Gotowe · $1'],
+  [/^(\d+) sites$/,'W budowie · $1'],
+  [/^Remove (.+?) from (First cottage|House h\d+)$/,(_,name,from)=>'Usuń z '+home(from,'gen')+' · '+name],
+  [/^Choose a resident for (First cottage|House h\d+)$/,(_,dest)=>'Wybierz mieszkańca · '+home(dest)],
+  [/^from (First cottage|House h\d+)$/,(_,from)=>'z '+home(from,'gen')],
+  [/^Started by (.+?) · Day (\d+) · (\d\d:\d\d)$/,'Budowę rozpoczyna $1 · Dzień $2 · $3'],
+  [/^Finished Day (\d+)$/,'Ukończono · Dzień $1'],
+  [/^([\d.]+)( \/ \d+)?s worked$/,(_,work,goal)=>'Czas pracy · '+work.replace('.',',')+(goal||'')+' s'],
+  [/^(?!(?:After|Last) )([A-Z][a-z]+(?: \d+)?) (\d+\.\d+)s$/,(_,name,duration)=>name+' '+duration.replace('.',',')+' s'],
+  [/^(\d+)% less night drain$/,'O $1% mniejsza utrata energii w nocy'],
+  [/^−(\d+)% night drain$/,'−$1% utraty energii w nocy'],
+  [/^\+(\d+) pleasure$/,'+$1 przyjemności'],
+  [/^(\d+) wood \+ (\d+) stone$/,'$1 drewna + $2 kamienia'],
+  [/^Up to (\d+) villagers can take shelter within (\d+) pixels of a door, whoever lives there\. They lose energy more slowly and gain 25% more from meals\. Leaving or dying frees shelter\. Camps have no limit\.$/,
+    'Przy drzwiach (do $2 pikseli) jest miejsce dla $1 osób, niezależnie od tego, kto tu mieszka. W schronieniu tracą mniej energii i zyskują o 25% więcej energii z posiłków. Odejście lub śmierć zwalnia miejsce. W obozach nie ma limitu miejsc.'],
+  [/^A new cottage needs clear ground, (\d+) wood, (\d+) stone and (\d+)s of work\. Anyone can help in shifts of up to (\d+)s\. Each second of work costs (\d+) extra energy\.$/,
+    'Budowa chaty wymaga wolnej działki, $1 jednostek drewna, $2 jednostki kamienia i $3 s pracy. Każdy może pomóc, pracując do $4 s na zmianę. Każda sekunda pracy kosztuje dodatkowo $5 pkt energii.'],
+  [/^(?:(\S+(?: \d+)?) )?was assigned to (First cottage|House h\d+)(?: from (First cottage|House h\d+))?\.$/,(_,name,dest,previous)=>
+    subject(name)+(previous?'przeprowadza się z '+home(previous,'gen')+' do '+home(dest,'gen'):'otrzymuje miejsce w '+home(dest,'loc'))+'.'],
+  [/^(?:(\S+(?: \d+)?) )?no longer lives in (First cottage|House h\d+)\.$/,(_,name,from)=>subject(name)+'już nie mieszka w '+home(from,'loc')+'.'],
+  [/^(?:(\S+(?: \d+)?) )?made (First cottage|House h\d+) their home\.$/,(_,name,dest)=>subject(name)+'zamieszkuje w '+home(dest,'loc')+'.'],
+  [/^(?:(\S+(?: \d+)?) )?gave up their place at (First cottage|House h\d+)\.$/,(_,name,from)=>subject(name)+'rezygnuje z miejsca w '+home(from,'loc')+'.'],
+  [/^I need (\d+) wood and (\d+) stone in my pack\.$/,'Potrzebuję w plecaku drewna ($1) i kamienia ($2).'],
+  [/^(?:(\S+(?: \d+)?) )?started (h\d+) at (\([-\d, ]+\)) with (\d+) wood and (\d+) stone\.$/,(_,name,id,location,wood,stone)=>
+    subject(name)+'rozpoczyna budowę chaty '+id+' w punkcie '+location+'. Zużyte materiały · drewno ×'+wood+', kamień ×'+stone+'.'],
+  [/^(?:(\S+(?: \d+)?) )?began a shift at (h\d+)\.$/,(_,name,id)=>subject(name)+'rozpoczyna pracę przy chacie '+id+'.'],
+  [/^(?:(\S+(?: \d+)?) )?finished (h\d+) after (\d+) seconds of collective work\.$/,(_,name,id,time)=>subject(name)+'kończy budowę chaty '+id+' po '+time+' s wspólnej pracy.'],
+  [/^I saw the house at (\([-\d, ]+\)) completed\.$/,'Widzę, że chata w punkcie $1 jest już gotowa.'],
+  [/^The house at (\([-\d, ]+\)) now shelters up to (\d+) people at once\.$/,'W chacie w punkcie $1 mogą teraz schronić się jednocześnie $2 osoby.'],
+  [/^House (h\d+) has ([\d.]+)(?: of (\d+))? seconds of work so far\.$/,(_,id,time,total)=>'Chata '+id+' · czas pracy '+time.replace('.',',')+(total?' / '+total:'')+' s.'],
+
+  [/^(\d+ \/ \d+) stored$/,'Zajęte miejsca · $1'],
+  [/^(\d+) stored$/,'W magazynie · $1'],
+  [/^(Market|East|Riverside|Camp) chest, (.+)$/,(_,place,next)=>t(place+' chest')+', '+t(next)],
+  [/^([a-zA-Z]+) ×(\d+)$/,(_,item,n)=>t(item)+' ×'+n],
+  [/^No accessible (\w+) here\.$/,(_,item)=>'Brak dostępu do przedmiotu „'+t(item)+'”.'],
+  [/^(?:(\S+(?: \d+)?) )?stored (\w+) in ((?:Market|East|Riverside|Camp) chest) (\(c[-\d,]+\)) for (anyone|later)\.$/,(_,name,item,where,id,why)=>
+    subject(name)+(why==='anyone'?'udostępnia wszystkim':'odkłada na później')+' '+object(item)+' · '+t(where)+' '+id+'.'],
+  [/^(?:(\S+(?: \d+)?) )?withdrew (\w+) from ((?:Market|East|Riverside|Camp) chest) (\(c[-\d,]+\))\.$/,(_,name,item,where,id)=>
+    subject(name)+'wyjmuje '+object(item)+' · '+t(where)+' '+id+'.']
+]

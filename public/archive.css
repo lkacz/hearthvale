@@ -1,0 +1,66 @@
+#modal:has(#archiveView){width:min(650px,95vw)}
+#archiveView,#archiveSection,#libraryFeed{display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+#archiveView{overflow-wrap:anywhere}
+.archive-tabs,.library-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.archive-tabs{padding:4px;border:1px solid var(--line);border-radius:11px;background:#111825}
+.archive-tabs button{font-size:13px;color:var(--muted);border-radius:7px}
+.archive-tabs [aria-pressed=true]{color:var(--gold);background:#44382b;box-shadow:inset 0 0 0 1px #ffce7233}
+.archive-intro h3{margin:4px 0;color:var(--cream)}
+.archive-intro>.row{flex-wrap:wrap;margin-bottom:8px}
+#archiveView #writeBook{font-size:13px;padding:0 12px;min-height:36px}
+#bookEditor{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;padding:15px 17px;background:#242c3c;border:1px solid #435063;border-radius:13px}
+#bookEditor input,#bookEditor textarea{font:inherit;line-height:1.55;border:1px solid #4d596f;border-radius:8px;padding:9px 11px;background:#131b2b;color:#f5f4ed;min-width:0;width:100%}
+#bookEditor textarea{resize:vertical;min-height:120px;max-height:44dvh}
+#bookEditor textarea:focus{outline:2px solid var(--gold);outline-offset:-2px}
+#bookEditor small,.archive-intro small{line-height:1.5;color:#bac5db}
+#bookEditor #bookError{color:var(--red)}
+#bookNotice{color:var(--mint);line-height:1.5}
+#archiveView #booksFilter{font-size:13px}
+#booksFilter input{margin:0}
+.observer-writer{color:var(--gold);font-weight:750}
+.book-card{border-inline-start:4px solid #e6b35a}
+.book-pages summary{padding:10px 0 5px;line-height:1.4;font-size:17px;color:var(--cream);gap:10px;justify-content:flex-start}
+.book-pages summary>b{min-width:0}
+.book-pages summary:before{display:none}
+.book-pages summary>svg,.book-toggle{color:var(--gold)}
+.book-toggle{display:flex;align-items:center;flex:none;gap:4px;font-size:12px;font-weight:650;margin-left:auto}
+.book-pages:not([open]) .book-toggle span+span,.book-pages[open] .book-toggle span:first-child{display:none}
+.book-pages[open] .book-toggle svg{transform:rotate(180deg)}
+#archiveView .book-pages p{font-size:16px;line-height:1.7;color:var(--cream);margin:10px 0 16px;padding:15px 17px;background:#192130;border-radius:8px}
+.library-filters{grid-template-columns:minmax(0,1fr) minmax(0,32%)}
+.library-filters input{min-width:0;background:#111825;border:1px solid #475162;border-radius:7px;padding:8px 10px}
+.library-filters input::placeholder{color:var(--muted)}
+#archiveView select{max-width:100%}
+.library-card,.archive-empty,#scribeDiary{padding:12px 16px;border:1px solid #ffffff10;border-radius:13px;background:var(--tile)}
+#archiveView .library-card p,#diaryPage p{color:#e6eaf2}
+#archiveView .library-card p{margin:6px 0;white-space:pre-wrap}
+#archiveView .library-writer{font-size:14px;min-height:32px}
+.library-writer:hover{text-decoration:underline}
+.library-card .row{flex-wrap:wrap}
+.library-meta{margin-top:8px}
+#archiveView .library-meta button{min-height:30px;color:var(--gold)}
+.library-recipe{color:var(--mint);display:flex;align-items:center;gap:7px;font-size:13px}
+.archive-empty{text-align:center;padding:25px 20px}
+.archive-empty svg{margin-bottom:8px;color:var(--gold)}
+.diary-picker{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px}
+#diaryDay{font-size:14px;font-weight:650;text-align:center;color:var(--cream)}
+#diaryPage{margin-top:20px}
+#diaryPage h3{font-size:22px;color:var(--cream)}
+.diary-totals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:12px 0 14px}
+.diary-totals>div{display:grid;text-align:center;align-content:start;padding:9px 3px;border-radius:9px;background:#141c29}
+.diary-totals b{font-size:18px;color:var(--mint)}
+.diary-totals small{font-size:11.5px}
+#diaryPage h4{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--gold);margin:16px 0 4px}
+.diary-note{display:block;border-top:1px solid #ffffff19;padding-top:12px;margin-top:16px}
+@media(max-width:500px){
+  #archiveView{padding:13px}
+  .library-card,#scribeDiary{padding:11px 12px}
+  .library-filters{grid-template-columns:minmax(0,1fr);font-size:14px}
+  .diary-totals{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .archive-tabs button{gap:4px;font-size:12px}
+  .library-card small{font-size:11.5px}
+  #bookEditor,#archiveView .book-pages p{padding:12px}
+  #archiveView #writeBook,#archiveView #publishBook{padding:0 9px;gap:5px;font-size:12px}
+  #bookEditor input,#bookEditor textarea{font-size:16px}
+  .book-pages summary{gap:7px;font-size:16px}
+}

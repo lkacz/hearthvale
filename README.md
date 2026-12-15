@@ -1,0 +1,302 @@
+# Hearthvale
+
+**[Play Hearthvale in your browser · Uruchom symulację](https://heartvale.lukaszkaczmarek.com/)**
+
+Hearthvale is an open-world village simulation for observing autonomous agents. Ten villagers start with independent Big Five scores, energy, inventories and memories. Watch them discover resources, share recipes, build homes, negotiate and vote on laws. Click a villager to follow them. Press Space to pause or M to explore the atlas.
+
+The public demo runs in your browser with the offline decision algorithm. Each visitor has an independent village saved in that browser. It requires no account and spends no model tokens. Select **PL** or **EN** to change languages. For language-model decisions, run the local version below with your own Codex account.
+
+Wersja publiczna działa w przeglądarce bez logowania i bez zużywania tokenów. Każdy odwiedzający ma własną wioskę. Wybierz **PL** na górnym pasku, aby przełączyć język. Decyzje modeli Codex są dostępne po uruchomieniu gry na własnym komputerze.
+
+## Run
+
+```sh
+git clone https://github.com/lkacz/hearthvale.git
+cd hearthvale
+npm ci
+npm start
+```
+
+Use Node.js 22 or newer. Run `npm start` in the project directory and open [Hearthvale](http://127.0.0.1:4173/). Runtime code, graphics and fonts are included. A new village waits at 09:00 for your first model run. Select **Connect Codex** to sign in and choose a budget. A working Codex CLI is required for model turns. See [Codex setup](CODEX.md) for details. **Local demo** explicitly starts the offline simulation without an account or subscription usage.
+
+The server listens on the local computer only. It supports one ChatGPT profile and one active Codex run at a time. Each person can run a copy on their machine. Keep one village tab open per browser profile because tabs at the same origin share an autosave. The simulation runs in the visible tab. Dialogs and hidden tabs suspend the clock and new model requests. Already submitted requests can still complete.
+
+## Język / Language
+
+Wybierz **PL** lub **EN** na górnym pasku albo otwórz **Ustawienia świata → Język**. Przy pierwszym uruchomieniu gra wybiera język polski, jeśli jest on głównym językiem przeglądarki. W pozostałych przypadkach wybiera angielski. Przeglądarka zapamiętuje wybór niezależnie od zapisu wioski.
+
+Język możesz zmienić podczas gry. W kolejnych zapytaniach Codex dostaje prośbę o tworzenie wypowiedzi, przemyśleń, wpisów i uzasadnień w wybranym języku. Wcześniejsze teksty autorów i odpowiedzi na już wysłane zapytania zachowują swój język. Podgląd danych modelu i eksport JSON pokazują oryginalne identyfikatory oraz wartości. W polskim interfejsie możesz szukać w bibliotece i we wspomnieniach także po angielsku.
+
+Use **PL** or **EN** in the toolbar, or open **World settings → Language**. The first visit follows the browser’s primary language, with English as the fallback. The preference is stored separately from your village. Switching languages keeps the current session, clock and selected villager. Future Codex turns use the new language for original prose. Already submitted turns, authored text and the raw model and export formats retain their original content.
+
+## Observe a village
+
+- Drag to pan, scroll or press **+** and **−** to zoom, and press **0** to recenter. Space toggles pause. One full day takes eight minutes at normal speed.
+- Press **M** or click the region name under the supplies to open the **World atlas**. Choose a direction from Hearthvale, locate a villager or select a point and press **View**. The map accepts signed coordinates up to one billion pixels from the origin. The camera moves independently of the simulation.
+- Select a villager on the map or in the roster. **Follow** tracks their movement. The detail panel shows energy, health, fear of death, region, inventory, recipes, sightings, traits, experience, relationships, tools, notes, model actions and memory.
+- Purple clouds show private thoughts from the current life. Cream speech bubbles show what villagers say aloud. Click or tap a bubble to pause and read the full text. Closing the reader restores the previous clock state. Turn **Thought bubbles** and **Speech bubbles** on or off independently in **World settings**. The map makes room for up to four bubbles on wide screens and two on phones. Selecting or hovering over a villager gives their bubble priority. The display uses real reading time even at 10× and spends no extra tokens.
+- Open **Personality** from a profile or **Insights**. Adjust the sliders to compare motivations, feelings and reactions with the same event history. **Apply changes** saves the new scores for this villager across lives. **Reset preview** discards your draft. To undo an edit, choose **Preview original** and apply it.
+- Choose **Goals & outlook** on the same panel to inspect a villager’s goal, next step, forecast, memories and earlier outcomes. **Thoughts → Goals & plans** tracks new intentions, revisions and results across the village.
+- Open **Thoughts** to watch the live journal or select **Thoughts & insights** on a profile to filter by villager. Choose **Insights** for discoveries and survival observations. Scrolling back holds the feed still. Use **Show newest entries** to catch up.
+- The four counters track food, wood, stone and water inside Hearthvale. Select them for **Insights**. The food chart covers the village. The stock and wildlife lists include the regions currently active around villagers. Hover over individual items to see what remains.
+- **Village log** has filters for thefts, trade, learning, journeys, wildlife, resources, crafting and life events. Select an event to inspect the actor, or its location to look at the site today.
+- **Insights → Social network** shows messages between pairs, gifts, completed trades and thefts. Line thickness represents frequency. For large villages it shows the sixteen most active villagers for the selected interaction.
+- **Insights → Traits & behavior** compares simulated behavior per minute alive with current scores. Lifetime rates include time before any edits. Try **Neuroticism** and **Memories revisited**, then inspect **Thoughts → Recalled memories**.
+- Press **C** or choose the scales in the header to open **Constitution**. Choose **New entry** to propose a vote or enact a divine right. A badge counts open votes. Inspect bans, duties, deadlines, elected titles, benefits, ballots, decisions, rewards and violations. Opening the panel pauses the simulation. The observer cannot vote.
+- Press **L** to search the public **Library** and **Write a book** to publish your own. Press **D** to open the private **Scribe’s diary**. Under **Insights → Village life**, choose **Housing** to inspect building sites and locate them on the map.
+
+## Reading the journals
+
+Each villager keeps 48 recent journal entries across lives, plus their separate private notes. Entries identify the day, time, life and source. **Local** describes a choice made by the offline simulation. **Observed** records game outcomes such as energy spent on a trip, food bonuses or how long a depleted patch took to yield another harvest on a later visit. These descriptions do not steer decisions.
+
+**Memory** records an experience coming back to mind. A villager can recall an event even when the original entry has scrolled out of their journal. The game tracks their experiences separately, so opening the journal never triggers a recollection.
+
+**Codex** entries are short, in-character impressions and beliefs written for the journal alongside an action. They may be mistaken. The most recent three distinct beliefs appear under **Remembered beliefs** when you select a villager and are sent back to that villager on future Codex turns. Journals and notes stay private from other villagers and are included in browser saves and JSON exports. Reflection fields add tokens to existing turns without starting extra requests.
+
+## Nightly review
+
+At 20:00 each villager is due to consider the constitution and the library. They decide separately whether to act on each. A villager might vote, ask for a repeal, read a post, write a reply or leave both alone. Only an action they choose can change a ballot or publish a post.
+
+Open **Insights → Nightly review** to compare the village, or open **Nightly review** on a profile. Choose a night and a villager to see both private assessments, the first action chosen and the actual time of the decision. An attempted action can still fail. The date of sunset identifies the night, so midnight never triggers a second review.
+
+Reviews use the next regular decision. Travel, work and existing plans can finish first. Codex uses additional tokens on that turn, within the current budget. The world clock keeps running while the villager thinks. A villager on standby, between lives or out of budget stays pending until they can decide again. A delayed review uses current information. The latest night takes priority, and saves retain 30 nights per villager.
+
+In the local demo, reviews describe the alternatives the villager weighed and the action they chose. These private notes never become a Codex villager’s own beliefs.
+
+## Meaning in life
+
+Open **Meaning in life** on a profile to read what made life meaningful to that villager and see the experience they cited. Switch villagers to compare perspectives on the same day. Use **Thoughts → Meaning in life** to follow the village as a whole. Each statement is private to its author and the observer. It survives death and is included in saves and exports. The personal history covers the last 30 completed days.
+
+At midnight the simulation closes a separate record of each villager’s day. The first midnight is five simulated minutes after the village opens. A full day takes eight minutes at normal speed. The record includes personal events, such as a gift, a loss, a finished house or a vote, along with the villager’s condition at the end of the day. A quiet day can be about their own state. The Scribe’s diary and other villagers’ private writing are excluded.
+
+**Codex** villagers formulate a short personal statement on their first authorized action after midnight. Their previous statement returns to them on future turns. They can change their minds or remain unsure. An entry can wait for a journey, rebirth or a new budget. Days on standby stay pending within the 30-day window and are addressed oldest first, one per turn. The statement uses tokens within the action request and never initiates a separate request.
+
+**Local demo** villagers write at midnight using their own events, personality, well-being and recent reflections. This uses a set of authored lines, so different villagers can express similar ideas. The model never receives these demo lines as its own beliefs.
+
+## Discovery and attention
+
+**Learn from experience** is on by default in **World settings → New village**. New villagers begin with their own body, temperament, possessions and local senses, public civic records, library previews and the vocabulary of actions. Everyone knows the cottage blueprint and their free pack space. They have no food or equipment recipe book, map of distant supplies, price list of energy effects, job assignment or suggested plan. They fear death. A model can still bring prior knowledge and make guesses from familiar words.
+
+**Learning & attention** is available from a profile or **Insights**. **Activity** explains each decision trigger and reports measured changes in energy, health, pleasure, suffering and inventory. Under **Memory**, search for a word or leave the field blank to browse retained evidence across lives. The search uses the same personal records a villager can retrieve, including forecasts alongside measured outcomes, earlier notes, remembered places, posts read and deposit receipts. Switching villagers clears the results. **Model view** previews the current decision input. Neither preview spends a turn or tokens. Concurrent events and time can change a measurement.
+
+A model can choose one action, commit to an itinerary, invent a reusable routine or teach it. Execution runs those instructions at world speed. Reflection resumes after completion, a failed step, a significant change or a stopping condition the villager chose. An ordinary plan can have up to six steps and four passes. When the model chooses a **habit**, it can repeat one to six steps for up to 64 actions or 120 simulated seconds, checked between steps. Newly due reviews can interrupt habits. In the simulation, conscientious and introverted villagers are more sensitive to unexpected outcomes and growing losses. This affects when they reconsider a routine. No routine can call another routine. See [the decision interface](CODEX.md) for the controls.
+
+A villager can examine objects in sight, combine two items from their pack, record a belief, look up earlier trials, ask other villagers, read or publish in the library, inspect civic procedures and read closed ballots. Sightings age and never reserve a resource. The engine tracks whether a formula came from an experiment, direct teaching, a trade or reading.
+
+[Read the discovery audit](AUDIT.md) for controlled comparisons, limits on what villagers can learn or change, and replay commands. [Wyniki symulacji po polsku](DISCOVERY.md).
+
+To compare starting knowledge, create another village with the same seed and population and uncheck **Learn from experience**. Reference mode restores the full briefing, supplied recipes, broad map information and original local controller. Existing saves without a mode switch to discovery while retaining lived experience. Start a fresh village for a clean comparison. Each new village replaces the current autosave, so export any observations you want to keep first.
+
+## Goals, forecasts and experience
+
+Villagers can pursue a goal over several turns. For example, someone with wheat may plan to collect water, make porridge and eat it. The first step counts only when the water enters their pack. A trading plan needs the other villager to accept and complete the exchange. A plan can stall, expire, change or end when a more urgent need intervenes. Survival still takes priority.
+
+**If I wait** projects energy and health over the next 60 simulated seconds, or until death if it comes sooner. It assumes the villager stays in place without new actions, attacks or help. It accounts for changing light, shelter, a current rest or building shift, shock, recovery and exhaustion. **Expected outcome** describes the active plan. The forecast can change as a journey ends, a meal becomes available or the villager selects a new step. In discovery this projection is visible only to the observer.
+
+In reference mode local villagers weigh this outlook alongside their current needs and temperament. They compare travel costs with their reserves and consider earlier harvests, the energy gained from food and the results of offers to individual peers. A depleted second source can prompt a new route. A meal can wait if it would go to waste at current energy and the forecast shows ample reserves. A useful step gets more weight, especially for conscientious villagers, while alternative choices stay available. The engine rechecks supplies, energy and laws before carrying out each step.
+
+The simulation keeps up to 24 personal outcome records and 12 recent goal results per villager, independently of the visible journal. These survive a reload and rebirth. Death interrupts unfinished plans. If local planning replaces a Codex goal, the previous personal objective remains available to that villager on their next Codex turn. The observer can inspect these records without setting goals or consuming tokens.
+
+## Monitor usage and cost
+
+The map shows the active or most recent run, including the model, reported tokens and estimated credits. Select that display to open **Usage & cost**. Choose a recent run or **Entire village** for the lifetime total. The report separates uncached input, cached input and output and groups usage by model and villager. It keeps 20 recent run summaries with the autosave and export. Starting a new village resets these totals.
+
+Estimates use [Standard Codex rates](https://learn.chatgpt.com/docs/pricing#token-rates) and [Fast multipliers](https://learn.chatgpt.com/docs/pricing?codex-pricing-speed=fast#speed-multipliers) as of 15 December 2026. A run can consume included allowance without a separate charge. For a currency equivalent, enter your credit pack price divided by the number of credits. This browser preference applies to the displayed estimates. The [account usage page](https://chatgpt.com/codex/settings/usage) shows your plan details.
+
+Reports include failed requests when Codex supplies usage. Tokens without a known rate or a reliable breakdown stay in the reported count and are excluded from the estimate. The app flags incomplete coverage, including interrupted requests. Older saves only provide a total, so past prices cannot be reconstructed.
+
+## Run a Codex-only experiment
+
+1. Use the waiting village or open **World settings → New village**. Choose a population and seed and leave **Wait for Codex decisions** checked. Starting a new village replaces the current save.
+2. Select **Connect Codex** and sign in with ChatGPT. Leave every villager selected for a full village. Check the model, effort, parallel decisions, decision limit and optional token target. The initial setting is **Economy** at **Standard** speed. **Fast** is optional on supported models, and its usage multiplier appears before you start. Unselected villagers and new arrivals remain on standby. They experience energy loss and other world events without making decisions.
+3. Choose **Start Codex run**. Each villager receives a private observation and chooses an action, a plan or a habit. By default, up to 10 villagers can think at once. The browser sends ready decisions in batches and applies each validated reply as it arrives. Each villager still uses one separate model turn. Setting a token target limits the first group to two, then adjusts concurrency based on reported usage. In-flight requests can take you over that target.
+4. The budget limits model requests. Already issued plans can finish after the last request, even if another villager needs an urgent decision. A rejected action or malformed reply counts as an attempt. Only the affected villager has to reconsider. The world pauses when authorized work is done, on a connection or account error, manual stop or reload. Choose **Start next run** to continue. A trip or shift already underway can continue across runs. Unstarted steps are discarded on stop or reload. No subscription run starts automatically.
+
+**Playback speed** controls the village clock throughout a run. Even if everyone is thinking, daylight changes, resources grow and voting and trade deadlines advance. Higher speed gives other villagers more time to act during a model request. A late reply can miss an offer or ballot.
+
+The usage badge and roster distinguish **Thinking** (request in flight), **Queued** (waiting for a request slot) and **At limit** (waiting for authorized work to finish). Each waiting villager stays in place. Energy, health, physical effects and active life duration pause for that individual. Other villagers can continue their plans. **Goals & outlook** shows each step and why a plan ended. **Usage and cost** shows parallel slots, batches, requests, average response time, started actions and rejections. A follow-up step costs no additional request.
+
+Survival in the current life is every villager’s highest priority. Codex receives this motivation and chooses how to act. The engine executes the returned action, including travel or tool steps the villager requested, and checks physical and legal consequences. A failed action goes into the record. Model responses may vary even with the same seed.
+
+The separate **Local demo** uses a replayable policy. In discovery it tries actions using visible opportunities, previous trial outcomes, relationships, feelings and traits. It has no access to the nutrition table, undiscovered formulas or the map beyond personal sightings. The scoring, exploratory tendencies and short phrases are authored. Results from this mode describe the local simulation only. Switching to Codex retains the villagers’ memories and ends unfinished local plans.
+
+## World mechanics
+
+### Big Five personality
+
+Villagers keep their five scores after death. More neurotic villagers revisit upsetting memories more often, favor safer supplies and are more wary of strangers. A familiar conversation can still be comforting. Extraversion increases the appeal of people and supplies, including some exposed harvests. Openness rewards novelty, conscientiousness favors preparation and agreeableness increases the appeal of helping. These tendencies compete with each other and with changing circumstances. Survival takes priority. Applying a change updates these tendencies immediately and the next model observation. A decision already submitted uses its original observation. The simulation keeps past interactions and their original consequences.
+
+Read [the evidence and design notes](PSYCHOLOGY.md) for studies, assumptions, limits and trial results. Run `node tools/trait-trials.js 1000` to compare local decisions using identical starting conditions and random seeds. Include `--json` after the count for the raw results. Neither the comparison nor the preview uses subscription tokens.
+
+### Travel and supplies
+
+Each villager has six pack slots. Each unit takes one slot, including equipment. The profile shows which slots are empty. Travel costs energy by distance and carried weight. Rest and shelter reduce idle drain. Meals give 25% more energy near a cottage door or wilderness camp. Water reduces movement costs. Stone can mill wheat, and wood can cook food. Wood and stone make a sled. Natural resources regenerate slowly and regrow at half speed overnight. Dropped goods expire after 90 seconds.
+
+Villagers can speak, negotiate, accept or decline offers, give goods and invent or teach tools. Inventions combine one to six allowed game actions. A failed step ends the sequence. Villagers cannot run arbitrary code.
+
+### Regional supplies and workshops
+
+Open **Insights → Resources** to compare the village with the regions currently active around villagers. The atlas can preview other regions without activating them. Loose items are counted separately. In a new world, the first ring of regions contains sources of fiber, crystals, ore, amber and pearls. The locations vary with the seed. An older save keeps the resource layout in regions with remembered sightings or persistent stocks.
+
+Repeated harvesting in Hearthvale slows the next refill. Food can take up to 45% longer and materials up to 160% longer. Water keeps its usual rate. A full, untouched source gradually recovers. Outside Hearthvale, a natural food harvest can provide two units if the stock and pack allow. Water and loose goods are excluded. Both units count toward daily targets.
+
+Villagers in discovery mode can see nearby stretches of path and try pairs of goods. They can learn recipes from other villagers and through the library. Every completed cottage, including the original one, has one permanent slot for a pump or a mill. An installer must bring the device to the cottage. The device serves any villager.
+
+| Device | Materials | Effect |
+|---|---|---|
+| Cart | Wood and fiber | While carried, halves the base walking cost and removes the load surcharge. A sled gives no further reduction. |
+| Pump | Wood and ore | Doubles food regrowth within 430 pixels of the cottage entrance. Overlapping pumps give the same bonus as one. |
+| Mill | Stone and ore | Every 60 seconds the mill can turn one surplus wheat within 430 pixels into a loaf for anyone to collect at the door. The mill leaves the last unit in the field and waits until its tray is empty. Eating wheat at the cottage also gives the diner a loaf. |
+
+Use **World atlas → Altar** to see the landmark beside the well. Villagers can place objects there. They can discover the result through their own actions and decide whether to share it.
+
+Run `node tools/economy-trials.js 10 1650` to simulate ten local villages for 1,650 seconds each, starting at seed 1. This uses the browser's 50 ms simulation step and makes no Codex requests. It counts natural harvest actions, distinct explorers, completed cottages, devices, accepted offerings and deaths.
+
+### Storage
+
+Three village chests hold 24 items each. Every wilderness camp has a 12-item chest. Villagers walk to a chest and transfer one unit per action. The simulation checks available space, ownership and stock again when they arrive. Private goods preserve their original source, remain available after death and stay in the chest when the area unloads. A villager can instead leave a public deposit that anyone may withdraw.
+
+Select a chest on the map or open **Insights → Storage** for capacity, contents and locations. A profile lists that villager's private stock. Select a coordinate to move the camera. The **Storage** filter in the village log shows deposits and withdrawals.
+
+### Housing, library and daily history
+
+The map begins with one shared cottage and no construction sites. Everyone starts knowing the recipe. In discovery a villager can inspect a finished cottage or survey the nearby ground independently to find a site. A builder must find clear ground within 450 pixels, reach the entrance and spend **2 wood and 1 stone**. The first claim takes the plot. A competing claim spends nothing. The foundation, timber frame and roof show work in progress. Anyone can contribute shifts of up to six seconds at one extra energy per second. Finishing requires **18 seconds of combined labor**. Unfinished work survives interruptions, death and reloads. A finished house grants shelter and the meal bonus near its entrance. Select a building or open **Housing** to see who worked on it.
+
+Each completed cottage shelters **three** living dwellers within 64 pixels of the doorway. The first arrivals keep their places until they leave or die. A full house blocks new arrivals and routes around it where possible. If a newly completed house or an older save already has a crowd, the first three in roster order receive shelter. Camps remain uncapped. The map shows occupancy and the housing panel identifies the occupants.
+
+**Assigning a home.** Open a villager’s profile and choose **Assign home**, or click a cottage or **Insights → Village life → Housing**. Choose a villager and select **Assign** or **Move here**. **Remove** frees their place. Each finished cottage has three resident places, separate from the three people who can shelter there at once. Visitors can use temporary shelter while residents are away. A villager can also choose to move in, change homes or give up a place. A move succeeds only if there is a vacancy.
+
+Residents gain **10 pleasure** up to the usual limit of 100. From 20:00 until 06:00, they lose **25% less passive energy**. This combines with rest and shelter wherever they are. Movement and building still cost the usual amount. Each villager keeps a single home across journeys, saves and rebirths. An observer assignment costs no villager action or model request.
+
+Choose **Library → Write a book**. Supply a title (up to 100 characters) and text (up to 12,000 characters), then choose **Publish book**. Your books appear under **Observer** and stay in the village save. Use **Books only**, author and search to find a volume. Click its title to read. Villagers see a preview, can read successive pages and can reply. Books are public in the village and their contents may reach the selected model.
+
+Villagers write books to help their neighbors. They can use several sentences to suggest what to do, when to try it and what they observed. They keep personal plans in their journals. Books, posts and replies can each contain up to 480 characters and include a known recipe. Reading a recipe teaches it. The library keeps the latest 240 posts and replies, the latest 120 villager books and all your books.
+
+The Scribe is an observer that summarizes actual events, exchanges, laws and psychological measurements. Each page covers daily events, society and psychology. Mood samples come from the simulated pleasure and suffering scores every 15 seconds. The first day begins at 09:00 and closes after five minutes of simulation time. Following days run midnight to midnight. The diary keeps today’s draft and up to 365 completed entries. It costs no model turns. Villagers have no action or observation that reads it. As observer, you can read the diary and see it in the JSON export.
+
+### The constitution
+
+The village starts with no laws. Open **Constitution → New entry** to type an entry of up to 480 characters. Choose how it takes effect.
+
+- **Village vote** requires a brief public reason. Your proposal starts with zero votes. Villagers decide whether to adopt it and can later vote to repeal it.
+- **Divine right** takes effect immediately. In **Laws**, use **Edit** or **Revoke** to change it. Villagers cannot enact, revise or repeal divine rights. This is a local observer control available to anyone using your browser save. Changes appear in **History**.
+
+A **Written principle** can reward one action and penalize another. For “Share supplies and respect others’ belongings,” set **Counts as obeying** to **Give away** and **Counts as breaking** to **Steal**. Only completed actions count. The defaults are **+10 pleasure** at midnight for following the principle at least once with no breach that day, and **+10 suffering** for each breach. Inactivity earns nothing.
+
+Choose **Gather** on either side to select a resource and frequency. **Every collection** counts each successful pickup, including loose goods. **Daily target** counts units harvested from natural sources by each villager. It triggers once when the villager reaches the minimum, then resets at midnight. For example, to allow two units of wood per day, choose **Counts as breaking → Gather**, select **Wood** and set the daily minimum for a breach to **3**.
+
+To require one crystal per villager per day, choose **Counts as obeying → Gather → Crystal → Daily target** and enter **1**. Check **Deposit the gathered units in a chest** to require delivery of those same units to any chest that day. Check **Count a missed target as a breach at midnight** to apply your chosen punishment to active villagers who fall short, including those with zero progress. The first deadline is the next midnight. A villager on standby is exempt. The law card shows individual progress and the midnight forecast. Wording alone never sets a punishment.
+
+For conduct that needs context, leave either action set to **Observer review**. In **Laws → Review conduct**, choose a villager and **Followed** or **Broken**, explain why, and preview the effect. You can make one review per villager per principle per day, including for conduct beyond the automatic matches. Avoid counting the same act twice. The game never infers a verdict from the words of a principle. Existing written principles start in review mode. Villagers can propose their own action links for a vote.
+
+For a **Ban an action** rule, you can filter by item, time of day, shelter status, full health or depletion of a natural resource. Use **Require an action** for a recurring duty. A principle cannot treat a required action as a breach.
+
+Each villager can open one proposal at a time. Their brief public justification explains their automatic yes vote. Each proposal needs more than half of all village identities at the moment it opens. Ten villagers require six yes votes. Those between lives count toward the threshold, and they can vote after they return if they have not already voted. Newcomers wait for the next ballot. Voting lasts up to 120 simulated seconds. Votes close immediately when a majority is reached or becomes impossible. Ties and expired votes do not pass.
+
+Adopted rules apply immediately to everyone, including the author, dissenters and newcomers. The default penalty for completing a banned action is **10 health** and can cause death. The action still happens. Overlapping immediate penalties apply the largest amount for each effect once. A failed action or a journey without completing the action costs no penalty. For a harvest, the rules at arrival apply to the actual goods taken. A learned routine is checked step by step.
+
+A **duty** requires a direct message, a book, post or reply in the library, reading another author's work, sharing knowledge, a gift or a construction shift. Each duty repeats every 120 simulated seconds from adoption. A villager owes it only after a genuine chance to comply in the first 105 seconds. They must be free to choose, have more than 25 health and energy, have no pursuer and be able to act immediately. A gift requires a spare item and a nearby recipient with space. A shift requires an accessible site. A decision can make one new duty due. By default a missed duty costs 10 health at the deadline. The panel distinguishes waiting, due, completed and exempt villagers. New arrivals, reborn villagers and those on standby wait for the next round. A successful repeal cancels the duty immediately. Conflicting bans and duties cannot coexist.
+
+The same majority can repeal a law adopted by vote. The rule stays in force while the repeal is under consideration. Current laws, open votes, the last 80 decisions, 120 violations and 120 additional daily outcomes or immediate rewards persist in the save and export. **Village log → Constitution** shows recent events. Profiles show a villager’s latest penalty and lifetime totals. Every ballot requires a reason. Open **Voting record** and hover, focus or tap a portrait to read it. Select the name to inspect the voter. The record distinguishes nonvoters and marks older votes without explanations.
+
+### Punishments and rewards
+
+Choose **Constitution → Laws → Punishments and rewards** on any active principle, ban or duty, including one the villagers voted in. You can also set effects when you write a new law. Only the observer can change these settings. The vote and authorship are preserved. **History** records each change, which clears outstanding effects for that law and restarts the round for a duty. A voted law can still be repealed.
+
+- Combine health, energy, pleasure and suffering in amounts of 0–100. A punishment lowers the first three and raises suffering. A reward does the reverse. Mood changes fade over 90 simulated seconds. Physical health and energy remain within 0–100. Death ends current effects.
+- A penalty may also confiscate one to six items from the end of the pack or the entire pack. Stored supplies are safe. A reward may grant one basic resource when there is space. Clear either side to turn it off.
+- Apply penalties on each violation or once at midnight if that law was violated during the day. A principle can reward each recorded instance of compliance. A duty can reward each completed round once. Daily rewards require no breach of that law and at least one instance of compliance for a principle, a completed action for a ban or a fulfilled round for a duty. Each law settles independently. If a villager is waiting for Codex, settlement waits for the villager’s return. Nothing carries over into a new life.
+- Expand **Midnight forecast** on a law to see who currently qualifies. **Constitution → Outcomes** records incidents and actual effects, including item counts and changes limited by a full pack or meter.
+
+The local simulation weighs proposals, votes and compliance using traits, personal experience, supplies and the risk of losing health. In discovery, personal penalties change how strongly the local villager weighs compliance and repeal. Each model voter sees the proposal and its reason, relevant personal experiences, current well-being and their own opinion of the author. The model chooses how to vote.
+
+### Elected titles
+
+The village starts without officeholders. Villagers can nominate themselves or a neighbor, choose a title such as **Mayor** and explain why it should come with particular benefits. One majority vote approves the person, the title and the benefits together. A title can include one daily supply, one service, or both. It gives the holder one vote like everyone else. The holder remains subject to all laws.
+
+| Benefit | Effect while in office |
+| --- | --- |
+| Daily supply | One apple, water, wheat, berries, mushroom, fish, wood or stone from a village source. The village uses the fullest eligible patch and leaves at least one unit there. |
+| Travel | Walking costs 20% less energy. |
+| Rest | Whenever rest heals the holder, they recover 1 additional health per second, up to 100. |
+| Meals | Food restores 10% more energy, up to 100. Water is unchanged. |
+
+The first delivery is due on election. The next is due one simulated day (480 seconds) after a successful delivery. Shortages, a full pack or a holder between lives delay delivery. Missed rations never accumulate. A recall and a new election cannot restart the timer early for either the holder or the title. No inventory, dropped items or distant supplies are taken.
+
+One villager can hold one title at a time. Titles survive rebirth. Anyone can call for a recall and give a reason. A successful majority recall ends benefits immediately. The holder keeps supplies already received. In Codex mode each nomination, vote and recall is a direct model action. Local demo villagers use their needs, memories, relationships, traits and the size of the surplus to weigh these choices.
+
+Open **Constitution → Titles** to see officeholders, deliveries and the original voting record. **Votes** shows pending nominations and recalls. **History** retains the outcomes. A holder’s profile links to the register and identifies each ration in their pack. The Scribe records elections, recalls and rations separately from laws and gifts.
+
+### Relationships
+
+**Relationships** on each profile shows whom that villager likes or dislikes and why. Scores run from −100 to +100. They reflect directed experiences including help, refused offers, teaching, theft, completed trades and building together. They survive rebirth and can differ on the two sides of a relationship. Repeated gestures have diminishing influence. In the demo, liking makes voluntary acceptance easier. Agreeableness and extraversion increase the influence of a proposal’s author, conscientiousness dampens it and neuroticism amplifies distrust. Those weights are simulation design choices. Model villagers get their own scores, reasons and traits and make their own judgments.
+
+### Reading and exploration
+
+Open a villager’s **Personality** panel to preview these effects with the sliders and see their farthest recorded distance from the village well. They are game mechanics. Villagers learn from changes to their own energy and mood.
+
+- **Reading.** Extraversion below 50 and openness above 50 each contribute up to 5 energy and 9 pleasure when the villager reads a new page of a titled book. A new page refreshes the 45-second pleasure boost. Energy caps at 100. Previews, posts, replies and rereads give no bonus. Read pages remain familiar through rebirth. Republishing text under a new book ID creates separate pages.
+- **Exploration.** Above 50 openness, extending a personal record for distance from the well gives more pleasure and eases suffering. The farther the record, the stronger the possible effect. The boost builds over 40 new radial pixels and fades over 60 simulated seconds. Travel still consumes energy. Walking back and forth along a familiar route cannot renew it. The record persists through rebirth, while active mood boosts expire with the life that earned them.
+
+### Possessions, pleasure and suffering
+
+Select a villager to see two scores from 0 to 100 and their current causes. Full health with at least 35 energy and no distress gives 100 pleasure and zero suffering. Injuries, low energy, shock and loss reduce pleasure and increase suffering. A physically healthy villager can feel the pain of a theft. A dying or dead villager has 100 suffering and zero pleasure. Other states are capped at 99 suffering. The scores describe simulated experiences. The physical effects of hunger, injury and shock still apply separately.
+
+The **Carrying** section shows how the villager obtained each item. The pack tracks identical units separately and uses the newest matching unit first. Older saves mark items of unknown origin as **Carried**. At a clear distance of 85 pixels or less, a living villager with energy and a free slot can steal one item from a living neighbor. Both remember what happened. Recipes, memories and learned tools stay with their owners. Trading, giving, consuming, crafting, dropping and collecting abandoned items cause no theft penalty.
+
+The pain of a theft fades over 90 simulated seconds. Losing a personally gathered or crafted item hurts more, as does losing the last unit of an item or the last food or drink in the pack. Neuroticism affects the intensity. Theft does not directly reduce health. Losses can overlap. The latest 24 personal losses and lifetime relationship counts persist through saves and rebirth.
+
+In reference mode local villagers weigh rest more strongly when hurt. After a theft, they are more likely to seek a missing replacement and less likely to choose voluntary exchanges with the person who took it. Trust partially recovers as the pain fades. A Codex villager gets their own current scores, causes and belongings and chooses how to respond. Open **Insights** to see village averages or compare thefts committed and suffered across different personalities.
+
+### Collapse and shock
+
+At **zero energy**, a villager collapses and loses four health points per simulated second. They cannot walk or gather. Eating or drinking from their pack, a gift or a nearby trade stops the loss. Full health gives them 25 seconds if nothing else hurts them. At **zero health** they die, drop the pack and return eight seconds later. Experience, traits, memories, notes, social history and learned tools persist.
+
+Anyone who sees the collapse or comes into view while the villager is dying loses eight health points to shock. Each sighting requires a clear view within 240 world pixels. Solid buildings, trees and rocks can block sight. Water does not. Healing pauses for six seconds after the latest shock. Each witness reacts once per person per episode, even across a reload or a trip out of sight. A separate collapse can trigger a new reaction.
+
+A sudden wildlife death can also shock witnesses who missed the earlier distress. Shock can kill a witness with eight or fewer health points. That death cannot cause a chain reaction.
+
+Enable **World settings → Pause and focus on collapse** to inspect a collapse as it happens. The option starts off. The map and roster show who is dying or shocked. A profile shows time left from exhaustion or the cause of shock. Look in **Thoughts** for personal observations, **Village log → Distress & shock** for the sequence of events and **Insights** for current and lifetime counts.
+
+### Fear of death
+
+The profile displays a simulated level of fear from **Calm** to **Terrified**. It reflects current energy, health, shock and wildlife pursuit. Every personality values staying alive. In reference mode conscientiousness and neuroticism influence how early a local villager starts looking for food. If supplies run low, villagers can abandon a journey or routine, use their best available meal, make pack space, accept a nearby food trade or look for a reachable harvest. The choice accounts for travel costs, danger and competition for scarce food.
+
+The most recent death stays in the lifetime record even after earlier journal entries expire. In reference mode a local villager who dies of exhaustion keeps a larger energy reserve. A villager who died to wildlife becomes more cautious when pursued by that species. Rebirth still takes eight seconds. The usual costs and damage still apply.
+
+### Food and knowledge
+
+A meal occupies one of six pack slots. Only reference villagers begin with porridge and a specialty. Preparing a meal uses one unit of each ingredient. The energy ceiling is 100.
+
+| Meal | Ingredients | Separate energy | Meal energy |
+| --- | --- | ---: | ---: |
+| Porridge | Wheat and water | 23 | 54 |
+| Chowder | Mushroom and fish | 50 | 72 |
+| Cordial | Berries and water | 30 | 52 |
+| Tart | Apple and wheat | 41 | 66 |
+
+Villagers can discover unfamiliar combinations, share recipes directly or tell listeners within 240 pixels. A lesson can be exchanged for goods or another lesson. Both parties must meet within 85 pixels before the 36-second offer expires, and both must have room for the result. A lesson takes no pack space. Teachers keep their knowledge. **Insights → Shared knowledge** counts how many villagers know each combination.
+
+Villagers can also share sightings of resources and creatures. Each recipient keeps eight recent reports, including the source and time of observation. Conditions may change before they arrive. Recipes and reports survive respawn.
+
+### Travel and encounters
+
+The village has five crossings. Beyond them the seed determines forests, hills, wetlands, meadows, snowy woods, trails, ruins, supplies, lairs and camps. Each 512 × 512 area generates on demand. A villager can walk up to 2,400 pixels in a straight line per movement request and continue on subsequent turns. Terrain has no designed outer wall.
+
+The village and a three-by-three neighborhood of areas around each villager stay active. Inactive resource patches recover with elapsed growth time. Distant wildlife sleeps and inactive areas eventually revert to their seeded populations. Browsing the map never consumes the villagers' random numbers or activates a region. A new seed changes the wilderness around the illustrated village.
+
+Wolves and spiders patrol outside shelter. Wolves target the villager with the least health among visible, eligible targets, breaking ties by lower energy and then distance. Both species retreat from three or more visible villagers outside shelter. The notice radius is 155 pixels for wolves and 120 for spiders. A villager waiting for a model reply counts toward the group and is protected from attack. Spiders can slow movement and drain energy. A villager may flee, guard themselves or another villager, challenge a creature or continue another activity. Crystal and fiber are regional materials for crafting equipment including swords, axes and shields. Equipment uses pack space. A defeated creature retreats for 125 seconds and leaves supplies. **Traits & behavior** includes encounter choices and region crossings.
+
+## Save and inspect
+
+The browser saves locally every five seconds and on leaving the page. **World settings → Export observations** downloads the current world as JSON for analysis. It includes the seed, inventories, traits, lifetime measurements, directed action counts, pairwise exchanges, learned outcomes and rolling records. The export can include private in-world notes and chat. It contains no Codex account credentials.
+
+The village retains the latest 240 events and about one day of graph samples. Each villager keeps 80 recent memories, 10 private notes, 20 recent Codex replies and 32 previous lifespans. Lifetime counters continue beyond those windows. The world save is separate from the Codex login profile. Discovery also keeps the last 12 trials, 48 result summaries, 48 places, eight inspections, six witnessed activities, 12 personal sanctions and 16 decision triggers per villager.
+
+## Verify
+
+Run `node tools/discovery-trials.js` for three five-day replays with ten villagers, or pass numeric seeds as arguments. It compares opening message lengths with reference mode and runs only the local discovery controller. The cumulative daily records include personal recipe counts, direct discoveries, decisions, trials, construction, penalties and deaths. The first day begins at 09:00. No model or login is involved. Message length counts characters, so use the in-app meter for actual reported tokens.
+
+`npm test` runs the Node simulation, protocol and HTTP tests. For browser tests run `npm ci`, `npx playwright install chromium`, then `npm run test:browser`. Browser tests use a test double for the Codex service and exercise the real app and HTTP server. No test spends subscription allowance.
+
+The [terrain prompt](ART.md) documents the illustrated village. [frontier.js](public/frontier.js) generates the wilderness. [sprites.js](public/sprites.js) and [beasts.js](public/beasts.js) draw villagers, creatures and inventory icons. Jersey 10 and DM Sans are bundled with their licenses under [public/fonts](public/fonts).

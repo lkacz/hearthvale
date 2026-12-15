@@ -1,0 +1,32 @@
+#inspectMeaning{width:100%;font-size:15px}
+#meaningPreview .fine{margin-top:8px}
+.excerpt.meaning{border-color:#85caef99}
+.excerpt.meaning small,.entry.meaning b{color:#99d7fa}
+.excerpt.meaning p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.entry.meaning>.row{flex-wrap:wrap}
+.entry.meaning small{display:block;margin-bottom:9px}
+.entry.meaning small b{font-weight:550;color:#c5cfdf}
+
+#modal:has(#meaningView){width:min(590px,95vw)}
+#meaningView{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.meaning-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,1fr);align-items:center;gap:12px}
+.meaning-days{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px}
+#meaningView select{font-weight:650;color:var(--cream);max-width:100%;min-height:36px}
+#meaningPerson{font-size:15px;flex:1}
+#meaningDay{text-align:center}
+#meaningPage{background:var(--tile);border:1px solid #ffffff10;border-radius:13px;padding:17px 19px}
+#meaningPage>.row{flex-wrap:wrap;row-gap:4px}
+#meaningPage h3{color:var(--cream);font-size:15px}
+#meaningText{margin:18px 0;padding-left:14px;border-left:3px solid #85caef99;font-size:17px;line-height:1.55;white-space:pre-wrap}
+.meaning-experience{border-top:1px solid #ffffff19;padding-top:13px}
+.meaning-experience h4{font-size:13px;color:#99d7fa;margin-bottom:5px}
+#meaningEvidence{color:#dee5f0;white-space:pre-wrap}
+.meaning-wait{text-align:center;padding:8px}
+.meaning-wait svg{color:#99d7fa}
+.meaning-wait h3{margin:9px 0 5px}
+@media(max-width:540px){
+  #meaningView{padding:14px;gap:12px}
+  .meaning-controls{grid-template-columns:minmax(0,1fr)}
+  #meaningPage{padding:14px}
+  #meaningText{margin:13px 0;font-size:16px;padding-left:10px}
+}

@@ -1,0 +1,159 @@
+#modal:has(#assembly){width:min(565px,95vw)}
+#modal:has(#lawEditor){width:min(536px,95vw)}
+.law-create{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--cream);font-weight:700}
+#assembly #newLaw{padding:9px 14px;min-height:39px}
+#assembly .divine-badge,#assembly .divine-controls button:first-child{display:inline-flex;align-items:center;gap:6px;color:var(--gold);background:#ffce7212}
+#assembly .divine-controls{margin-top:11px}
+#assembly .divine-controls button{padding-inline:13px}
+#assembly .divine-controls button+button{color:var(--red)}
+#assembly [data-divine]{border-color:#b78a4166}
+#assembly .new-entry{border-color:var(--mint)}
+#assembly .law-effect{color:var(--gold);margin-block:4px 10px}
+#lawNotice{color:var(--mint);background:#83dfac12;padding:9px 12px;border-radius:8px}
+#lawEditor{gap:14px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+#lawEditor label{font-size:13px;font-weight:650;margin-bottom:6px}
+#lawEditor small{margin-left:auto;color:var(--muted);font-size:12px;font-weight:500}
+#lawEditor textarea,#lawEditor select,#lawEditor input{font:inherit;background:#101722;color:#f7f6fb;border:1px solid #49556c;border-radius:9px;width:100%;min-width:0;max-width:100%;padding:10px 11px}
+#lawEditor textarea{display:block;line-height:1.55;resize:vertical;min-height:65px}
+#lawEditor textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+#lawEditor .law-path,#lawEditor .law-controls,#lawEditor .law-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#lawEditor .law-path{background:#121824;border:1px solid #343d4c;border-radius:12px;padding:4px;gap:4px}
+#lawEditor .law-path button{border-radius:8px;color:var(--muted);font-size:13px}
+#lawEditor .law-path [aria-pressed=true]{color:var(--gold);background:#40372b;box-shadow:inset 0 0 0 1px #f4c16144}
+#lawPath{font-size:13px}
+#gatherFields{margin:0;min-width:0;padding:10px 12px 12px;border:1px solid #49556c;border-radius:11px;background:#151c29}
+#gatherFields legend{padding:0 6px;font-size:13px;font-weight:700;color:var(--gold)}
+.gather-controls{display:grid;grid-template-columns:1fr 1.15fr;gap:10px}
+.gather-controls:has(:where(#gatherAmount:not([hidden]))){grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(82px,.6fr)}
+.gather-controls>div{min-width:0;align-self:end}
+#gatherCount:invalid{border-color:var(--red)}
+#gatherOptions{display:grid;gap:4px;margin-top:9px}
+#gatherOptions label{margin:0;min-height:26px;line-height:1.4;font-weight:550}
+#gatherOptions label:has(:disabled){color:var(--muted);cursor:default}
+#gatherOptions input[type=checkbox]{flex:0 0 17px;width:17px;padding:0;margin:0;accent-color:var(--gold)}
+#gatherHint{color:var(--muted);font-size:12px;line-height:1.45;margin:8px 0 0}
+.gather-progress .row{flex-wrap:wrap;gap:4px}
+.gather-progress b{font-size:12px;font-variant-numeric:tabular-nums}
+@media(max-width:500px){
+  #gatherFields .gather-controls{grid-template-columns:minmax(0,1fr) minmax(82px,.55fr)}
+  #gatherFields .gather-controls>div:first-child,#gatherFields .gather-controls>div:has(+[hidden]){grid-column:1/-1}
+  #gatherOptions label{min-height:34px}
+}
+@media(max-width:380px){
+  #gatherFields .gather-controls{grid-template-columns:minmax(0,1fr)}
+}
+#lawScope{font-size:13px;line-height:1.55;padding:10px 13px;background:#ffce720d;color:var(--cream);border-left:3px solid var(--gold);border-radius:8px}
+#effectEditor{display:grid;grid-template-columns:minmax(0,1fr);margin-top:8px;gap:7px}
+#effectEditor details{--accent:var(--red);background:#151c29;border:1px solid #384356;border-radius:10px}
+#effectEditor #lawReward{--accent:var(--mint)}
+#effectEditor summary{padding:9px 12px;min-height:44px;gap:10px;border-radius:9px}
+#effectEditor summary:hover{background:#ffffff08}
+#effectEditor summary::before{display:none}
+#effectEditor summary b{color:var(--accent);font-weight:650}
+#effectEditor summary span{flex:1;text-align:right;font-size:12px;line-height:1.5;color:#d4deef;font-variant-numeric:tabular-nums}
+#effectEditor summary svg{color:var(--muted)}
+#effectEditor details[open] summary svg{transform:rotate(180deg)}
+#effectEditor .effect-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:12px;border-top:1px solid var(--line)}
+#effectEditor .effect-options,#effectEditor .effect-amounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#effectEditor .effect-options [hidden]+div{grid-column:1/-1}
+#effectEditor .effect-amounts{grid-template-columns:repeat(4,minmax(0,1fr))}
+#effectEditor label{gap:4px;font-size:12px}
+#effectEditor label span{color:var(--accent);font-weight:800}
+#effectEditor input:invalid{border-color:var(--red)}
+#effectEditor .row{gap:12px}
+#effectEditor small{margin-left:0;line-height:1.5}
+#effectEditor .mini{padding-inline:13px}
+#effectEditor .effect-hint{font-size:12px;border-left:2px solid var(--accent);padding-left:9px}
+#lawEditor .law-reset-note{font-size:13px}
+#lawEditor .law-controls>div:first-child:has(+[hidden]){grid-column:1/-1}
+#lawEditor .law-buttons{grid-template-columns:2fr 3fr}
+#lawEditor .law-buttons button{padding-inline:8px;white-space:normal}
+@media(min-height:520px){
+  #lawEditor .law-buttons{position:sticky;bottom:0;background:var(--panel);padding-block:10px;box-shadow:0 -1px var(--line);margin-bottom:-10px}
+  #modal:has(#lawEditor){scroll-padding-block:78px 72px}
+}
+@media(min-width:640px) and (max-height:820px){
+  #modal:has(#lawEditor){width:min(610px,95vw);max-height:95dvh}
+  #lawEditor{gap:10px;padding-block:12px}
+  #lawEditor textarea{line-height:1.35;padding:8px 11px;min-height:54px}
+  #lawEditor .law-buttons{margin-bottom:0}
+}
+@media(max-width:500px){
+  #lawEditor{padding:14px}
+  #lawEditor .law-controls{grid-template-columns:minmax(0,1fr)}
+  #lawEditor .law-path button{font-size:12px;gap:4px}
+  #lawEditor textarea,#lawEditor select,#lawEditor input{font-size:16px}
+  #effectEditor .effect-options{grid-template-columns:minmax(0,1fr)}
+  #effectEditor .effect-amounts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #effectEditor summary{padding:9px 10px;display:grid;grid-template-columns:minmax(0,1fr) 16px;gap:2px 6px}
+  #effectEditor summary span{text-align:left}
+  #effectEditor summary svg{grid-column:2;grid-row:1/3}
+}
+#assembly .law-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+#titleGuide[open]{margin-bottom:5px}
+#titleGuide strong{color:var(--cream)}
+#assembly .title-card:focus{outline:2px solid var(--gold);outline-offset:1px}
+#assembly .title-motion{color:var(--gold);background:transparent}
+#assembly [data-motion=duty] .law-kind{color:#97d7ff;background:#6fbcea17}
+.duty-progress{margin-top:9px;padding:10px 12px 7px;background:#161e2d;border-radius:10px;font-size:12px}
+.duty-progress>div{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}
+.duty-progress time{color:var(--muted)}
+.duty-progress b,.duty-roll summary:hover{color:#97d7ff}
+.duty-roll summary{min-height:30px}
+.duty-roll [data-duty=met] b{color:var(--mint)}
+.duty-roll [data-duty=due] b{color:var(--gold)}
+.duty-roll[open]{margin-bottom:5px}
+.law-violation small{display:block;color:var(--muted);margin:4px 0}
+#assembly [data-motion=recall] .title-motion{color:var(--red)}
+.title-heading{display:flex;gap:12px;align-items:center;margin:13px 0}
+#assembly .title-holder{gap:9px;font-size:15px;min-width:0}
+#assembly .title-name{padding-left:12px;border-left:1px solid #ffffff27;margin:0;color:var(--gold)}
+.title-provision{padding:10px 12px;background:#161e2d;border-radius:10px;margin-bottom:9px}
+.title-provision small{font-size:12px}
+.title-benefits{display:flex;align-items:center;gap:7px;line-height:1.55;font-weight:600;margin-top:3px}
+.title-benefits svg{color:var(--mint)}
+#assembly .title-delivery{margin-top:5px}
+#assembly .title-link{color:var(--gold);font-size:13px}
+.title-card .title-link{margin:0 0 7px}
+@media(max-width:415px){
+  #assembly .law-tabs{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.15fr) minmax(0,1.48fr)}
+  .title-heading{align-items:flex-start;flex-direction:column;gap:8px}
+  #assembly .title-name{padding-left:0;border-left:0}
+}
+
+/* Explanations stay inside the card as a record scrolls. */
+.law-voters{position:relative}
+.ballot-help{display:block;color:var(--muted);font-size:12px;line-height:1.55;margin-top:3px}
+.ballot-pair{display:inline-flex;align-items:center;gap:3px}
+#assembly .ballot-pair [data-voter]{min-height:33px;width:33px;border-radius:10px}
+#assembly [data-voter][data-open]{box-shadow:inset 0 0 0 1px var(--gold);background:#ffd87815}
+.ballot-reason{
+  --tip-width:min(295px,100%);
+  position:absolute;z-index:2;pointer-events:none;top:0;
+  left:clamp(0px,var(--tip-x,0px),100% - var(--tip-width));
+  width:var(--tip-width);padding:11px 13px;
+  background:#101823;color:#f6f5f2;box-shadow:0 6px 20px #0007;
+  border:1px solid #57647a;border-radius:10px;font-size:13px;
+  line-height:1.45;overflow-wrap:anywhere;white-space:normal;
+}
+.ballot-reason[hidden]{display:none}
+.ballot-reason b{display:block;font-size:12px;margin-bottom:3px}
+@media (pointer:coarse){
+  #assembly .ballot-pair [data-voter]{min-height:42px;width:42px}
+  #assembly .ballot-pair [data-person]{min-height:42px}
+}
+
+#assembly .law-actions{gap:7px}
+#assembly .law-actions button{flex:1 1 auto}
+#assembly [data-review]{font-size:13px;color:var(--mint);background:#83dfac12;padding:6px 8px;white-space:normal}
+#assembly [data-review]:hover{background:#83dfac21}
+#reviewPrinciple,#reviewActivity,#reviewPreview{font-size:13px;line-height:1.55;border-radius:10px;background:#141c29;padding:10px 12px}
+#reviewPrinciple h3{margin:4px 0;color:var(--cream)}
+#reviewPrinciple p,#reviewActivity p,#reviewHistory p{font-size:13px}
+#reviewPrinciple p{color:var(--gold)}
+#reviewActivity .row{flex-wrap:wrap}
+#reviewActivity .row span{margin-left:auto;color:var(--muted)}
+#reviewActivity summary,#reviewHistory summary{min-height:31px;color:var(--gold)}
+#reviewActivity time,#reviewHistory time{font-size:12px;color:var(--muted)}
+#reviewActivity p,#reviewHistory p{padding:5px 0;border-top:1px solid var(--line)}
+#reviewPreview{border-left:3px solid currentColor}

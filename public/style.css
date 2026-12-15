@@ -128,6 +128,8 @@ aside{flex:0 0 var(--rail);min-width:0;display:flex;flex-direction:column;positi
 .count{font-size:11.5px;border-radius:6px;min-width:22px;padding:2px 5px;background:#ffffff13}
 .active .count{background:#ffca7022}
 #content{flex:1;overflow-y:auto;overscroll-behavior:contain}
+/* Live profiles and insights restore their own scroll position. */
+#content:not(.list):not(.thought-feed){overflow-anchor:none}
 #content.list{display:flex;flex-direction:column;padding:4px 17px}
 .person{flex:1 0 55px;max-height:84px;gap:12px;width:100%;text-align:left;justify-content:start;min-width:0}
 .person+.person{border-top:1px solid #ffffff0f}
@@ -184,6 +186,7 @@ footer button svg{width:17px}
 .chip.good{color:var(--mint)}
 .data{margin:8px 0 0;font-size:13px;gap:6px;overflow-wrap:anywhere}
 .data>span:last-child{flex-shrink:0}
+#content .data>b{overflow-wrap:normal}
 #fear{margin:12px 0 4px}
 #fear b{color:var(--gold)}
 #fear [data-fear=Calm]{color:var(--mint)}

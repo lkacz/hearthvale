@@ -156,8 +156,14 @@ function renderPanel() {
     pane.className=''
     pane.innerHTML=tab==='insights'?insights(w,showDemo()):detail(w,w.agents[selected],scene.tracking)
     for(const d of pane.querySelectorAll('details')) d.open=expanded.includes(d.dataset.key)
-    pane.scrollTop=top
-    if(active) $(active)?.focus({preventScroll:true})
+    // Localization runs in a mutation observer. Restore against the final
+    // line wrapping, before paint, and never write into a different tab.
+    const first=pane.firstElementChild
+    queueMicrotask(()=>{
+      if(pane.firstElementChild!==first)return
+      if(pane.scrollTop!==top)pane.scrollTop=top
+      if(active) $(active)?.focus({preventScroll:true})
+    })
     prevPanelTime=w.time
   }
   panelDirty=false

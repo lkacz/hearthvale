@@ -2138,3 +2138,35 @@ test('a model can try a visible landmark and learn the outcome from its next obs
   await page.locator('#stock').click()
   await expect(page.locator('#workshops .data b')).toHaveText('1')
 })
+
+test('model actions can discover upgrades from an active sled and a traded product without the observer catalogue',async({page})=>{
+  const world=createWorld({count:1,seed:71,discovery:true})
+  Object.assign(world.agents[0],{x:444,y:386,energy:90,inventory:{wood:2,stone:1,crystal:1,wagon:1},belongings:[]})
+  await loadVillage(page,world)
+  const prompts=[]
+  scenario=(state,prompt)=>{
+    prompts.push(prompt)
+    const bag=state.inventory
+    const pair=bag.stone?['wood','stone']:bag.crystal?['wood','crystal']:
+      state.sled && bag.axe?['sled','axe']:bag.chariot?['chariot','wagon']:null
+    const action=pair?{action:'discover',item:pair[0],want:pair[1]}:{action:'rest'}
+    return {action,usage:{totalTokens:24}}
+  }
+  await page.locator('#codex').click()
+  await page.locator('#limit').fill('5')
+  await page.locator('#start').click()
+  await page.locator('[data-speed="10"]').click()
+  await expect(page.locator('#toast')).toContainText('5 actions · 120 tokens',{timeout:15000})
+  expect(prompts[0]).not.toMatch(/chariot|caravan|crane|granary|pavilion|active sled/i)
+  expect(prompts[1]).toContain('An active sled counts as one ingredient')
+  expect(prompts[2]).not.toMatch(/chariot|caravan/i)
+  expect(observed[3].state.inventory).toEqual({chariot:1,wagon:1})
+  expect(observed[3].state.sled).toBeUndefined()
+  const result=observed[4].state
+  expect(result.inventory).toEqual({caravan:1})
+  expect(result.knownRecipes.map(r=>r.item)).toEqual(['sled','axe','chariot','caravan'])
+  await page.reload()
+  await page.locator('#stock').click()
+  await expect(page.locator('[data-equipment=caravan] b')).toHaveText('1')
+  await expect(page.locator('#inspectRecipes')).toContainText('4 / 30')
+})

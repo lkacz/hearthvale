@@ -7,6 +7,7 @@ import {awaitModel,startDemo} from './control.js'
 import {archiveView} from './archive-view.js'
 import {housingView} from './housing-view.js'
 import {storageView} from './storage-view.js'
+import {techCatalog,local} from './tech-view.js'
 import {compare,network} from './research.js'
 import {personalityView} from './personality-view.js'
 import {plansView} from './plans-view.js'
@@ -147,6 +148,8 @@ function openHousing(house,person){
   housingView(w,scene,showDialog,house,person,()=>{panelDirty=true;return save()})
 }
 $('content').addEventListener('click',e=>{
+  const recipe=e.target.closest('#inspectRecipes,[data-blueprint]')
+  if(recipe)return techCatalog(w,showDialog,recipe.dataset.blueprint)
   if(e.target.closest('#inspectMap'))$('atlas').click()
   if(e.target.closest('#inspectLibrary'))$('library').click()
   if(e.target.closest('#inspectDiary'))$('diary').click()
@@ -475,11 +478,15 @@ function guide(){
     <p>Every 60 seconds a mill can turn one wheat from a field within 430 pixels into a public loaf at the door. It waits until the loaf is taken and leaves at least one wheat in the field.</p>
     <h3 class="row">${pixel('cart',21)}Cart · Wood + fiber</h3>
     <p>Carrying a cart halves the energy cost of walking and removes the cost of the load. A sled gives no extra discount.</p>
+    <p>${local('Crafted items can become ingredients. Villagers can upgrade an installed device at its cottage by bringing the other ingredient. Explore every combination in the catalogue.',
+      'Z gotowych wyrobów można tworzyć kolejne przedmioty. Zamontowane urządzenie da się ulepszyć na miejscu, przynosząc do chaty drugi składnik. W katalogu znajdziesz wszystkie połączenia.')}</p>
+    <button id="guideRecipes" class="outline">${icon('book',17)}${local('Recipe catalogue','Katalog receptur')}</button>
   </details>
   ${language()==='pl'?polishGuide(w.discovery):english}
   <details><summary>Read the Codex rules</summary><pre>${esc(rules)}</pre></details>
   <button id="return" class="outline">Back to settings</button></div>`)
   $('return').onclick=settings
+  $('guideRecipes').onclick=()=>techCatalog(w,showDialog)
 }
 function newVillage(){
   const seed=crypto.getRandomValues(new Uint32Array(1))[0]

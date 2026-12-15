@@ -9,7 +9,8 @@ import {learningPreview} from './learning-view.js'
 import {mindControls} from './plans-view.js'
 import {meaningPreview} from './meaning-view.js'
 import {nightPreview} from './night-view.js'
-import {RECIPES,MEALS,FORMULAS,knownFormulas,MINERALS} from './exchange.js'
+import {RECIPES,MEALS,FORMULAS,knownFormulas,MINERALS,recipeTier} from './exchange.js'
+import {readyToCraft} from './tech-view.js'
 import {regionAt} from './frontier.js'
 import {opinion} from './affinity.js'
 import {titleOf,benefitsText,grantStatus} from './titles.js'
@@ -177,11 +178,11 @@ function discoveryRecipes(w,a) {
       source==='shared'?'Taught by '+author:source==='trade'?'Traded with '+author:
       source==='library'?'Library · '+author+' · '+post:'Learned'
     const note=a?origin+(life?' · Life '+life:''):''
-    const badge=a?(ingredients.every(k=>a.inventory[k]>0)?'Ready':''):
+    const badge=a?(readyToCraft(w,a,item)?'Ready':''):
       w.agents.filter(b=>b.recipes?.includes(item)).length+' / '+w.agents.length
-    return `<div class="recipe" data-product="${esc(item)}" data-source="${esc(source)}">
+    return `<button class="recipe" data-blueprint="${item}" data-product="${esc(item)}" data-source="${esc(source)}">
       ${pixel(item,22)}<span>${esc(cap(item))}<small>${esc(ingredients.join(' + '))}</small>
-      ${note?`<small>${esc(note)}</small>`:''}</span><b>${esc(badge)}</b></div>`
+      ${note?`<small>${esc(note)}</small>`:''}</span><b>${esc(badge)}${icon('right',13)}</b></button>`
   }).join('')
   return rows+(a?'':'<p class="small">Counts show how many villagers know each combination.</p>')
 }
@@ -191,10 +192,10 @@ function recipes(w,a) {
   const benefit={axe:'Gear · Wood',sword:'Gear',shield:'Protection',mill:'Milling',pump:'Irrigation',cart:'Travel'}
   const rows=known.map(k=>{
     const parts=RECIPES[k]
-    const value=MEALS[k]?'+'+MEALS[k]+' energy':benefit[k]
-    const ready=a && parts.every(p=>a.inventory[p])
+    const value=MEALS[k]?'+'+MEALS[k]+' energy':benefit[k] || (language()==='pl'?'Poziom ':'Level ')+recipeTier(k)
+    const ready=a && readyToCraft(w,a,k)
     const students=w.agents.filter(b=>b.recipes.includes(k)).length
-    return `<div class="recipe">${pixel(k,22)}<span>${cap(k)}<small>${parts.join(' + ')}${a?'':' · '+value}</small></span><b>${a?(ready?'Ready · ':'')+value:students+' / '+w.agents.length}</b></div>`
+    return `<button class="recipe" data-blueprint="${k}">${pixel(k,22)}<span>${cap(k)}<small>${parts.join(' + ')}${a?'':' · '+value}</small></span><b>${a?(ready?'Ready · ':'')+value:students+' / '+w.agents.length}${icon('right',13)}</b></button>`
   }).join('')
   return rows+(a?'':'<p class="small">Counts show how many villagers know each combination. Every villager can also bake bread and make sleds.</p>')
 }

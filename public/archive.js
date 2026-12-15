@@ -182,8 +182,11 @@ export function archiveAction(w,a,c,api) {
 
 function recipeAdvice(w,item){
   const [first,second]=FORMULAS[item]
+  if(first==='sled' || second==='sled')
+    return 'To make '+item+', combine '+first+' and '+second+'.'
   const method='combine '+first+' and '+second+' to make '+item+'.'
-  if(w.discovery===true)return 'With both ingredients in your pack, '+method+' Set aside one of each for every batch.'
+  if(w.discovery===true || !STAPLES[first] || !STAPLES[second])
+    return 'With both ingredients in your pack, '+method+' Set aside one of each for every batch.'
   const separate=STAPLES[first]+STAPLES[second]
   return 'If you need energy, '+method+' Before bonuses, the meal restores up to '+
     MEALS[item]+' energy. The ingredients on their own give just '+separate+' in total.'

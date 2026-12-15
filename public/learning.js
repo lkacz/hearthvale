@@ -133,6 +133,12 @@ export function closeTrial(w,a,reason){
     if(p.cart)row.cart=true
   }
   if(p.inside)row.sheltered=true
+  // Only record what was actually carried. The villager can compare trials
+  // with and without equipment without seeing the effect table.
+  if(['move','rest','gather','build','work','fight'].includes(row.action)){
+    const carried=Object.keys(p.inventory).sort()
+    if(carried.length)row.carried=carried
+  }
   if(row.action==='eat'){
     row.carried=Object.keys(p.inventory).filter(k=>k!==row.item).sort()
     row.startEnergy=round(p.energy)

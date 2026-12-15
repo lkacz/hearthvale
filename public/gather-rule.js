@@ -58,8 +58,16 @@ export function risksGatherBreach(p,a,node,item){
 
 export function gatherUnits(a,node){
   if(!node || node.dropped || node.amount<2 || packSize(a)>CAPACITY-2)return 1
-  if(node.type==='wood' && a.inventory.axe>0)return 2
-  return node.zone && node.type!=='water' && Object.hasOwn(FOOD,node.type)?2:1
+  const bag=a.inventory
+  let units=1
+  if(node.type==='wood')units+=bag.crane?2:bag.axe?1:0
+  else if(['stone','crystal',...MINERALS].includes(node.type))
+    units+=bag.crane || bag.hoist?2:bag.drill?1:0
+  else if(node.type!=='water' && Object.hasOwn(FOOD,node.type)){
+    if(node.zone)units++
+    if(bag.basket || bag.wagon || bag.caravan)units++
+  }
+  return Math.min(units,node.amount,CAPACITY-packSize(a))
 }
 
 export function advancesGather(p,a,command,node){

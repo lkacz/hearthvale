@@ -17,7 +17,8 @@ import {atDoor,cottageAt,roomFor,deniedEntry,blockedDoor,fullCottages,crossesDoo
 import {prepareStorage,storageOptions,storageTarget,storageAction,storageSnapshot,storageRules,STORAGE_REACH} from './storage.js'
 import {travelFactor,restBonus,mealFactor,deliverGrant,titleTick,titleText} from './titles.js'
 import {STAPLES,FOOD,RECIPES,MINERALS,initKnowledge,knownFormulas,canOffer,canReceive,transfer,exchangeAction,exchangeOptions,exchangePrompt} from './exchange.js'
-import {prepareEconomy,placement,placeItem,millGrain,bakeSurplus,activePumps,deviceAt,fittings,altarReach} from './industry.js'
+import {prepareEconomy,placement,placeItem,millGrain,bakeSurplus,activePumps,deviceAt,fittings,altarReach,installedPart,upgradeWorkshop} from './industry.js'
+import {clinicAt,travelEnergy,serveMeal,walkDistance} from './benefits.js'
 import {survivalState,survivalAction,interruption,hasFood} from './survival.js'
 import {distressTick,dyingInSight,recovered,canSee,EXHAUSTION_PER_SECOND,SIGHT,SHOCK_LOSS,SHOCK_SECONDS} from './distress.js'
 import {take,put,possessions,feelings,rememberLoss,trust,LOSS_SECONDS,packSize as load,CAPACITY} from './experience.js'
@@ -483,7 +484,7 @@ function swapPossible(a,b,item,want) {
   return load(a)+change<=CAPACITY && load(b)-change<=CAPACITY
 }
 const api={event,observerEvent,record,activity,reject,observation,speak,tie,random,pick,other,distance,visible,ruleText,recovered,
-  grant:(w,p)=>deliverGrant(w,p,api),
+  installedPart,upgradeWorkshop,grant:(w,p)=>deliverGrant(w,p,api),
   sheltered,execute,die,walkable:passable,route,leaveLoot,load,capacity:CAPACITY,refugeFor,swapPossible}
 
 // Observer edits are explicit local UI operations. Never route them through
@@ -678,7 +679,7 @@ function perform(w,a,c,arrival,receipt) {
       if(w.discovery && a.learning?.open)Object.assign(a.learning.open.trial,{item:node.type,target:node.id,units})
       learn(a,node.id,1)
       if(!w.discovery)harvestInsight(w,a,node,true)
-      event(w,a,'gather',a.name+(node.dropped ? ' picked up ' : ' gathered ')+(units>1?'2 ':'')+node.type+'.',null,node.type)
+      event(w,a,'gather',a.name+(node.dropped ? ' picked up ' : ' gathered ')+(units>1?units+' ':'')+node.type+'.',null,node.type)
       return activity(w,a,'Gathering '+node.type)
     case 'drop': {
       if (!owns(a,item)) return fail('Missing item.')
@@ -709,6 +710,7 @@ function perform(w,a,c,arrival,receipt) {
       a.energy += gain
       take(a,item)
       recovered(w,a,api)
+      serveMeal(w,a,item,api)
       if(inside && item==='wheat')millGrain(w,a,api)
       const drink = item==='water'
       if(w.discovery)observation(w,a,'I consumed '+item+'. My energy rose by '+Number(gain.toFixed(2))+'.')
@@ -1126,7 +1128,9 @@ function move(w,a,dt) {
   }
   const next = a.path[0], dx = next.x-a.x, dy = next.y-a.y
   const d = Math.hypot(dx,dy)
-  const travel = Math.min(d,dt*46*(a.webbedUntil>w.time?.75:1))
+  const start=w.time-dt
+  const slowed=Math.max(0,(a.webbedUntil||0)-start)
+  const travel = Math.min(d,walkDistance(dt,slowed))
   a.facing = Math.abs(dx)>Math.abs(dy) ? (dx<0?'left':'right') : (dy<0?'up':'down')
   const x = d ? a.x + dx*travel/d : next.x
   const y = d ? a.y + dy*travel/d : next.y
@@ -1145,8 +1149,9 @@ function move(w,a,dt) {
     }
   }
   a.stats.distance+=travel
-  const cost = a.inventory.cart>0 ? .5 : a.sledRemaining>0 ? .75 : 1+load(a)*.08
-  a.energy = Math.max(0,a.energy-travel*.032*cost*(a.hydratedUntil>w.time ? .5 : 1)*travelFactor(w,a))
+  const wet=Math.min(travel,walkDistance(Math.max(0,(a.hydratedUntil||0)-start),slowed))
+  const cost=travelEnergy(w,a,travel,wet,load(a))
+  a.energy = Math.max(0,a.energy-cost*travelFactor(w,a))
   a.sledRemaining=Math.max(0,a.sledRemaining-travel)
   if (travel>=d) a.path.shift()
   if (!a.path.length) execute(w,a,c,!request.approach)
@@ -1251,10 +1256,12 @@ function tick(w,dt,onStep) {
     }
     const rest=a.action==='Resting'
     if (a.energy<=0) a.health=clamp(precision(a.health-dt*EXHAUSTION_PER_SECOND))
-    else if (a.health>0 && a.health<100 && a.energy>35 && !(a.shockUntil>w.time) &&
+    else if (a.health>0 && a.health<100 && !(a.shockUntil>w.time) &&
         !(a.lastViolation?.missed && a.lastViolation.time===w.time) &&
         !(a.lastConsequence?.loss && a.lastConsequence.time===w.time)) {
-      a.health=clamp(precision(a.health+dt*(rest?2+restBonus(w,a):1)))
+      const natural=a.energy>35?(rest?2+restBonus(w,a):1):0
+      const rate=natural+Number(clinicAt(w,a))
+      if(rate)a.health=clamp(precision(a.health+dt*rate))
       if(a.health===100)observation(w,a,'I’m back at full health. It feels good to be well again.')
     }
     if (a.health<=0) {
@@ -1401,6 +1408,6 @@ export function promptFor(w,id,{structuredNight=true,habits=true}={}) {
   const terrain='Terrain extends in every direction. A move can span 2400px. Hearthvale [0,0]–[1536,1024] has exits at [617,0], [993,1024], [1536,535], [0,230], [0,716]. Camps shelter like cottages. Harvest up to 2 food outside town (except water) or 2 wood with an axe if space and stock allow.'
   const reflection=snapshot.meaning?.due?[meaningRules]:[]
   reflection.push(...nightInstructions(a,snapshot,structuredNight))
-  const place='drop accepts a landmark ID as target. To fit a pump or mill, drop it with target=finished cottage ID. One device per cottage.'
+  const place='drop accepts a landmark ID as target. To fit a device ('+fittings.join(', ')+'), drop it with target=finished cottage ID. One device per cottage. At a workshop, discover or craft with target=cottage ID uses the installed device as one part and upgrades it in place.'
   return localizePrompt([rules,place,sequenceRules,...(habits?[habitRules]:[]),civicRules,housingRules,storageRules,archiveRules,terrain,exchangePrompt(w,a),wildlifePrompt(w,a),...reflection,'World data',JSON.stringify(snapshot)].join('\n'))
 }

@@ -14,7 +14,7 @@ const owns=(a,item)=>a.inventory[item]>0
 const nearby=(a,b,r)=>(a.x-b.x)**2+(a.y-b.y)**2<=r*r
 export const withinNotice=(b,point)=>b.health>0 && nearby(b,point,kinds[b.type].notice)
 const nearest=(list,p)=>list.reduce((best,next)=>!best || distance(p,next)<distance(p,best)?next:best,null)
-const equipped=a=>owns(a,'sword')?46:owns(a,'axe')?36:20
+const equipped=a=>owns(a,'caravan') || owns(a,'chariot')?58:owns(a,'sword')?46:owns(a,'axe')?36:20
 const energy=(a,n)=>a.energy=Math.max(0,a.energy-n)
 
 export function spawnBeast(id,type,x,y) {

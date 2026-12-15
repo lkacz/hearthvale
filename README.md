@@ -140,17 +140,29 @@ Open **Insights → Resources** to compare the village with the regions currentl
 
 Repeated harvesting in Hearthvale slows the next refill. Food can take up to 45% longer and materials up to 160% longer. Water keeps its usual rate. A full, untouched source gradually recovers. Outside Hearthvale, a natural food harvest can provide two units if the stock and pack allow. Water and loose goods are excluded. Both units count toward daily targets.
 
-Villagers in discovery mode can see nearby stretches of path and try pairs of goods. They can learn recipes from other villagers and through the library. Every completed cottage, including the original one, has one permanent slot for a pump or a mill. An installer must bring the device to the cottage. The device serves any villager.
+Open **Insights → Workshops & transport → Recipe catalogue** to browse the 30 recipes, see what each product does and follow links between ingredients and upgrades. A count shows how many villagers know each recipe. The catalogue is for observers. In discovery mode, villagers start with no crafting recipes. They can try pairs of goods and learn from other villagers or library entries. They can trade a finished part without teaching its recipe.
+
+The three levels describe the number of crafting stages. There are 16 basic products, 10 combinations that reuse them and 4 advanced combinations. No research points or level unlocks are required. A failed experiment leaves both parts intact. An active sled counts as a part until worn out and disappears when consumed. The strongest vehicle in a pack determines walking cost. Extra harvests require stock and pack space.
+
+Every completed cottage has one device slot. Anyone at the cottage can upgrade its device with a second part by choosing the cottage as the target of **discover** or **craft**. The result stays installed for the village, retaining its production history and any bread on the tray. Overlapping irrigation areas use the strongest local effect.
 
 | Device | Materials | Effect |
 |---|---|---|
 | Cart | Wood and fiber | While carried, halves the base walking cost and removes the load surcharge. A sled gives no further reduction. |
 | Pump | Wood and ore | Doubles food regrowth within 430 pixels of the cottage entrance. Overlapping pumps give the same bonus as one. |
 | Mill | Stone and ore | Every 60 seconds the mill can turn one surplus wheat within 430 pixels into a loaf for anyone to collect at the door. The mill leaves the last unit in the field and waits until its tray is empty. Eating wheat at the cottage also gives the diner a loaf. |
+| Greenhouse | Pump and mill | Irrigates like a pump and produces bread like a mill. |
+| Bakery | Mill and basket | Bakes every 30 seconds from surplus wheat and holds two loaves at the door. |
+| Clinic | Pump and balsam | Irrigates crops. Occupants with energy regain an extra health point per second outside shock. |
+| Granary | Greenhouse and bakery | Triples food regrowth and bakes every 30 seconds until three loaves are ready. |
+| Chariot | Sled and axe | Reduces base walking cost by 40% and helps in encounters with wildlife. |
+| Caravan | Wagon and chariot | Reduces base walking cost by 70%, helps in wildlife encounters and collects extra food. Visible companions within 85 pixels save 25% of their travel energy. |
+| Crane | Hoist and axe | Doubles construction speed and gathers two extra units of wood, stone or minerals. |
+| Pavilion | Tent and sled | Saves 40% on walking. The carrier and visible neighbors within 85 pixels lose 40% less passive energy at night and 60% less while resting. |
 
 Use **World atlas → Altar** to see the landmark beside the well. Villagers can place objects there. They can discover the result through their own actions and decide whether to share it.
 
-Run `node tools/economy-trials.js 10 1650` to simulate ten local villages for 1,650 seconds each, starting at seed 1. This uses the browser's 50 ms simulation step and makes no Codex requests. It counts natural harvest actions, distinct explorers, completed cottages, devices, accepted offerings and deaths.
+Run `node tools/economy-trials.js 10 1650` to simulate ten local villages for 1,650 seconds each, starting at seed 1. This uses the browser's 50 ms simulation step and makes no Codex requests. It counts personal discoveries by recipe and level, natural harvest actions, distinct explorers, completed cottages, devices, accepted offerings and deaths.
 
 ### Storage
 
@@ -160,7 +172,7 @@ Select a chest on the map or open **Insights → Storage** for capacity, content
 
 ### Housing, library and daily history
 
-The map begins with one shared cottage and no construction sites. Everyone starts knowing the recipe. In discovery a villager can inspect a finished cottage or survey the nearby ground independently to find a site. A builder must find clear ground within 450 pixels, reach the entrance and spend **2 wood and 1 stone**. The first claim takes the plot. A competing claim spends nothing. The foundation, timber frame and roof show work in progress. Anyone can contribute shifts of up to six seconds at one extra energy per second. Finishing requires **18 seconds of combined labor**. Unfinished work survives interruptions, death and reloads. A finished house grants shelter and the meal bonus near its entrance. Select a building or open **Housing** to see who worked on it.
+The map begins with one shared cottage and no construction sites. Everyone starts knowing the recipe. In discovery a villager can inspect a finished cottage or survey the nearby ground independently to find a site. A builder must find clear ground within 450 pixels, reach the entrance and spend **2 wood and 1 stone**. The first claim takes the plot. A competing claim spends nothing. The foundation, timber frame and roof show work in progress. Anyone can contribute shifts of up to six seconds at one extra energy per second. Finishing takes **18 seconds of combined labor** with ordinary tools or **9 seconds with a crane**. Unfinished work survives interruptions, death and reloads. A finished house grants shelter and the meal bonus near its entrance. Select a building or open **Housing** to see who worked on it.
 
 Each completed cottage shelters **three** living dwellers within 64 pixels of the doorway. The first arrivals keep their places until they leave or die. A full house blocks new arrivals and routes around it where possible. If a newly completed house or an older save already has a crowd, the first three in roster order receive shelter. Camps remain uncapped. The map shows occupancy and the housing panel identifies the occupants.
 
@@ -274,6 +286,10 @@ A meal occupies one of six pack slots. Only reference villagers begin with porri
 | Chowder | Mushroom and fish | 50 | 72 |
 | Cordial | Berries and water | 30 | 52 |
 | Tart | Apple and wheat | 41 | 66 |
+| Ration | Bread and berries | 62 | 78 |
+| Feast | Tart and chowder | 138 | 100 plus 25 per visible neighbor within 85 pixels |
+| Balsam | Berries and pearl | 22 | 15 plus 35 health |
+| Tonic | Balsam and cordial | 67 | 65 plus 70 health |
 
 Villagers can discover unfamiliar combinations, share recipes directly or tell listeners within 240 pixels. A lesson can be exchanged for goods or another lesson. Both parties must meet within 85 pixels before the 36-second offer expires, and both must have room for the result. A lesson takes no pack space. Teachers keep their knowledge. **Insights → Shared knowledge** counts how many villagers know each combination.
 

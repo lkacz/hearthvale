@@ -1,4 +1,5 @@
 import {shelters,COTTAGE_CAPACITY} from './map.js'
+import {inCompany} from './benefits.js'
 
 export const HOME_PLEASURE=10
 export const HOME_NIGHT_SAVING=25
@@ -67,6 +68,10 @@ export function observerHome(w,agentId,id,save){
 }
 
 export function passiveDrain(w,a,night,rest,inside){
-  const base=.32*(rest ? .3 : 1)*(inside ? .45 : 1)*(night ? 1.6 : 1)
+  let base=.32*(rest ? .3 : 1)*(inside ? .45 : 1)*(night ? 1.6 : 1)
+  const camp=(night || rest) && (a.inventory?.tent || a.inventory?.pavilion ||
+    w.agents?.some(b=>b.inventory?.pavilion>0 && inCompany(w,a,b)))
+  if(night && (a.inventory?.cloak || camp))base*=.6
+  if(rest && camp)base*=.4
   return night && homeOf(w,a)?base*(1-HOME_NIGHT_SAVING/100):base
 }

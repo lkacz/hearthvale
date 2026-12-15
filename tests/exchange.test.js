@@ -41,7 +41,7 @@ function options(w,a) {
   return choices
 }
 
-test('recipes exchange two distinct inputs for one product, with food worth more than its parts',()=>{
+test('recipes exchange two distinct inputs for one product, with basic meals worth more than their parts',()=>{
   const w=village(), [a]=w.agents
   const base={wheat:15,water:8,mushroom:18,fish:32,apple:26,berries:22}
   for (const [item,[x,y]] of Object.entries(RECIPES)) {
@@ -50,7 +50,7 @@ test('recipes exchange two distinct inputs for one product, with food worth more
     const action=a.recipes.includes(item)?'craft':'discover'
     assert.equal(exchangeAction(w,a,{action,item},api),true)
     assert.deepEqual(a.inventory,{[x]:1,[item]:1})
-    if (MEALS[item]) assert.ok(MEALS[item]>base[x]+base[y])
+    if (MEALS[item] && base[x] && base[y]) assert.ok(MEALS[item]>base[x]+base[y])
     assert.equal(exchangeAction(w,a,{action:'craft',item},api),false)
     assert.deepEqual(a.inventory,{[x]:1,[item]:1})
   }

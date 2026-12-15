@@ -78,8 +78,11 @@ export function discoveryPrompt(w,a,clock,structuredNight,habits=true){
   view.clock=clock
   const review=nightInstructions(a,view,structuredNight)
   const place=[]
+  if(view.sled)place.push('An active sled counts as one ingredient for discover or craft. Combining it consumes it.')
+  if(view.knownRecipes.length)place.push('You can try products as ingredients in new pairs.')
   if(view.landmarks || a.learning.places.some(p=>p.type==='landmark'))place.push('drop item,target=landmark ID places it there.')
   if(view.mountable)place.push('Fit a mountable item via drop item,target=finished cottage ID. One device per cottage.')
+  if(view.cottages.some(h=>h.device))place.push('At a workshop (inReach), discover or craft with target=cottage ID uses the installed device as one part and upgrades it in place.')
   return [instructions,...place,...(habits?[habitRules]:[]),...review,...(view.meaning?.due?[meaningRules]:[]),'World data',JSON.stringify(view)].join('\n')
 }
 

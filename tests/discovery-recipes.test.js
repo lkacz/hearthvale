@@ -33,7 +33,7 @@ test('discovery villagers and newcomers begin with no formulas, while legacy vil
 })
 
 test('each real recipe can be discovered in either order and remade only with enough physical goods',()=>{
-  assert.equal(Object.keys(FORMULAS).length,12)
+  assert.equal(Object.keys(FORMULAS).length,30)
   for(const [item,parts] of Object.entries(FORMULAS))for(const [x,y] of [parts,[...parts].reverse()]){
     const w=village(),[a]=w.agents
     a.inventory={[x]:2,[y]:2}
@@ -128,7 +128,7 @@ test('a guessed distant recipient cannot receive a private lesson and a false cl
 })
 
 test('library ingredients require a read, claims alone teach nothing and learned formulas persist beyond death',()=>{
-  for(const item of ['porridge','bread','sled']){
+  for(const item of ['porridge','bread','sled','chariot','crane','pavilion']){
     const w=village(2),[a,b]=w.agents
     const parts=FORMULAS[item]
     a.inventory=Object.fromEntries(parts.map(k=>[k,1]))

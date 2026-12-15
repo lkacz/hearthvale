@@ -2,7 +2,7 @@ import {visible} from './visibility.js'
 import {regionAt,chunk,villageTrails} from './frontier.js'
 import {passable,home} from './land.js'
 import {blockedDoor,shelters,occupants,ALTAR} from './map.js'
-import {deviceAt,fittings} from './industry.js'
+import {deviceAt,fittings,installedPart} from './industry.js'
 import {cottagePlan,availablePlots} from './housing.js'
 import {homeAddress,vacancies} from './residence.js'
 import {CAPACITY,packSize} from './experience.js'
@@ -141,8 +141,8 @@ function constitution(w,a){
 const resource=n=>({id:n.id,type:n.type,...point(n),...(n.dropped?{loose:true}:{})})
 const peer=b=>({id:b.id,name:b.name,...point(b),...(b.energy<=0?{dying:true}:{})})
 const threat=(b,a)=>({id:b.id,type:b.type,...point(b),...(b.targetId===a.id?{pursuingMe:true}:{}),...(b.retreat?{fleeing:true}:{})})
-const cottage=(w,h)=>({id:h.id,complete:h.complete,...point(h),
-  ...(deviceAt(w,h.id)?{device:deviceAt(w,h.id)}:{})})
+const cottage=(w,h,a)=>({id:h.id,complete:h.complete,...point(h),
+  ...(deviceAt(w,h.id)?{device:deviceAt(w,h.id),inReach:!!installedPart(w,a,h.id)}:{})})
 const storage=s=>({id:s.id,name:s.name,...point(s)})
 
 export function perceive(w,a){
@@ -159,7 +159,7 @@ export function perceive(w,a){
     resources:nearby(w.nodes.filter(n=>n.amount>0),16).map(resource),
     peers:nearby(w.agents,12).map(peer),
     threats:nearby(w.beasts,6).map(b=>threat(b,a)),
-    cottages:nearby(cottages(w),6).map(h=>cottage(w,h)),
+    cottages:nearby(cottages(w),6).map(h=>cottage(w,h,a)),
     ...(mountable.length?{mountable}:{}),
     ...(visible(w,a,ALTAR)?{landmarks:[{...ALTAR}]}:{}),
     ...(a.homeId?{home:homeAddress(w,a)}:{}),
@@ -186,7 +186,7 @@ export function inspect(w,a,target){
   if(beast)return {kind:'threat',...threat(beast,a),moving:beast.moving}
   const h=find(cottages(w))
   if(h){
-    const result={kind:'cottage',...cottage(w,h)}
+    const result={kind:'cottage',...cottage(w,h,a)}
     if(h.complete){
       Object.assign(result,survey())
       result.residentSlotsFree=vacancies(w,h.id)

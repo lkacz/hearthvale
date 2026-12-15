@@ -5,7 +5,7 @@ import {heardEvent} from './meaning.js'
 
 // Only learned combinations appear in an avatar's observations. A lesson copies
 // knowledge, never occupies a slot, and cannot be sold to the same pupil twice.
-export const MEALS = {porridge:54, chowder:72, cordial:52, tart:66}
+export const MEALS = {porridge:54, chowder:72, cordial:52, tart:66, balsam:15, ration:78, tonic:65, feast:100}
 export const STAPLES = {berries:22, wheat:15, fish:32, apple:26, bread:40, mushroom:18, water:8}
 export const FOOD = {...STAPLES,...MEALS}
 export const MINERALS=['ore','amber','pearl']
@@ -13,17 +13,30 @@ export const RECIPES = {
   porridge:['wheat','water'], chowder:['mushroom','fish'],
   cordial:['berries','water'], tart:['apple','wheat'],
   cart:['wood','fiber'], pump:['wood','ore'], mill:['stone','ore'],
-  sword:['crystal','fiber'], axe:['crystal','wood'], shield:['fiber','stone']
+  sword:['crystal','fiber'], axe:['crystal','wood'], shield:['fiber','stone'],
+  basket:['fiber','wheat'], drill:['crystal','ore'], cloak:['fiber','amber'], balsam:['berries','pearl'],
+  chariot:['sled','axe'], wagon:['cart','basket'], hoist:['cart','drill'], tent:['cloak','wood'],
+  ration:['bread','berries'], feast:['tart','chowder'], tonic:['balsam','cordial'],
+  greenhouse:['pump','mill'], bakery:['mill','basket'], clinic:['pump','balsam'],
+  caravan:['wagon','chariot'], crane:['hoist','axe'], granary:['greenhouse','bakery'], pavilion:['tent','sled']
 }
 // In older villages two basic crafts are already common knowledge and
 // handled directly by the engine. A discovery village learns those too.
 export const FORMULAS={...RECIPES,bread:['wood','wheat'],sled:['wood','stone']}
-const specialties = Object.keys(MEALS).filter(k=>k!=='porridge')
+// Keep the original reference-mode assignments stable for earlier seeds.
+const specialties = ['chowder','cordial','tart']
+const starterGear=['cart','pump','mill','sword','axe','shield']
 const equipment = Object.keys(RECIPES).filter(k=>!Object.hasOwn(MEALS,k))
 const lesson = item => 'recipe:'+item
 const teachable = (a,item) => Object.hasOwn(a.recipeSources?FORMULAS:RECIPES,item)
 const knows = (a,item) => teachable(a,item) && a.recipes?.includes(item)
 const owns = (a,item) => Object.hasOwn(a.inventory,item) && a.inventory[item]>0
+// A sled is already attached to its owner in existing saves. It can be
+// consumed as a part, but never appears as a second loose or tradable copy.
+const hasPart=(a,item)=>owns(a,item) || (item==='sled' && a.sledRemaining>0)
+export const canCraft=(a,item,installed)=>Object.hasOwn(FORMULAS,item) &&
+  (!installed || FORMULAS[item].includes(installed)) && FORMULAS[item].every(k=>k===installed || hasPart(a,k))
+export const recipeTier=item=>Object.hasOwn(FORMULAS,item)?1+Math.max(...FORMULAS[item].map(recipeTier)):0
 export const formula = (item,discovery=false) => FORMULAS[item].join(' + ')+' = '+item+
   (!discovery && MEALS[item]?' (+'+MEALS[item]+' energy)':'')
 
@@ -33,7 +46,7 @@ export function initKnowledge(w,a) {
     a.recipeSources??={}
   }else{
     const specialty = specialties[((w.seed ?? 0)+a.id)%specialties.length]
-    a.recipes ??= ['porridge',specialty,...equipment]
+    a.recipes ??= ['porridge',specialty,...starterGear]
   }
   a.tips ??= []
 }
@@ -141,13 +154,17 @@ export function exchangeAction(w,a,c,api) {
   if (!discover && (c.action!=='craft' || (!learning && !Object.hasOwn(RECIPES,c.item)))) return null
   const fail=text=>api.reject(w,a,(discover?'Discovery':'Craft')+' failed. '+text)
   const book=learning?FORMULAS:RECIPES
+  const installed=c.target && api.installedPart?.(w,a,c.target)
+  if(c.target && !installed)return fail('I need to reach a fitted workshop.')
+  const available=k=>!!k && (k===installed || hasPart(a,k))
   let item=c.item
   if(discover && (learning || c.want)){
     // Validate possession before the lookup. Guessing a product or missing
     // an ingredient must never tell the villager whether that recipe exists.
-    if(learning && (c.item===c.want || !owns(a,c.item) || !owns(a,c.want)))
+    if(installed && ![c.item,c.want].includes(installed))return fail('Missing ingredients.')
+    if((learning || installed) && (c.item===c.want || !available(c.item) || !available(c.want)))
       return fail('Choose two different items in my pack.')
-    const candidates=learning?Object.keys(book):[...specialties,'mill','pump','cart']
+    const candidates=Object.keys(book)
     item=candidates.find(k=>c.item!==c.want && book[k].includes(c.item) && book[k].includes(c.want))
   }
   if(!discover && !knows(a,item))return fail('Recipe unknown.')
@@ -157,15 +174,21 @@ export function exchangeAction(w,a,c,api) {
       experience(w,a,'blocked',evidence)
       return fail(evidence)
     }
-    if(discover && c.item!==c.want && owns(a,c.item) && owns(a,c.want))
+    if(discover && c.item!==c.want && hasPart(a,c.item) && hasPart(a,c.want))
       experience(w,a,'blocked','I tried a combination but learned no recipe.')
     return fail('No such combination.')
   }
   if (discover && knows(a,item)) return fail('Recipe already known.')
-  if (!book[item].every(k=>owns(a,k))) return fail('Missing ingredients.')
-  for (const k of book[item]) take(a,k)
+  if (!canCraft(a,item,installed)) return fail('Missing ingredients.')
+  if(installed && !api.upgradeWorkshop(w,a,c.target,installed,item))return fail('I need to reach a fitted workshop.')
+  for (const k of book[item]){
+    if(k===installed)continue
+    if(k==='sled' && !owns(a,k))a.sledRemaining=0
+    else take(a,k)
+  }
   if (discover) learnFormula(a,item,'discovered',w.time)
-  if(item==='sled')a.sledRemaining=3000
+  if(installed)api.observation(w,a,'I fitted a '+item+' at '+c.target+'.')
+  else if(item==='sled')a.sledRemaining=3000
   else put(a,item,'crafted',w.time)
   api.observation(w,a,(discover?'I discovered ':'I made ')+formula(item,learning)+'.')
   api.event(w,a,c.action,a.name+(discover?' discovered ':' made ')+item+'.')
@@ -179,7 +202,7 @@ function needs(a) {
   for (const item of a.recipes) {
     if (equipment.includes(item) && owns(a,item)) continue
     const [x,y]=FORMULAS[item]
-    if (owns(a,x)!==owns(a,y)) wanted.add(owns(a,x)?y:x)
+    if (hasPart(a,x)!==hasPart(a,y)) wanted.add(hasPart(a,x)?y:x)
   }
   return wanted
 }
@@ -218,7 +241,7 @@ export function exchangeOptions(w,a,option,api) {
   const {openness,conscientiousness,extraversion,agreeableness}=a.traits
   for (const [item,parts] of Object.entries(RECIPES)) {
     if (equipment.includes(item) && owns(a,item)) continue
-    if (!parts.every(k=>owns(a,k))) continue
+    if (!canCraft(a,item)) continue
     if (knows(a,item)) option(5+conscientiousness*.04,{action:'craft',item})
     else option(.6+openness*.035,{action:'discover',item:parts[0],want:parts[1]})
   }
@@ -267,9 +290,9 @@ export function exchangePrompt(w,a) {
   }
   const tips=a.tips.slice(0,3).map(t=>[t.from,t.kind,t.id,t.type,t.x,t.y,Math.round(w.time-t.time)])
   return 'craft: item from known recipes, costs both inputs. '+known+'. '+
-    'discover: item,want=held ingredients; a new combination makes a meal and teaches it. '+
-    'share: item=known meal or ID of source/live beast within 240, optional target (else heard within 240). '+
-    'Either side of barter may use recipe:<meal> (copy to new learner, no load).'+
+    'discover: item,want=held ingredients. Products and an active sled are valid ingredients. '+
+    'share: item=known recipe or ID of source/live beast within 240, optional target (else heard within 240). '+
+    'Either side of barter may use recipe:<product> (copy to new learner, no load).'+
     (sellers.length?' Teachers [id,meal] '+JSON.stringify(sellers)+'.':'')+
     (tips.length?' Reports [peer,kind,id,type,x,y,secondsAgo] '+JSON.stringify(tips)+'.':'')
 }

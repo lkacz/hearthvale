@@ -2,6 +2,7 @@ import {$,esc,face,icon,pixel,stamp,cap} from './ui.js'
 import {bitmap,drawIcon} from './sprites.js'
 import {shelters,COTTAGE_CAPACITY,SHELTER_RADIUS,occupants} from './map.js'
 import {HOUSING} from './housing.js'
+import {deviceAt} from './industry.js'
 import {homeLabel,residents,observerHome,HOME_PLEASURE,HOME_NIGHT_SAVING} from './residence.js'
 import {clock} from './sim.js'
 
@@ -9,8 +10,14 @@ const {seconds,shift,cost,wood,stone,width,height}=HOUSING
 const art=new Image()
 art.src='cottages.png'
 const homeName=h=>h.id?(h.complete?'House ':'Building site ')+h.id:'First cottage'
+// The progress bar measures work units. A crane can add more than one
+// unit per second, so time is the sum of the actual shifts contributed.
+const workTime=h=>Number((h.assisted?
+  Object.values(h.contributors).reduce((total,part)=>total+part,0):h.progress).toFixed(2))
+const workStatus=h=>h.assisted?Math.floor(h.progress/seconds*100)+'% · '+workTime(h)+'s worked':
+  workTime(h)+' / '+seconds+'s worked'
 export function cottageLabel(w,h){
-  if(h.complete===false)return homeName(h)+' · '+Math.floor(h.progress)+'s worked'
+  if(h.complete===false)return homeName(h)+' · '+(h.assisted?workStatus(h):Math.floor(h.progress)+'s worked')
   const n=occupants(w,h).length
   return homeName(h)+' · '+n+'/'+COTTAGE_CAPACITY+(n===COTTAGE_CAPACITY?' full':' inside')+
     ' · '+residents(w,h.id||'s1').length+'/'+COTTAGE_CAPACITY+' residents'
@@ -137,16 +144,54 @@ function sails(ctx,t){
   ctx.fillRect(-2,-2,4,4)
 }
 
+// Keep the door clear for residents and for the single, shared bread pile.
+function drawAnnex(ctx,kind,t){
+  ctx.fillStyle='#25203677'
+  ctx.fillRect(-19,-6,42,9)
+  ctx.fillStyle=masonry.b
+  ctx.fillRect(-21,-7,42,5)
+  ctx.fillStyle=masonry.G
+  ctx.fillRect(-21,-8,42,2)
+  drawIcon(ctx,kind,-24,-48,48)
+  if(kind==='bakery'){
+    for(let i=0;i<3;i++){
+      const age=(t*.47+i/3)%1
+      const x=Math.round(9+Math.sin(age*5+t)*3+age*7)
+      const y=Math.round(-38-age*28)
+      ctx.globalAlpha=.72*(1-age)
+      ctx.fillStyle='#ffefd5'
+      ctx.fillRect(x,y,5+Math.round(age*5),6)
+      ctx.fillRect(x+2,y-2,4,2)
+    }
+  }else if(kind==='clinic'){
+    const age=t*.58%1
+    const y=Math.round(-36-age*22)
+    ctx.globalAlpha=Math.sin(age*Math.PI)
+    ctx.fillStyle='#b9ffdf'
+    ctx.fillRect(-13,y,3,9)
+    ctx.fillRect(-16,y+3,9,3)
+  }else{
+    // Sunlight on greenhouse panes and the golden granary roof.
+    ctx.fillStyle=kind==='greenhouse'?'#d8ffff':'#fff4aa'
+    for(let i=0;i<2;i++){
+      ctx.globalAlpha=Math.max(0,Math.sin(t*2.7+i*Math.PI))
+      const x=i?11:-12,y=i?-36:-26
+      ctx.fillRect(x,y-4,2,10)
+      ctx.fillRect(x-4,y,10,2)
+    }
+  }
+}
+
 export function drawWorkshops(ctx,w,houses,t){
   if(!w.workshops)return
   for(const h of [...shelters,...houses]){
-    const devices=w.workshops[h.id||'s1']
-    if(!devices || h.complete===false)continue
+    const kind=deviceAt(w,h.id||'s1')
+    if(!kind || h.complete===false)continue
     const offset=h.id?44:86
     ctx.save()
     ctx.imageSmoothingEnabled=false
     ctx.translate(h.x,h.y)
-    if(devices.mill){
+    if(kind==='mill'){
       windmill??=tower()
       ctx.save()
       ctx.translate(-offset,0)
@@ -156,8 +201,7 @@ export function drawWorkshops(ctx,w,houses,t){
       ctx.translate(0,-29)
       sails(ctx,t)
       ctx.restore()
-    }
-    if(devices.pump){
+    }else if(kind==='pump'){
       ctx.translate(offset,0)
       ctx.fillStyle='#3d344e'
       ctx.fillRect(-16,-4,37,7)
@@ -166,6 +210,9 @@ export function drawWorkshops(ctx,w,houses,t){
       drawIcon(ctx,'pump',-20,-41,40)
       ctx.fillStyle='#d5fff2'
       ctx.fillRect(11,Math.floor(-9+(t*12)%8),2,3)
+    }else{
+      ctx.translate(offset,0)
+      drawAnnex(ctx,kind,t)
     }
     ctx.restore()
   }
@@ -204,16 +251,16 @@ export function housingView(w,scene,showDialog,selected,person,save){
   const cards=homes.map((h,i)=>{
     const workers=Object.entries(h.contributors||{}).map(([id,t])=>esc(w.agents[id].name)+' '+Number(t.toFixed(2))+'s')
     const name=homeName(h)
-    const installed=['mill','pump'].filter(k=>w.workshops?.[h.id||'s1']?.[k])
+    const installed=deviceAt(w,h.id||'s1')
     return `<article data-site="${h.id||'s1'}" aria-current="${h===selected}" class="home-card">
       <div class="row split"><strong>${name}</strong><button class="mini locate" data-home="${i}">${icon('focus',15)}${h.x}, ${h.y}</button></div>
       ${occupancy(w,h)}
-      ${installed.length?`<div class="chips"><small>Installed devices</small>${installed.map(k=>
-        `<span class="row">${pixel(k,21)}${cap(k)}</span>`).join('')}</div>`:''}
+      ${installed?`<div class="chips"><small>Installed devices</small>
+        <span class="row">${pixel(installed,21)}${cap(installed)}</span></div>`:''}
       ${h.complete===false?'':household(w,h,person)}
       ${h.id?`<p>Started by ${esc(w.agents[h.builder].name)} · ${when(h.began)}</p>
       <progress value="${h.progress}" max="${seconds}"></progress>
-      <b>${Number(h.progress.toFixed(2))} / ${seconds}s worked${h.complete?' · Finished '+when(h.completed):''}</b>
+      <b>${workStatus(h)}${h.complete?' · Finished '+when(h.completed):''}</b>
       <p>${workers.join(' · ')||'Materials delivered'}</p>`:'<p>Here since day one.</p>'}
     </article>`
   }).join('')

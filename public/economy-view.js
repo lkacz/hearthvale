@@ -3,6 +3,9 @@ import {home} from './land.js'
 import {cottages} from './map.js'
 import {homeLabel} from './residence.js'
 import {gatherResources} from './gather-rule.js'
+import {fittings,workshopEffects} from './industry.js'
+import {catalogButton,local,vehicles} from './tech-view.js'
+import {t} from './i18n.js'
 
 // Use only the regions loaded for villagers. Panning the observer's camera
 // must never count unexplored terrain as an available source.
@@ -45,30 +48,40 @@ export function regionalStocks(w){
 }
 
 export function workshops(w){
-  const counts={pump:0,mill:0,cart:w.agents.reduce((n,a)=>n+(a.inventory.cart||0),0)}
+  const counts=Object.fromEntries(fittings.map(k=>[k,0]))
   const sites=[]
   for(const house of cottages(w)){
     const id=house.id||'s1'
-    for(const kind of ['pump','mill']){
+    for(const kind of fittings){
       const device=w.workshops?.[id]?.[kind]
       if(!device)continue
       counts[kind]++
       const maker=w.agents[device.builder]
+      const {growth,tray}=workshopEffects[kind]
+      const services=growth>1 && tray?`<div class="row split small" translate="no">
+          <span>${local('Food regrown','Odnowiona żywność')} <b>${device.irrigated||0}</b></span>
+          <span>${local('Loaves baked','Wypieczone chleby')} <b>${device.breadMade||0}</b></span>
+        </div>`:''
       sites.push(`<div class="workshop" data-site="${esc(id)}">
         <div class="row">${pixel(kind,21)}<b>${cap(kind)}</b><span>${esc(homeLabel(id))}</span></div>
         <div class="row split small"><span>${Math.round(house.x)}, ${Math.round(house.y)}</span>
           ${maker?`<button data-person="${maker.id}">${esc(maker.name)}</button>`:''}
           <span>Uses <b>${device.uses||0}</b></span></div>
+        ${services}
       </div>`)
     }
   }
-  const labels={pump:'Pumps',mill:'Mills',cart:'Carts in packs'}
-  const cards=Object.entries(counts).map(([item,n])=>
-    `<div data-equipment="${item}"><b class="row">${pixel(item,22)}${n}</b><small>${labels[item]}</small></div>`).join('')
+  const carried=item=>w.agents.reduce((n,a)=>n+(item==='sled'?Number(a.sledRemaining>0):a.inventory[item]||0),0)
+  const cards=items=>items.map(([item,n])=>
+    `<button data-equipment="${item}" data-blueprint="${item}"><b class="row">${pixel(item,22)}${n}</b><small>${cap(t(item))}</small></button>`).join('')
   return `<div id="workshops">
-    <div class="equipment-counts">${cards}</div>
-    <p class="small">A finished cottage can house one pump or one mill.</p>
+    ${catalogButton(w)}
+    <h4>Installed devices</h4>
+    <div class="equipment-counts">${cards(Object.entries(counts))}</div>
+    <p class="small">${local('Each completed cottage has room for one device.','W każdej gotowej chacie mieści się jedno urządzenie.')}</p>
     ${sites.join('')}
+    <h4>${local('Transport in use','Transport w użyciu')}</h4>
+    <div class="equipment-counts vehicles">${cards(vehicles.map(k=>[k,carried(k)]))}</div>
     <div class="row split data">Accepted offerings <b>${w.altar?.count||0}</b></div>
   </div>`
 }

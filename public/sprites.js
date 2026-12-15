@@ -375,6 +375,8 @@ export function drawPortrait(ctx, index, x, y, size, expression='') {
     x, y, size, size, true)
 }
 
+import {technologyIcons} from './tech-sprites.js'
+
 const iconColors = {
   X: INK, W: '#fff9e2', U: '#ffeca1', T: '#ffce80', t: '#e19251',
   B: '#a85b32', b: '#603032', Y: '#ffda36', y: '#ffa823', O: '#ff7825', o: '#c04b27',
@@ -383,8 +385,11 @@ const iconColors = {
   A: '#aff4e9', a: '#4ddde3', F: '#32b0f4', f: '#397dd9', v: '#354895',
   C: '#e7e4c9', G: '#abb9bc', g: '#697584', D: '#47475d',
   I: '#fffaff', i: '#c4e6ff', j: '#a698dd', k: '#6f578d', s: '#ffc8e6',
+  H: '#503273', h: '#8655cb', J: '#c183fc', E: '#4d2848',
+  Q: '#226379', q: '#219e9d', m: '#64dfa1', d: '#683126',
 }
 const icons = {
+  ...technologyIcons,
   amber: `
     .....yyyyy....
     ...yYUUUUYy...

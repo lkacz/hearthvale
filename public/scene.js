@@ -185,7 +185,7 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
     const hint=$('hint')
     hint.textContent=altar?'Altar':house?cottageLabel(getWorld(),house):chest?chestLabel(chest):
       beast?cap(beast.type)+' · '+Math.ceil(beast.health)+' HP · '+(beast.retreat?'Fleeing':beast.alert?'Alert':'Patrolling'):
-      node.millId?'Bread from the mill · +'+FOOD.bread+' energy':
+      node.millId?'Bread from the '+(node.millKind||'mill')+' · +'+FOOD.bread+' energy':
       cap(node.type)+' · '+node.amount+(node.dropped?' dropped':' / '+node.max)+(FOOD[node.type]?' · +'+FOOD[node.type]+' energy':'')
     hint.hidden=false
     hint.style.left=clamp(x,108,width-108)+'px'

@@ -4,6 +4,7 @@ import {home,passable} from './land.js'
 import {chunk} from './frontier.js'
 import {take} from './experience.js'
 import {withinNotice} from './wildlife.js'
+import {workRate} from './benefits.js'
 import {visible,knownPlace} from './visibility.js'
 import {vacancies,HOME_PLEASURE,HOME_NIGHT_SAVING} from './residence.js'
 
@@ -171,7 +172,7 @@ export function housingAction(w,a,c,api){
     h=houses.find(p=>p.id===c.target)
     api.event(w,a,'work',a.name+' began a shift at '+h.id+'.')
   }
-  const remaining=Math.min(shift,seconds-h.progress)
+  const remaining=Math.min(shift,(seconds-h.progress)/workRate(a))
   a.construction={id:h.id,remaining}
   return api.activity(w,a,'Building '+h.id,remaining)
 }
@@ -194,15 +195,18 @@ export function housingTick(w,a,dt,api){
     a.queue=[]
     return stopWork(w,a)
   }
-  const amount=Math.min(dt,job.remaining,seconds-h.progress,a.energy/cost)
-  h.progress=precision(h.progress+amount)
+  const rate=workRate(a)
+  const amount=Math.min(dt,job.remaining,(seconds-h.progress)/rate,a.energy/cost)
+  if(rate>1)h.assisted=true
+  h.progress=precision(h.progress+amount*rate)
   h.contributors[a.id]=precision((h.contributors[a.id]||0)+amount)
   job.remaining=precision(job.remaining-amount)
   a.energy=Math.max(0,precision(a.energy-cost*amount))
   if(h.progress===seconds){
     h.complete=true
     h.completed=w.time
-    const message=a.name+' finished '+h.id+' after '+seconds+' seconds of collective work.'
+    const labor=precision(Object.values(h.contributors).reduce((sum,n)=>sum+n,0))
+    const message=a.name+' finished '+h.id+' after '+labor+' seconds of collective work.'
     api.event(w,a,'house',message)
     api.observation(w,a,w.discovery?'I saw the house at ('+h.x+', '+h.y+') completed.':
       'The house at ('+h.x+', '+h.y+') now shelters up to '+COTTAGE_CAPACITY+' people at once.')
@@ -212,7 +216,8 @@ export function housingTick(w,a,dt,api){
           (!w.discovery || visible(w,person,h)))api.record(w,person,message)
     }
   }else if(job.remaining<=0 || a.energy===0){
-    api.observation(w,a,'House '+h.id+' has '+h.progress+(w.discovery?'':' of '+seconds)+' seconds of work so far.')
+    api.observation(w,a,h.assisted?'House '+h.id+' is '+Math.floor(h.progress/seconds*100)+'% complete.':
+      'House '+h.id+' has '+h.progress+(w.discovery?'':' of '+seconds)+' seconds of work so far.')
     stopWork(w,a)
   }
 }

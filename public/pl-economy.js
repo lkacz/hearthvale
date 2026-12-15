@@ -4,12 +4,17 @@ export const goods={
   berries:'jagody',wheat:'pszenica',fish:'ryba',apple:'jabłko',bread:'chleb',mushroom:'grzyb',water:'woda',
   porridge:'owsianka',chowder:'zupa rybna',cordial:'sok',tart:'tarta',sword:'miecz',axe:'topór',shield:'tarcza',
   sled:'sanie',fiber:'włókno',stone:'kamień',wood:'drewno',crystal:'kryształ',
-  ore:'ruda',amber:'bursztyn',pearl:'perła',mill:'młyn',pump:'pompa',cart:'wózek'
+  ore:'ruda',amber:'bursztyn',pearl:'perła',mill:'młyn',pump:'pompa',cart:'wózek',
+  basket:'kosz',drill:'wiertło',cloak:'płaszcz',balsam:'balsam leczniczy',chariot:'rydwan',wagon:'wóz',
+  hoist:'wyciąg',tent:'namiot',ration:'prowiant',feast:'uczta',tonic:'tonik',caravan:'karawana',
+  crane:'dźwig',greenhouse:'szklarnia',bakery:'piekarnia',clinic:'lecznica',granary:'spichlerz',pavilion:'ruchomy obóz'
 }
 export const accusative={
   ...goods,wheat:'pszenicę',fish:'rybę',water:'wodę',porridge:'owsiankę',chowder:'zupę rybną',
-  tart:'tartę',shield:'tarczę',ore:'rudę',pearl:'perłę',pump:'pompę'
+  tart:'tartę',shield:'tarczę',ore:'rudę',pearl:'perłę',pump:'pompę',feast:'ucztę',
+  caravan:'karawanę',greenhouse:'szklarnię',bakery:'piekarnię',clinic:'lecznicę'
 }
+const breadSource={mill:'z młyna',bakery:'z piekarni',greenhouse:'ze szklarni',granary:'ze spichlerza'}
 
 export const messages={
   'Altar':'Ołtarz','altar':'ołtarz','Installed devices':'Zamontowane urządzenia',
@@ -21,6 +26,7 @@ export const messages={
   'I need to reach a finished cottage.':'Muszę dotrzeć do gotowej chaty.',
   'That item does not fit the workshop.':'Tego przedmiotu nie da się zamontować w warsztacie.',
   'This cottage already has a device.':'W tej chacie jest już zamontowane urządzenie.',
+  'I need to reach a fitted workshop.':'Muszę dotrzeć do chaty z urządzeniem.',
   'I need to reach the landmark.':'Muszę dotrzeć do punktu orientacyjnego.',
   'At the altar':'Przy ołtarzu',
   'I can follow this path and see where it leads.':'Mogę pójść tą ścieżką i zobaczyć, dokąd prowadzi.',
@@ -49,16 +55,20 @@ export const messages={
   'Travel':'Podróże','Irrigation':'Nawadnianie','Milling':'Mielenie'
 }
 export const patterns=[
-  [/^Bread from the mill · \+(\d+) energy$/,'Chleb z młyna · +$1 energii'],
+  [/^Bread from the (mill|bakery|greenhouse|granary) · \+(\d+) energy$/,(_,place,n)=>'Chleb '+breadSource[place]+' · +'+n+' energii'],
+  [/^House (h\d+) is (\d+)% complete\.$/,'Chata $1 · ukończono $2%.'],
+  [/^My health rose by ([\d.]+) after (balsam|tonic)\.$/,(_,n,item)=>'Po użyciu '+(item==='tonic'?'toniku':'balsamu')+' odzyskuję '+n.replace('.',',')+' pkt zdrowia.'],
+  [/^I gained ([\d.]+) energy at a feast with (.+)\.$/,(_,n,person)=>'Dzięki uczcie u '+person+' zyskuję '+n.replace('.',',')+' pkt energii.'],
+  [/^My feast restored energy for (\d+) (?:person|people)\.$/,(_,n)=>'Moja uczta przywraca energię '+n+(n==='1'?' osobie.':' osobom.')],
   [/^Lost (\w+) to theft$/,(all,item)=>Object.hasOwn(goods,item)?'Skradziono mi '+accusative[item]:all],
   [/^(Carrying|Installing) (\w+)$/, (all,v,item)=>Object.hasOwn(goods,item)?
     (v==='Carrying'?'Niesie ':'Montuje ')+accusative[item]:all],
-  [/^fitted a (pump|mill) at (s1|h\d+)\.$/,(_,item,id)=>'montuje '+accusative[item]+' w chacie '+id+'.'],
-  [/^I fitted a (pump|mill) at (s1|h\d+)\.$/,(_,item,id)=>'Montuję '+accusative[item]+' w chacie '+id+'.'],
-  [/^I could fit a (pump|mill) at (s1|h\d+) and see what changes\.$/,(_,item,id)=>
+  [/^fitted a (pump|mill|bakery|greenhouse|clinic|granary) at (s1|h\d+)\.$/,(_,item,id)=>'montuje '+accusative[item]+' w chacie '+id+'.'],
+  [/^I fitted a (pump|mill|bakery|greenhouse|clinic|granary) at (s1|h\d+)\.$/,(_,item,id)=>'Montuję '+accusative[item]+' w chacie '+id+'.'],
+  [/^I could fit a (pump|mill|bakery|greenhouse|clinic|granary) at (s1|h\d+) and see what changes\.$/,(_,item,id)=>
     'Mogę zamontować '+accusative[item]+' w chacie '+id+' i zobaczyć, co się zmieni.'],
-  [/^received bread from the mill at (s1|h\d+)\.$/,'dostaje chleb z młyna w chacie $1.'],
-  [/^I ate wheat at (s1|h\d+) and the mill gave me bread\.$/,'Po zjedzeniu pszenicy w chacie $1 dostaję z młyna chleb.'],
+  [/^received bread from the (mill|bakery|greenhouse|granary) at (s1|h\d+)\.$/,(_,kind,id)=>'dostaje chleb '+breadSource[kind]+' w chacie '+id+'.'],
+  [/^I ate wheat at (s1|h\d+) and the (mill|bakery|greenhouse|granary) gave me bread\.$/,(_,id,kind)=>'Po zjedzeniu pszenicy w chacie '+id+' dostaję '+breadSource[kind]+' chleb.'],
   [/^I wonder what happens if I leave (\w+) at altar\.$/,(all,item)=>Object.hasOwn(goods,item)?
     'Ciekawe, co się stanie, jeśli zostawię na ołtarzu '+accusative[item]+'.':all],
   [/^placed (crystal|amber|pearl) on the altar\.$/,(_,item)=>'kładzie na ołtarzu '+accusative[item]+'.'],

@@ -235,7 +235,10 @@ const subject=k=>Object.hasOwn(accusative,k)?accusative[k]:k
 const ofGood=k=>({berries:'jagód',wheat:'pszenicy',fish:'ryby',apple:'jabłka',bread:'chleba',mushroom:'grzyba',
   water:'wody',porridge:'owsianki',chowder:'zupy rybnej',cordial:'soku',tart:'tarty',sword:'miecza',axe:'topora',
   shield:'tarczy',sled:'sań',fiber:'włókna',stone:'kamienia',wood:'drewna',crystal:'kryształu',
-  ore:'rudy',amber:'bursztynu',pearl:'perły',pump:'pompy',mill:'młyna',cart:'wózka'})[k]||k
+  ore:'rudy',amber:'bursztynu',pearl:'perły',pump:'pompy',mill:'młyna',cart:'wózka',
+  basket:'kosza',drill:'wiertła',cloak:'płaszcza',balsam:'balsamu leczniczego',chariot:'rydwanu',wagon:'wozu',
+  hoist:'wyciągu',tent:'namiotu',ration:'prowiantu',feast:'uczty',tonic:'toniku',caravan:'karawany',
+  crane:'dźwigu',greenhouse:'szklarni',bakery:'piekarni',clinic:'lecznicy',granary:'spichlerza',pavilion:'ruchomego obozu'})[k]||k
 const actionNames={eat:'consume',give:'give away',offer:'offer trades',accept:'accept trades',say:'speak',teach:'teach tools',
   share:'share knowledge',invent:'invent tools',discover:'discover recipes',fight:'fight wildlife',guard:'stand guard',
   build:'start a house',work:'work on a house',publish:'write in the library',read:'read in the library'}

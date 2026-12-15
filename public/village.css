@@ -76,7 +76,11 @@ dialog:has(#housing){width:min(555px,95vw)}
 #regionalStocks .no-source{color:#8290a8}
 #regionalStocks summary{min-height:34px;color:var(--cream)}
 #workshops .equipment-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:9px}
-#workshops .equipment-counts>div{background:var(--tile);border-radius:8px;padding:8px 3px;text-align:center}
+#workshops .vehicles{grid-template-columns:repeat(6,minmax(0,1fr))}
+#workshops .vehicles>button{grid-column:span 2}
+#workshops .vehicles>button:nth-child(-n+2){grid-column:span 3}
+#workshops .equipment-counts>button{display:block;background:var(--tile);border-radius:8px;padding:8px 3px;text-align:center;white-space:normal;overflow-wrap:anywhere}
+#workshops .equipment-counts>button:hover{background:#344056}
 #workshops .equipment-counts b{justify-content:center;gap:6px;font-size:18px;color:var(--cream)}
 #workshops .equipment-counts small{display:block;color:#c4cede;font-size:12px;margin-top:4px;line-height:1.3}
 #workshops .workshop{padding:10px 0 3px;margin-top:9px;border-top:1px solid var(--line);font-size:13px}
@@ -90,6 +94,63 @@ dialog:has(#housing){width:min(555px,95vw)}
 #economyGuide summary{font-size:14px;color:var(--gold);font-weight:650}
 #economyGuide h3{margin-top:12px;font-size:14px;color:var(--cream)}
 #economyGuide p{margin-top:7px;font-size:13px;color:#d9dfeb}
+#guideRecipes{margin-top:12px}
+button.recipe{width:100%;padding-block:3px;border-radius:6px;white-space:normal;text-align:left;overflow-wrap:anywhere}
+button.recipe small{font-weight:450}
+button.recipe b{display:flex;align-items:center;gap:3px;max-width:96px}
+button.recipe b svg{color:var(--muted)}
+#inspectRecipes{padding:10px 12px;gap:10px;text-align:left;justify-content:start;color:var(--gold)}
+#inspectRecipes small{display:block;font-weight:450;color:#c4cede}
+#inspectRecipes svg:last-child{margin-left:auto}
+#modal:has(#techCatalog){width:min(780px,95vw)}
+#techCatalog{grid-template-columns:minmax(0,1fr);gap:14px;overflow-wrap:anywhere}
+.tech-note{display:flex;align-items:center;gap:8px;color:#c4cede;font-size:13px;line-height:1.45}
+.tech-note svg{color:var(--mint)}
+#techCatalog button{white-space:normal;min-width:0}
+#techLevels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:11px;background:#121927;border:1px solid var(--line)}
+#techLevels button{padding:5px;border-radius:8px;color:#c4cede;font-size:14px}
+#techLevels button[aria-pressed=true]{color:var(--gold);background:#40372b;box-shadow:inset 0 0 0 1px #ffcf763d}
+#techLevels small{background:#ffffff0d;min-width:23px;border-radius:6px;color:inherit;font-size:12px}
+.tech-panes{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.08fr);gap:16px;align-items:start}
+#techList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:start}
+#techList button{padding:9px 10px;justify-content:start;gap:7px;text-align:left;background:var(--tile);border:1px solid transparent;border-radius:9px;color:#e5e9f2;font-size:13px}
+#techList button:hover,.tech-links button:hover,.tech-learners button:hover{background:#374459}
+#techList button[aria-pressed=true]{color:var(--gold);background:#3c342a;border-color:#ffc65fa6}
+#techList small{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:550}
+#techList .learned{color:var(--mint)}
+#techDetail{padding:16px 18px;background:#222b3b;border:1px solid #3c4658;border-radius:13px;outline:none}
+.tech-hero{display:flex;align-items:center;gap:14px}
+.tech-hero img{box-sizing:content-box;padding:7px;background:#161d2b;border:1px solid #414a59;border-radius:14px}
+.tech-hero small{font-weight:650;color:var(--gold)}
+#techDetail h3{font-size:22px;color:var(--cream)}
+#techDetail h4{margin:15px 0 7px;color:#bdc8dc;font-size:12px;letter-spacing:.04em}
+#techDetail p{color:#e1e7f2;line-height:1.55;margin-top:12px;font-size:14px}
+.tech-links,.tech-learners{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tech-links b{color:var(--muted)}
+.tech-links :is(span,button),.tech-learners button{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid transparent;border-radius:8px;background:#181f2c;font-size:13px}
+.tech-links button,.tech-learners button{background:#2c374a;border-color:#48556e}
+.tech-links button svg{color:var(--gold)}
+.tech-learners{margin-top:10px;max-height:125px;overflow:auto}
+.tech-learners button{padding:4px 8px 4px 4px}
+.tech-learners strong{font-size:11px;color:var(--mint)}
+#techDetail .meter{height:4px}
+@media(max-width:720px){
+  #techCatalog{padding:15px;gap:10px}
+  .tech-panes{grid-template-columns:minmax(0,1fr);gap:12px}
+  #techDetail{grid-row:1;padding:13px}
+  #techDetail h4{margin:10px 0 6px}
+  #techDetail p{font-size:13px;margin-top:9px}
+  .tech-hero img{width:38px;height:38px}
+  #techList{grid-template-columns:repeat(auto-fit,minmax(min(126px,48%),1fr))}
+  #techList button{padding:7px;gap:5px}
+  #techLevels button{gap:4px;font-size:13px}
+  .tech-note{font-size:12px}
+}
+@media(max-width:370px){
+  #techCatalog{padding:11px}
+  #techLevels small{display:none}
+  .tech-links :is(span,button){padding-inline:5px;gap:4px}
+}
 @media(min-width:1580px){
   #library,#diary{width:auto;padding:0 10px;color:var(--cream);font-size:13px}
   #library span,#diary span{display:block}

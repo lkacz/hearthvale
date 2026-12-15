@@ -1,7 +1,7 @@
 import {walkable,houseAt,crossesHouse,atDoor,crossesDoor,fullCottages} from './map.js'
 import {chunk,wildernessWalkable} from './frontier.js'
 import {spawnBeast} from './wildlife.js'
-import {activePumps,pumpFor} from './industry.js'
+import {activePumps,irrigationFor,recordService} from './industry.js'
 
 const cell=x=>Math.floor(x/512)
 export const home=(x,y)=>x>=0 && y>=0 && x<1536 && y<1024
@@ -14,13 +14,15 @@ const regrowth=type=>type==='water'?11:materials.has(type)?53:34
 
 // Only residents activate terrain. Sleeping chunks need a small delta until
 // their stock has grown back. Neither panning nor atlas previews change it.
-function contents(w,key) {
+function contents(w,key,activate=false) {
   const tile=ground(w,key),saved=w.sleeping[key]
   const pumps=saved?activePumps(w):[]
   const nodes=tile.resources.map((r,i)=>{
     const prior=saved?.stocks[i]
-    const age=prior?prior.growth+(w.growthTime-saved.at)*(pumpFor(pumps,r)?2:1)/regrowth(r.type):0
+    const site=prior && irrigationFor(pumps,r)
+    const age=prior?prior.growth+(w.growthTime-saved.at)*(site?.growth||1)/regrowth(r.type):0
     const amount=prior?Math.min(r.max,prior.amount+Math.floor(age)):r.max
+    if(activate && site && amount>prior.amount)recordService(site.pump,'irrigated',amount-prior.amount)
     return {...r,zone:key,id:'r'+key+':'+i,amount,growth:amount===r.max?0:age%1}
   })
   const beasts=tile.lairs.map((l,i)=>{
@@ -39,13 +41,13 @@ export function grow(n,delta,pumps=[]) {
     }
     return
   }
-  const pump=pumpFor(pumps,n)
+  const site=irrigationFor(pumps,n)
   const interval=regrowth(n.type)
-  n.growth+=delta*(pump?2:1)/(interval*(1+(n.strain||0)))
+  n.growth+=delta*(site?.growth||1)/(interval*(1+(n.strain||0)))
   if(n.growth>=1) {
     n.amount++
     n.growth=n.amount===n.max?0:n.growth-1
-    if(pump)pump.uses++
+    if(site)recordService(site.pump,'irrigated')
     if(!n.zone && n.type!=='water'){
       const material=materials.has(n.type)
       n.strain=Math.min(material ? 1.6 : .45,(n.strain||0)+(material ? .32 : .09))
@@ -82,7 +84,7 @@ export function stream(w) {
   w.camps=w.camps.filter(keep)
   for(const [key,value] of Object.entries(w.sleeping)) if(w.growthTime-value.at>500)delete w.sleeping[key]
   for(const key of needed)if(!w.live.includes(key)){
-    const {nodes,beasts,camps}=contents(w,key)
+    const {nodes,beasts,camps}=contents(w,key,true)
     w.nodes.push(...nodes)
     w.beasts.push(...beasts)
     w.camps.push(...camps)

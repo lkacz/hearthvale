@@ -3,6 +3,7 @@ import {EXHAUSTION_PER_SECOND} from './distress.js'
 import {HOUSING} from './housing.js'
 import {passiveDrain} from './residence.js'
 import {travelFactor,restBonus} from './titles.js'
+import {workRate,clinicAt,travelEnergy,walkDistance} from './benefits.js'
 
 const precise=n=>Math.round(n*1e9)/1e9
 const display=n=>n>0?Math.max(.01,Math.round(n*100)/100):0
@@ -28,6 +29,7 @@ export function project(w,a,seconds=60) {
   let remaining=site?job.remaining:0,progress=site?.progress
   let rest=a.action==='Resting' && a.until>time
   const restHealing=rest ? 2+restBonus(w,a) : 0
+  const clinic=clinicAt(w,a),rate=workRate(a)
   let empty=energy<=0?0:null,elapsed=0
   while(elapsed+1e-8<seconds && health>0){
     const dt=Math.min(.1,precise(seconds-elapsed))
@@ -37,12 +39,12 @@ export function project(w,a,seconds=60) {
     const drain=passiveDrain(w,a,night,rest,inside)
     energy=Math.max(0,energy-dt*drain)
     if(remaining>0 && energy>0){
-      const local=!a.controlled && w.decisionMode!=='codex'
+      const local=!w.discovery && !a.controlled && w.decisionMode!=='codex'
       if(local && (energy<=25 || health<=25))remaining=0
       else{
-        const labor=Math.min(dt,remaining,HOUSING.seconds-progress,energy/HOUSING.cost)
+        const labor=Math.min(dt,remaining,(HOUSING.seconds-progress)/rate,energy/HOUSING.cost)
         remaining=precise(remaining-labor)
-        progress=precise(progress+labor)
+        progress=precise(progress+labor*rate)
         energy=Math.max(0,precise(energy-labor*HOUSING.cost))
         if(progress===HOUSING.seconds && atDoor(site,a) && roomFor(w,{...site,complete:true},a))inside=true
       }
@@ -50,8 +52,9 @@ export function project(w,a,seconds=60) {
     if(energy<=0){
       empty??=elapsed
       health=Math.max(0,precise(health-dt*EXHAUSTION_PER_SECOND))
-    }else if(energy>35 && health<100 && !(a.shockUntil>time)){
-      health=Math.min(100,precise(health+dt*(rest?restHealing:1)))
+    }else if((energy>35 || clinic) && health<100 && !(a.shockUntil>time)){
+      const natural=energy>35?(rest?restHealing:1):0
+      health=Math.min(100,precise(health+dt*(natural+Number(clinic))))
     }
     if(time>=a.until)rest=false
   }
@@ -59,22 +62,44 @@ export function project(w,a,seconds=60) {
   if(empty!=null){
     warning=empty===0?'Already out of energy.':'Energy would run out in '+empty+'s.'
     warning+=health<=0?' Death in '+elapsed+'s without food or water.':' Health would fall by '+EXHAUSTION_PER_SECOND+' per second.'
-  }else if(energy<=35)warning='Energy would be too low for healing.'
+  }else if(energy<=35 && !clinic)warning='Energy would be too low for healing.'
   return {seconds:elapsed,energy:display(energy),health:display(health),night,warning}
 }
 
 // Walking time and energy for a proposed route. Assume the current light
 // level, no shelter along the way and 1.8 seconds of drain for harvesting.
+// Companions remain where they are. Recheck their range along the route.
 export function tripCost(w,a,path,night,api) {
   let length=0,p=a
   for(const q of path){length+=api.distance(p,q);p=q}
   const slow=Math.min(length,Math.max(0,(a.webbedUntil??0)-w.time)*34.5)
   const seconds=slow/34.5+(length-slow)/46
-  const wetSeconds=Math.max(0,a.hydratedUntil-w.time)
-  const wet=Math.min(length,wetSeconds*46-Math.min(slow/34.5,wetSeconds)*11.5)
-  const sled=Math.min(length,a.sledRemaining)
-  const carried=1+api.load(a)*.08
-  const cost=a.inventory?.cart>0?.016*(length-.5*wet):
-    .032*(.75*(sled-.5*Math.min(sled,wet))+carried*(length-sled-.5*Math.max(0,wet-sled)))
-  return {seconds,cost:cost*travelFactor(w,a)+passiveDrain(w,a,night,false,false)*(seconds+1.8)}
+  const wetSeconds=Math.max(0,(a.hydratedUntil||0)-w.time)
+  const wet=Math.min(length,walkDistance(wetSeconds,slow/34.5))
+  const load=api.load(a),factor=travelFactor(w,a)
+  if(!w.agents?.some(b=>b!==a && b.alive && (b.inventory?.caravan || night && b.inventory?.pavilion))){
+    const cost=travelEnergy(w,a,length,wet,load)
+    return {seconds,cost:cost*factor+passiveDrain(w,a,night,false,false)*(seconds+1.8)}
+  }
+  const walker={...a}
+  let spent=0,walked=0
+  for(const q of path){
+    const leg=api.distance(walker,q),x=walker.x,y=walker.y
+    let progress=0
+    while(progress+1e-8<leg){
+      const remaining=Math.max(0,slow-walked)
+      const step=Math.min(leg-progress,walkDistance(.1,remaining/34.5))
+      const slowed=Math.min(step,remaining)
+      const dt=slowed/34.5+(step-slowed)/46
+      spent+=passiveDrain(w,walker,night,false,false)*dt
+      progress+=step
+      walker.x=x+(q.x-x)*progress/leg
+      walker.y=y+(q.y-y)*progress/leg
+      const hydrated=Math.max(0,Math.min(step,wet-walked))
+      spent+=travelEnergy(w,walker,step,hydrated,load)*factor
+      walker.sledRemaining=Math.max(0,(walker.sledRemaining||0)-step)
+      walked+=step
+    }
+  }
+  return {seconds,cost:spent+passiveDrain(w,walker,night,false,false)*1.8}
 }

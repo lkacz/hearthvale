@@ -207,6 +207,8 @@ export function learnChoice(view,alternatives){
   const alarm=clamp(hunger+.2*(1-H/100)+.18*suffering+.04*losses+.08*worry-.07*pleasure)
   const energyRoom=Math.max(0,100-E)
   const items=names(bag),load=items.reduce((sum,k)=>sum+bag[k],0)
+  const partsOnHand=new Set(items)
+  if(view.sled)partsOnHand.add('sled')
   const full=view.pack?.free===0
   const distance=p=>Math.hypot(xy[0]-p.x,xy[1]-p.y)
   const effort=p=>distance(p)*(.003+.001*worry+Math.min(travel,.2)*alarm*.08)
@@ -270,12 +272,72 @@ export function learnChoice(view,alternatives){
   const provision=items.some(k=>benefit(k)>0)
   const useful=k=>clamp(benefit(k)/32)
   const needed=new Set()
+  const workshop=view.mountable?.length && !view.cottages?.some(h=>h.complete && !h.device)
+  // Only personal discoveries and lessons can supply a way to make a
+  // missing component. A product obtained in trade may still be a mystery.
+  const products=new Map(recipes.filter(r=>r.ingredients?.length===2).map(r=>[r.item,r.ingredients]))
+  const knownPairs=new Map([...products].map(([k,parts])=>[pair(...parts),k]))
+  const composite=k=>products.get(k)?.some(part=>products.has(part))
+  const projects=new Set()
+  const seek=k=>{
+    if(partsOnHand.has(k) || projects.has(k))return
+    projects.add(k)
+    needed.add(k)
+    for(const part of products.get(k)||[])seek(part)
+  }
+  // Work backwards from a familiar pair when one half is already here.
+  // Experiment with other familiar products when carrying an advanced one.
+  const active=[...partsOnHand].filter(composite)
+  for(const [product,parts] of products){
+    if(partsOnHand.has(product))continue
+    if(parts.some(k=>partsOnHand.has(k) && products.has(k)))seek(product)
+    else if(active.some(k=>!knownPairs.has(pair(k,product)) && !trial('discover',k,product)) &&
+      parts.some(k=>partsOnHand.has(k)))seek(product)
+  }
+  // Try a more ambitious experiment by first making the other half. Use
+  // only personal recipes and visible materials. Reserve the sample and
+  // check pack space before proposing a short, interruptible itinerary.
+  if(active.length && alarm<.55 && !threat && !workshop){
+    for(const sample of active)for(const [other,parts] of products){
+      const result=knownPairs.get(pair(sample,other))
+      if(partsOnHand.has(other) || parts.includes(sample) || !result && trial('discover',sample,other))continue
+      const steps=[],reserved={...bag}
+      const making=new Set()
+      let free=view.pack?.free??0,cost=0
+      if(view.sled)reserved.sled=(reserved.sled||0)+1
+      reserved[sample]--
+      function obtain(item){
+        if(steps.length>=5 || making.has(item))return false
+        if(reserved[item]>0){reserved[item]--;return true}
+        const source=resources.find(p=>p.type===item && !steps.some(s=>s.target===String(p.id)))
+        if(source && free>0){
+          steps.push({action:'gather',target:String(source.id)})
+          free--
+          cost+=effort(source)
+          return true
+        }
+        const recipe=products.get(item)
+        making.add(item)
+        if(!recipe || !recipe.every(obtain) || steps.length>=5)return false
+        making.delete(item)
+        steps.push({action:'craft',item})
+        free++
+        return true
+      }
+      if(!obtain(other))continue
+      steps.push(result?{action:'craft',item:result}:{action:'discover',item:sample,want:other})
+      const first=steps[0]
+      const focus=first.item || resources.find(p=>String(p.id)===first.target)?.type
+      const interest=(result?2:0)+(composite(other)?1:0)+2*curiosity+care
+      option(2+interest-cost-alarm*4-harvest.toolRisk(steps),{action:'plan',steps},
+        'I want to see what happens if I combine '+sample+' and '+other+'.',focus)
+    }
+  }
   const survey=observations.find(o=>o.materials && o.plots)
   const site=survey?.plots.length?survey:null
   const parts=survey?.materials || view.cottagePlan?.needs
   const buildingParts=parts?Object.keys(parts):[]
   const started=buildingParts.some(item=>bag[item])
-  const workshop=view.mountable?.length && !view.cottages?.some(h=>h.complete && !h.device)
   if(parts && (site || started || workshop))for(const [item,quantity] of Object.entries(parts))
     if((bag[item]||0)<quantity)needed.add(item)
   // An inspection only tells us about the places seen at the time. After
@@ -290,9 +352,9 @@ export function learnChoice(view,alternatives){
     // Keep a building project viable when a known craft would consume
     // the same materials needed to house a device.
     if(workshop && ingredients.some(k=>buildingParts.includes(k) && (bag[k]||0)<=parts[k]))continue
-    const missing=ingredients.filter(k=>!bag[k])
+    const missing=ingredients.filter(k=>!partsOnHand.has(k))
     if(!missing.length && !bag[r.item]){
-      option(1.7+curiosity+care*.5+useful(r.item)*alarm*3,{action:'craft',item:r.item},
+      option(1.7+curiosity+care*.5+useful(r.item)*alarm*3+(projects.has(r.item)?1.5*curiosityWeight:0),{action:'craft',item:r.item},
         'I can try the combination I learned for '+r.item+'.')
     }else if(missing.length<ingredients.length && !bag[r.item])for(const k of missing)needed.add(k)
   }
@@ -320,9 +382,9 @@ export function learnChoice(view,alternatives){
     const discard=-1.7+Math.min(load,8)*.43+(refused?2.5:full?1:0)+(bag[item]>1?.6:0)
       -useful(item)*(1+alarm*3)-(needed.has(item) || buildingParts.includes(item)?1:0)
       -(view.mountable?.includes(item)?1.5:0)
+      -(bag[item]===1 && products.has(item)?(composite(item)?2:1)*curiosityWeight:0)
     option(discard,{action:'drop',item},'I’m deciding what is worth carrying. I can leave '+item+' here.')
   }
-  const knownPairs=new Set(recipes.filter(r=>r.ingredients?.length===2).map(r=>pair(...r.ingredients)))
   // Every item is a possible experiment. Only a personal result gives a
   // landmark any special value. No resource names or hidden rules here.
   const landmarks=new Map((view.landmarks||[]).map(p=>[p.id,p]))
@@ -343,10 +405,30 @@ export function learnChoice(view,alternatives){
         'I could fit a '+item+' at '+h.id+' and see what changes.')
     }
   }
-  for(let i=0;i<items.length;i++)for(const other of items.slice(i+1)){
-    const item=items[i]
+  // Treat familiar products as possible components. No catalogue lookup:
+  // an unproductive pair and a useful invention are equally possible.
+  const experiments=[...partsOnHand]
+  for(const h of view.cottages||[]){
+    if(!h.device)continue
+    for(const item of items){
+      if(item===h.device)continue
+      const product=knownPairs.get(pair(item,h.device))
+      if(!product && trial('discover',item,h.device))continue
+      const weight=(product?4:1.2+curiosity+(products.has(item)?1.5:0))-alarm*2
+      const thought=product?'I can try the combination I learned for '+product+'.':
+        'I want to see what happens if I combine '+h.device+' and '+item+'.'
+      if(h.inReach)option(weight,product?{action:'craft',item:product,target:h.id}:
+        {action:'discover',item:h.device,want:item,target:h.id},thought)
+      else if(E>0 && (product || products.has(item)) && !latest.some(t=>t.target===h.id && !t.ok))
+        option(weight-effort(h),{action:'move',target:h.id},thought)
+    }
+  }
+  for(let i=0;i<experiments.length;i++)for(const other of experiments.slice(i+1)){
+    const item=experiments[i]
     if(knownPairs.has(pair(item,other)) || trial('discover',item,other))continue
-    option(1.5+2*curiosity-2*alarm,{action:'discover',item,want:other},
+    const novel=(Number(products.has(item))+Number(products.has(other))+
+      (composite(item) || composite(other)?1:0))*curiosityWeight
+    option(1.5+2*curiosity-2*alarm+novel,{action:'discover',item,want:other},
       'I want to see what happens if I combine '+item+' and '+other+'.')
   }
 
@@ -357,6 +439,7 @@ export function learnChoice(view,alternatives){
       const prior=trial('eat',item)
       const cost=effort(n)
       const interest=(prior?known*alarm*(provision?3:6):curiosity+.25)+(needed.has(item)?1.7:0)
+        +(projects.has(item)?1.4*curiosityWeight:0)
         +(!trial('gather',item)?curiosityWeight:0)
         +(buildingParts.includes(item) && needed.has(item)?(1.7*care+(workshop?1:0))*(1-alarm):0)
       const stock=load*.34+(bag[item]||0)*.82+(recent[0]?.action==='gather' && !recent[0].ok?1:0)
@@ -480,7 +563,7 @@ export function learnChoice(view,alternatives){
       const alternative=pick([...needed,...desired,...resources.map(r=>r.type)].filter(request))
       const counter=incoming && !bag[incoming.want] && request(incoming.item)
       const want=counter?incoming.item:gathered?clue.item:alternative
-      if(want && !view.outgoingOffers?.some(o=>o.to===p.id))option(weight+.45+useful(want),
+      if(want && !view.outgoingOffers?.some(o=>o.to===p.id))option(weight+.45+useful(want)+(projects.has(want)?curiosityWeight:0),
         {action:'offer',item,want,target},counter?'I could offer '+item+' in return instead.':
           gathered?'I saw '+p.name+' gather '+want+'. They might still have some.':
           'I wonder whether '+p.name+' would trade for '+item+'.')

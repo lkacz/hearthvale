@@ -1,4 +1,5 @@
 import { drawIcon } from './sprites.js'
+import { drawMark } from './brand.js'
 import { avatarStyle, avatarPortrait } from './avatars.js'
 import {is3DStyle,northFaces} from './appearance.js'
 import { clock } from './sim.js'
@@ -79,10 +80,14 @@ export function refreshArtwork(){
 }
 export function headerSymbol(canvas,type){
   canvas.dataset.symbol=type
-  const side=(canvas.id==='brand'?38:26)*(avatarStyle()==='detailed'?3:1)
+  if(type==='mindsettlers'){
+    drawMark(canvas,avatarStyle()==='pixel')
+    document.querySelector('link[rel=icon]').href=canvas.toDataURL()
+    return
+  }
+  const side=26*(avatarStyle()==='detailed'?3:1)
   canvas.width=canvas.height=side
   drawIcon(canvas.getContext('2d'),type,0,0,side)
-  if(canvas.id==='brand')document.querySelector('link[rel=icon]').href=canvas.toDataURL()
 }
 function itemSource(type){
   const style=avatarStyle(),size=style==='detailed'?84:32

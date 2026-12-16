@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { once } from 'node:events'
 import { makeServer } from './server.js'
+import { currentSite } from './public/sites.js'
 
 // npm links this executable on Unix and creates a .cmd shim on Windows.
 // Opening the listener never starts Codex. The local page handles permission.
@@ -26,13 +27,13 @@ for (let candidate = port; ; candidate++) {
   } catch (error) {
     const unavailable = ['EADDRINUSE', 'EACCES'].includes(error.code)
     if (args.length || !unavailable || candidate >= port + 9) {
-      console.error('Cannot open Hearthvale on port ' + candidate + ' (' + error.code + '). Try another port with --port.')
+      console.error('Cannot open Mindsettlers on port ' + candidate + ' (' + error.code + '). Try another port with --port.')
       process.exit(1)
     }
   }
 }
-console.log('Hearthvale is running at http://127.0.0.1:' + server.address().port)
-console.log('Use this port in Connect Codex at https://heartvale.lukaszkaczmarek.com/')
+console.log('Mindsettlers is running at http://127.0.0.1:' + server.address().port)
+console.log('Use this port in Connect Codex at ' + currentSite + '/')
 console.log('Keep this terminal open. Press Ctrl+C to stop.')
 for (const name of ['SIGINT', 'SIGTERM']) process.once(name, () => {
   server.close()

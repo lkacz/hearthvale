@@ -15,7 +15,6 @@
 @media(min-width:1580px) and (max-width:1630px){
   header nav{gap:3px}
 }
-:lang(pl) #clock b{white-space:nowrap}
 html[lang=pl] .tabs button:not(.icon){gap:5px;font-size:13px}
 html[lang=pl] #villagers i{display:none}
 html[lang=pl] #dialog .row.split{gap:8px}
@@ -28,6 +27,11 @@ html[lang=pl] #readyGate .row{flex-wrap:wrap}
   #constitution span{display:none}
   #constitution{width:36px;padding:0}
   :is(#codex,#source){margin-left:5px;padding:0 12px}
+}
+@media(min-width:976px) and (max-width:1220px){
+  header{gap:12px}
+  #clock{padding-left:12px;gap:6px;font-size:14px}
+  #clock time:before{display:none}
 }
 @media(min-width:976px) and (max-width:1090px){
   header{gap:8px}
@@ -44,6 +48,9 @@ html[lang=pl] #readyGate .row{flex-wrap:wrap}
   nav .icon{width:32px}
   #clock{padding-left:8px}
 }
+@media(min-width:801px) and (max-width:830px),(min-width:976px) and (max-width:1020px){
+  #speed button{width:32px}
+}
 @media(min-width:621px) and (max-width:710px){
   header{gap:6px;padding:0 8px}
   #speed button{width:30px}
@@ -58,10 +65,15 @@ html[lang=pl] #readyGate .row{flex-wrap:wrap}
   :is(#codex,#source){margin-left:2px;min-height:29px;padding:0 5px}
   #clock{gap:4px}
 }
-@media(max-width:405px){
+@media(max-width:428px){
   header nav .icon{width:28px}
   #brand{width:24px;height:24px}
   h1{font-size:27px}
+}
+@media(max-width:382px){
+  header nav .icon{width:27px}
+  h1{font-size:25px}
+  html.illustrated .brand h1{font-size:19px}
 }
 @media(max-width:366px){
   header{padding:0 5px}
@@ -70,7 +82,10 @@ html[lang=pl] #readyGate .row{flex-wrap:wrap}
   #clock canvas{display:none}
   #speed button{width:27px}
   header nav .icon{width:26px}
-  h1{font-size:25px}
+}
+@media(max-width:330px){
+  h1{font-size:24px;letter-spacing:0}
+  html.illustrated .brand h1{font-size:18px}
 }
 @media(max-width:480px){
   html[lang=pl] #account label.split:has(select),html[lang=pl] .cost-body label.split{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}

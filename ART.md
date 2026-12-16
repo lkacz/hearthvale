@@ -1,4 +1,4 @@
-# Hearthvale village
+# Mindsettlers · The village of Hearthvale
 
 ## 3D – North
 

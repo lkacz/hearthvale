@@ -258,7 +258,7 @@ export function world3D(canvas,view){
         if(!blob)return
         const link=document.createElement('a')
         link.href=URL.createObjectURL(blob)
-        link.download='Hearthvale-'+w.seed+'-'+Math.round(t)+'.png'
+        link.download='Mindsettlers-'+w.seed+'-'+Math.round(t)+'.png'
         link.click()
         setTimeout(()=>URL.revokeObjectURL(link.href),4000)
       })

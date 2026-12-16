@@ -23,8 +23,8 @@ const args = [
   ...disabled.flatMap(key => ['--disable', key]), ...config.flatMap(key => ['-c', key]),
 ]
 const economy = ['gpt-6-luna', 'gpt-5.6-luna', 'gpt-5.4-mini', 'gpt-6.1-terra', 'gpt-5.6-terra', 'gpt-6.2-sol']
-const setupError = 'Install or update the Codex CLI, then restart Hearthvale.'
-const isolatedError = 'Codex could not isolate the village. Check your dedicated Hearthvale profile and Codex version.'
+const setupError = 'Install or update the Codex CLI, then restart Mindsettlers.'
+const isolatedError = 'Codex could not isolate the village. Check your dedicated Mindsettlers profile and Codex version.'
 const stopped = 'The Codex session ended. Reconnect and try again.'
 const timeout = 'Codex timed out. Check your connection and try again.'
 
@@ -100,7 +100,7 @@ class Session extends EventEmitter {
   }
   async initialize() {
     await this.request('initialize', {
-      clientInfo: { name: 'hearthvale', title: 'Hearthvale', version: '1.0.0' },
+      clientInfo: { name: 'hearthvale', title: 'Mindsettlers', version: '1.0.0' },
       capabilities: { experimentalApi: true },
     })
     this.send({ method: 'initialized' })
@@ -127,7 +127,7 @@ class Session extends EventEmitter {
   receive({ id, method, params, result, error }) {
     if (id != null && method) {
       // No server-initiated tools, approvals, or credential requests.
-      this.send({ id, error: { code: -32601, message: 'Unavailable in Hearthvale' } })
+      this.send({ id, error: { code: -32601, message: 'Unavailable in Mindsettlers' } })
     } else if (id != null) {
       const request = this.pending.get(id)
       if (!request) return
@@ -351,7 +351,7 @@ export class CodexBridge {
       try {
         this.session = new Session(this.start(join(this.home, 'codex'), this.cwd))
       } catch {
-        throw new Error('Could not start Codex. Check your CLI installation and Hearthvale profile permissions.')
+        throw new Error('Could not start Codex. Check your CLI installation and Mindsettlers profile permissions.')
       }
       const session = this.session
       this.ready = session.initialize().catch(error => {

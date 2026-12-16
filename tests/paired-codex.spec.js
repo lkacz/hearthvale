@@ -4,7 +4,8 @@ import {makeServer} from '../server.js'
 import {createWorld} from '../public/sim.js'
 import {startDemo} from '../public/control.js'
 
-const site='https://heartvale.lukaszkaczmarek.com'
+const site='https://mindsettlers.lukaszkaczmarek.com'
+const legacy='https://heartvale.lukaszkaczmarek.com'
 const lookalike=site+'.example'
 const marker='fixture-local-only'
 const auth='https://auth.openai.com/fixture?state='+marker
@@ -55,7 +56,7 @@ const test=base.extend({
         return route.fulfill({contentType:'text/html',body:'Mock sign-in complete'})
       }
       const path=url.pathname==='/'?'/index.html':url.pathname
-      if([site,lookalike].includes(url.origin) && request.method()==='GET' &&
+      if([site,legacy,lookalike].includes(url.origin) && request.method()==='GET' &&
         /^\/(fonts\/)?[a-z0-9_-]+\.(js|css|html|woff2|png)$/i.test(path) && !hidden.includes(path.slice(1)))
         return route.fulfill({path:'public'+path,headers:{'Content-Security-Policy':policy}})
       errors.push('Unexpected request '+url.href)
@@ -81,7 +82,10 @@ const test=base.extend({
       await page.locator('#linkOpen').click()
       const host=await popup
       await expect(host.locator('#allowLink')).toBeEnabled()
-      expect(new URL(host.url()).origin).toBe(local)
+      expect(host.url()).toBe(local+'/link.html?lang='+lang)
+      await expect(host).toHaveTitle('Mindsettlers · Codex')
+      await expect(host.locator('#origin')).toHaveText(new URL(site).hostname)
+      await expect(host.locator('#origin')).toBeVisible()
       await expect(host.locator('html')).toHaveAttribute('lang',lang)
       // Programmatic clicks must not substitute for the user's local approval.
       await host.locator('#allowLink').evaluate(button=>button.click())
@@ -133,6 +137,7 @@ test('a hosted village uses only the approved residents and budget, keeping sign
   await page.locator('.grid input[value="1"]').uncheck()
   await page.locator('#start').click()
   await expect(host.locator('#approveRun')).toBeEnabled()
+  await expect(host.locator('#origin')).toHaveText(new URL(site).hostname)
   await expect(host.locator('#screen')).toContainText('gpt-6-luna')
   await host.locator('#approveRun').evaluate(button=>button.click())
   await expect(host.locator('#approveRun')).toBeEnabled()
@@ -184,22 +189,25 @@ test('local refusal prevents a run and closing the popup interrupts an authorize
   expect(calls).toHaveLength(1)
 })
 
-test('a lookalike website cannot start the local pairing handshake',async({page,village})=>{
-  const {local,api}=village
-  await page.goto(lookalike)
-  await expect(page.locator('#codex')).toBeHidden()
-  const popup=page.waitForEvent('popup')
-  await page.evaluate(url=>{
-    window.addEventListener('message',e=>e.ports[0]?.postMessage({type:'hello',v:1}))
-    window.open(url,'_blank')
-  },local+'/link.html?lang=en')
-  const host=await popup
-  await host.waitForLoadState()
-  await expect(host.locator('#screen')).not.toBeEmpty()
-  await expect(host.locator('#allowLink:enabled')).toHaveCount(0)
-  expect(await page.evaluate(()=>window.inbox)).toEqual([])
-  expect(api).toEqual([])
-})
+for(const origin of [legacy,lookalike]){
+  test('local pairing rejects requests from '+origin,async({page,village})=>{
+    const {local,api}=village
+    await page.goto(origin)
+    await expect(page.locator('#codex')).toBeHidden()
+    const popup=page.waitForEvent('popup')
+    await page.evaluate(url=>{
+      window.addEventListener('message',e=>e.ports[0]?.postMessage({type:'hello',v:1}))
+      window.open(url,'_blank')
+    },local+'/link.html?lang=en')
+    const host=await popup
+    await host.waitForLoadState()
+    await expect(host.locator('#screen')).not.toBeEmpty()
+    await expect(host.locator('#origin')).toBeHidden()
+    await expect(host.locator('#allowLink:enabled')).toHaveCount(0)
+    expect(await page.evaluate(()=>window.inbox)).toEqual([])
+    expect(api).toEqual([])
+  })
+}
 
 test('refreshing the village ends its pairing and does not restart the interrupted model run',async({page,village})=>{
   const {link,user,calls,api}=village

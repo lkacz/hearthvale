@@ -4,7 +4,9 @@ The **PL / EN** switch sets the requested language for new prose on subsequent t
 
 ## Website
 
-Follow [the website setup](README.md#connect-codex) to keep your existing online village. The site starts in demo mode. Each player runs a loopback helper on the same computer. Pairing is limited to `https://heartvale.lukaszkaczmarek.com` and the specific window you opened. Other hosted copies stay in demo mode. The helper offers a local confirmation for each run. Its CLI uses the [Codex sign-in flow](https://developers.openai.com/codex/app-server/). No login URL, local run ID, API key or ChatGPT credential is sent to the website.
+Follow [the website setup](README.md#connect-codex) to give your village access to Codex. The local helper pairs only with [Mindsettlers](https://mindsettlers.lukaszkaczmarek.com/). Each connection is limited to the specific website window that opened the helper. Other hosted copies stay in demo mode.
+
+Check that the website shown in the helper matches the site where you play. The helper asks for local confirmation before each run. Its CLI uses the [Codex sign-in flow](https://developers.openai.com/codex/app-server/). No login URL, local run ID, API key or ChatGPT credential is sent to the website.
 
 When you allow a connection, the village tab receives your plan name and model choices. When you approve a run, the village sends observations over a temporary browser message channel to the local window. The local window uses the same restricted decision API as local play. Decisions, usage and model information return to the village tab. Observations can contain memories, conversations and library excerpts. Stopping a session cannot undo previously submitted work. The hard limit is a number of attempts. The optional token target is an estimate.
 
@@ -18,7 +20,7 @@ New local villages wait for Codex. The Local demo runs without a login. To use y
 2. Select **Connect Codex** and sign in on the official ChatGPT page. Keep the local server running through the browser callback.
 3. Pick a model, parallelism and a decision budget. **Parallel decisions** offers 1, 2, 4, 6 or 10 simultaneous villagers, with 10 as the initial setting. The decision limit counts individual attempts. Starting another run replaces the previous one across local tabs. An optional token target limits the initial group to two, then adjusts concurrency to the remaining target using the observed mean tokens per turn. Replies in flight may take usage over the target.
 
-The picker reads your local Codex model list. Hearthvale prefers **GPT-6 Luna** when listed. **Economy** requests the lowest supported effort up to low, falling back to the model default. **Model default** uses the effort reported by Codex. Both options display the actual requested setting. **Standard** speed is selected on each visit. **Fast** is opt-in and appears only for models the CLI lists as Fast-capable and for which the app has published rates. Check [Codex pricing and usage](https://learn.chatgpt.com/docs/pricing?codex-pricing-speed=fast#speed-multipliers) before changing speed. Usage & cost shows the selected tier, parallelism, batch count, average response time, rejections and the reported tokens. Interrupted requests may consume additional allowance.
+The picker reads your local Codex model list. Mindsettlers prefers **GPT-6 Luna** when listed. **Economy** requests the lowest supported effort up to low, falling back to the model default. **Model default** uses the effort reported by Codex. Both options display the actual requested setting. **Standard** speed is selected on each visit. **Fast** is opt-in and appears only for models the CLI lists as Fast-capable and for which the app has published rates. Check [Codex pricing and usage](https://learn.chatgpt.com/docs/pricing?codex-pricing-speed=fast#speed-multipliers) before changing speed. Usage & cost shows the selected tier, parallelism, batch count, average response time, rejections and the reported tokens. Interrupted requests may consume additional allowance.
 
 The returned model action drives each selected villager. The engine validates, executes and records that command. Local action selection is disabled even for emergencies. Invalid model output rejects that response, preserves reported token usage and returns only its author to the normal queue after a short cooldown. The rejected attempt counts toward the limit. A missing nightly assessment or daily meaning remains due. No hidden retry or demo choice is made. At the request or token limit, existing plans can finish. The village pauses on a connection error or manual stop. To resume, choose another budget. The browser never automatically starts another run. Villagers left off the selection can witness events and lose energy while on standby.
 
@@ -152,7 +154,7 @@ The server uses the [Codex App Server](https://learn.chatgpt.com/docs/app-server
 
 ## Profile and troubleshooting
 
-Codex manages the session in a dedicated local profile under `~/.hearthvale/codex`. Sign out in Hearthvale to disconnect that profile. Treat this directory as private. Use a separate OS account per person on shared machines. Keep the server on loopback.
+Codex manages the session in a dedicated local profile under `~/.hearthvale/codex`. Sign out in Mindsettlers to disconnect that profile. Treat this directory as private. Use a separate OS account per person on shared machines. Keep the server on loopback.
 
 If needed, set `HEARTHVALE_CODEX_BIN` to an absolute native Codex executable path before starting the server. Set `HEARTHVALE_HOME` to choose another private writable directory outside the project. Restart after changing either setting. If isolation checks fail, verify the CLI version and use a clean, dedicated profile.
 

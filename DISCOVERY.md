@@ -1,4 +1,4 @@
-# Hearthvale · Próby uczenia się
+# Mindsettlers · Próby uczenia się
 
 W nowej wiosce opcja **Learn from experience** jest domyślnie włączona. W profilu mieszkańca otwórz **Learning & attention**. Zakładka **Activity** pokazuje, co uruchomiło decyzję i jak zmienił się stan mieszkańca. W **Memory** widać pomiary, hipotezy oraz wcześniejsze obserwacje. **Model view** pokazuje dane dostępne w danej chwili. Sam podgląd nie zużywa tokenów.
 

@@ -27,7 +27,7 @@ h1{font:normal 37px/1 Jersey,monospace;color:#ffe1a0;letter-spacing:.3px}
 #clock time,time,.numeric{font-variant-numeric:tabular-nums}
 #clock time{color:#c3ccdb}
 #clock time:before{content:'·';margin-right:10px;color:#8591a6}
-#clock b{font-weight:650}
+#clock b{font-weight:650;white-space:nowrap}
 nav{margin-left:auto;gap:6px}
 .icon{width:36px;height:36px;border-radius:8px;color:#bec8d8}
 .icon:hover{color:white}

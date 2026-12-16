@@ -30,11 +30,12 @@ import {PENALTY,VOTING_SECONDS} from './constitution.js'
 import {localizePage} from './i18n.js'
 import {language} from './language.js'
 import {polishGuide} from './pl-guide.js'
+import {currentSite} from './sites.js'
 
 // Only the canonical HTTPS origin can pair with a visitor's local window.
 // Copies hosted elsewhere remain offline demos, even with a Codex save.
 const browserDemo=!['127.0.0.1','localhost','[::1]'].includes(location.hostname)
-const pairable=location.origin==='https://heartvale.lukaszkaczmarek.com'
+const pairable=location.origin===currentSite
 const hasController=!browserDemo || pairable
 const saveKey='hearthvale.v1'
 let saved,saveError=false
@@ -66,7 +67,7 @@ function save(){revision++;return persist(w)}
 setInterval(()=>persist(w),5000)
 
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))
-headerSymbol($('brand'),'fire')
+headerSymbol($('brand'),'mindsettlers')
 const tuning=parameterPanel(()=>w,save,()=>{panelDirty=true})
 const scene=createScene({
   getWorld:()=>w,getSelected:()=>w.agents[selected],options,select,showDialog,save,
@@ -110,7 +111,7 @@ function demoInfo(){
       <button id="demoSettings" class="outline">${icon('settings',17)}World settings</button>
       <hr>
       <h3>Play with Codex</h3>
-      ${link?'<button id="demoCodex" class="gold">Connect Codex</button>':'<p>To let a language model guide the villagers, run Hearthvale on your computer and sign in with your own Codex account.</p>'}
+      ${link?'<button id="demoCodex" class="gold">Connect Codex</button>':'<p>To let a language model guide the villagers, run Mindsettlers on your computer and sign in with your own Codex account.</p>'}
       <a href="${esc($('source').href)}#${link?'connect-codex':'run'}" target="_blank" rel="noopener noreferrer">Setup instructions on GitHub ↗</a>
     </div>`)
     $('demoSettings').onclick=settings
@@ -477,7 +478,7 @@ $('journal').onclick=$('expandLog').onclick=()=>{
 function download() {
   const url=URL.createObjectURL(new Blob([JSON.stringify(w,null,2)],{type:'application/json'}))
   const link=document.createElement('a')
-  link.download='hearthvale-'+w.seed+'-day-'+clock(w).day+'.json'
+  link.download='mindsettlers-'+w.seed+'-day-'+clock(w).day+'.json'
   link.href=url
   link.click()
   setTimeout(()=>URL.revokeObjectURL(url),2000)

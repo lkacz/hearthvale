@@ -1,4 +1,4 @@
-# Hearthvale discovery audit
+# Mindsettlers discovery audit
 
 **Verdict** — Discovery gives a new villager local senses, a small set of explicit starting facts and 34 actions. The model chooses what to attempt. A villager can learn without the engine deciding what a good life, a good law or a useful discovery should be. The world still has authored physics, a fixed action language and a separate, scripted local demo. A pretrained language model also brings prior knowledge.
 

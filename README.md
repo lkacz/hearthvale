@@ -1,12 +1,12 @@
-# Hearthvale
+# Mindsettlers
 
-**[Play Hearthvale in your browser · Uruchom symulację](https://heartvale.lukaszkaczmarek.com/)**
+**[Play Mindsettlers in your browser · Uruchom symulację](https://mindsettlers.lukaszkaczmarek.com/)**
 
-Hearthvale is an open-world village simulation for observing autonomous agents. Ten villagers start with independent Big Five scores, energy, inventories and memories. Watch them discover resources, share recipes, build homes, negotiate and vote on laws. Click a villager to follow them. Press Space to pause or M to explore the atlas.
+Mindsettlers is an open-world simulation where ten autonomous agents build a society in the village of Hearthvale. Each villager has their own Big Five scores, energy, inventory and memories. Watch them discover resources, share recipes, build homes, negotiate and vote on laws. Click a villager to follow them. Press Space to pause or M to explore the atlas.
 
-The website opens in browser demo mode, with an independent village saved in your browser and no model usage. Choose **Connect Codex** to use your own eligible ChatGPT subscription with this same village. You can keep playing the demo without an account.
+The demo saves your village in your browser and runs without an account or model usage. Choose **Connect Codex** to use your own eligible ChatGPT subscription in the same village.
 
-Strona uruchamia się w trybie demo bez logowania i zużywania tokenów. Każdy odwiedzający ma własną wioskę. Wybierz **PL**, a następnie **Połącz z Codex**, aby użyć własnej subskrypcji ChatGPT z dostępem do Codex w tej samej wiosce.
+W Mindsettlers obserwujesz, jak dziesięcioro mieszkańców osady Hearthvale zdobywa wiedzę, buduje domy i ustanawia prawa. W trybie demo przeglądarka zapisuje wioskę bez logowania i zużywania tokenów. Wybierz **Połącz z Codex**, aby w tej samej wiosce użyć własnej subskrypcji ChatGPT z dostępem do Codex.
 
 ## World art style / Wygląd świata
 
@@ -44,17 +44,19 @@ Ustawienia zapisują się razem z wioską i trafiają do eksportu JSON. Strzałk
 
 ## Connect Codex
 
-1. On the same computer, use [Node.js 22+ with npm](https://nodejs.org/en/download). Run the command below in a terminal (Command Prompt on Windows). Review npm's package prompt. The first download includes Hearthvale and the OpenAI Codex CLI. Keep this terminal open. If a current local Hearthvale server is already running with Codex, skip this command.
+1. On the same computer, use [Node.js 22+ with npm](https://nodejs.org/en/download). Run the command below in a terminal (Command Prompt on Windows). Review npm's package prompt. The command still uses the name `hearthvale`. It downloads the Mindsettlers helper and the OpenAI Codex CLI. Keep this terminal open. If a current local Mindsettlers server is already running with Codex, skip this command.
 
 ```sh
 npm exec --package=https://codeload.github.com/lkacz/hearthvale/tar.gz/refs/heads/main --package=@openai/codex@latest -- hearthvale
 ```
 
-2. On [the website](https://heartvale.lukaszkaczmarek.com/), select **Connect Codex**, enter the printed port (usually 4173) and open the local window. Allow pop-ups. Check the website name before approving. Sign in with ChatGPT in the official browser flow if prompted.
+2. On [Mindsettlers](https://mindsettlers.lukaszkaczmarek.com/), select **Connect Codex**, enter the printed port (usually 4173) and open the local window. Allow pop-ups. Check that the address in the local window matches the site you opened before approving. Sign in with ChatGPT in the official browser flow if prompted.
 3. Keep the local window open. Choose villagers, a model and a decision limit on the website, then approve this run in the local window. The village uses your own allowance. Opening the website, pairing or signing in spends no model turns. Check the usage badge for reported tokens and estimated credits.
-4. **Disconnect** ends the pairing. **Sign out** in the local window also clears the dedicated login. Reloading the site requires a new pairing and approval. The village remains saved on the website, independently of any village on localhost.
+4. **Disconnect** ends the pairing. **Sign out** in the local window also clears the dedicated login. Reloading the site requires a new pairing and approval. Your browser saves the village separately from any village on localhost.
 
-**Po polsku** — Na tym samym komputerze zainstaluj Node.js 22+ i wykonaj powyższe polecenie w terminalu. W Windows użyj Wiersza polecenia. Sprawdź pakiety przed potwierdzeniem i pozostaw terminal otwarty. Jeśli masz już uruchomiony aktualny serwer Hearthvale z Codex, wystarczy jego port. Wybierz **Połącz z Codex**, wpisz port z terminala i kliknij **Otwórz lokalne okno**. Zezwól na połączenie i zaloguj się przez ChatGPT. Wróć do wioski, wybierz mieszkańców, model i limit decyzji. Zatwierdź sesję w lokalnym oknie i pozostaw je otwarte. **Rozłącz** kończy połączenie. **Wyloguj się** w lokalnym oknie usuwa też sesję z profilu Hearthvale. Po odświeżeniu strony połącz się ponownie. Zapis wioski pozostaje w przeglądarce.
+**Po polsku** — Na tym samym komputerze zainstaluj Node.js 22+ i wykonaj powyższe polecenie w terminalu. W Windows użyj Wiersza polecenia. W poleceniu nadal występuje nazwa `hearthvale`. Sprawdź pakiety przed potwierdzeniem i pozostaw terminal otwarty. Jeśli masz już uruchomiony aktualny serwer Mindsettlers z Codex, wystarczy jego port.
+
+Na stronie [Mindsettlers](https://mindsettlers.lukaszkaczmarek.com/) wybierz **Połącz z Codex**, wpisz port z terminala i kliknij **Otwórz lokalne okno**. Sprawdź, czy podany tam adres zgadza się z adresem strony, zezwól na połączenie i zaloguj się przez ChatGPT. Wróć do wioski, wybierz mieszkańców, model i limit decyzji. Zatwierdź sesję w lokalnym oknie i pozostaw je otwarte. **Rozłącz** kończy połączenie. **Wyloguj się** w lokalnym oknie usuwa też sesję z profilu Mindsettlers. Po odświeżeniu strony połącz się ponownie. Zapis wioski pozostaje w przeglądarce.
 
 ## Run
 
@@ -65,7 +67,7 @@ npm ci
 npm start
 ```
 
-Use Node.js 22 or newer. Run `npm start` in the project directory and open [Hearthvale](http://127.0.0.1:4173/). Runtime code, graphics and fonts are included. A new village waits at 09:00 for your first model run. Select **Connect Codex** to sign in and choose a budget. A working Codex CLI is required for model turns. See [Codex setup](CODEX.md) for details. **Local demo** explicitly starts the offline simulation without an account or subscription usage.
+Use Node.js 22 or newer. Run `npm start` in the project directory and open [Mindsettlers](http://127.0.0.1:4173/). Runtime code, graphics and fonts are included. A new village waits at 09:00 for your first model run. Select **Connect Codex** to sign in and choose a budget. A working Codex CLI is required for model turns. See [Codex setup](CODEX.md) for details. **Local demo** explicitly starts the offline simulation without an account or subscription usage.
 
 The server listens on the local computer only. It supports one ChatGPT profile and one active Codex run at a time. Each person can run a copy on their machine. Keep one village tab open per browser profile because tabs at the same origin share an autosave. The simulation runs in the visible tab. Dialogs and hidden tabs suspend the clock and new model requests. Already submitted requests can still complete.
 

@@ -229,7 +229,7 @@ export function orbitControls(options,save,move,home){
     $('world3d')?.remove()
   }
   function fallback(error){
-    console.warn('Hearthvale WebGL',error)
+    console.warn('Mindsettlers WebGL',error)
     stop()
     if(!is3DStyle())return
     options.avatarStyle=setAvatarStyle('detailed')

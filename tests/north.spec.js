@@ -85,7 +85,7 @@ test('North camera, weather and photography work in both languages and preserve 
   const photo=page.waitForEvent('download')
   await page.locator('#lensSave').click()
   const download=await photo
-  expect(download.suggestedFilename()).toBe('Hearthvale-77-0.png')
+  expect(download.suggestedFilename()).toBe('Mindsettlers-77-0.png')
   const png=await readFile(await download.path())
   expect(png.subarray(0,8).toString('hex')).toBe('89504e470d0a1a0a')
   expect([png.readUInt32BE(16),png.readUInt32BE(20)]).toEqual(await world.evaluate(c=>[c.width,c.height]))

@@ -163,7 +163,7 @@ export function makeServer(bridge = new CodexBridge()) {
     if (path.startsWith('/api/')) {
       if (req.method !== 'POST' || req.headers.origin !== 'http://' + host ||
           req.headers['content-type'] !== 'application/json' || req.headers['x-hearthvale'] !== '1')
-        return json(403, {error:'Use the local Hearthvale application.'})
+        return json(403, {error:'Use the local Mindsettlers application.'})
       try {
         const result = await api(path, await parseBody(req,path), res)
         if(!res.headersSent) json(200,result)
@@ -190,7 +190,7 @@ export function makeServer(bridge = new CodexBridge()) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const server = makeServer()
   server.listen(Number(process.env.PORT || 4173), '127.0.0.1', () =>
-    console.log('Hearthvale is running at http://127.0.0.1:' + server.address().port))
+    console.log('Mindsettlers is running at http://127.0.0.1:' + server.address().port))
   for (const name of ['SIGINT','SIGTERM']) process.once(name, () => {
     server.close()
     server.closeAllConnections()

@@ -18,7 +18,7 @@ The Big Five describe tendencies. In [three studies sampling everyday behavior](
 
 **Feelings and health are distinct outcomes.** A [meta-analysis of 298 samples](https://pubmed.ncbi.nlm.nih.gov/35801622/) found clearer personality associations with perceived stress than with physiological stress responses. Pleasure, suffering and any resulting health penalties here are invented simulation mechanics. The studies do not establish how many health points a witness should lose or how strongly any trait should affect a choice.
 
-## What Hearthvale actually computes
+## What Mindsettlers actually computes
 
 The simulation draws five independent, uniform scores from 0 to 100 for each new villager. They persist across lives. These are game values with no population norms. The field name `inheritedPercentiles` is retained for compatibility. The values do not come from a personality questionnaire, a genetic model or a clinical assessment.
 
@@ -38,7 +38,7 @@ The simulation draws five independent, uniform scores from 0 to 100 for each new
 
 **Feelings.** [The emotional calculation](public/experience.js) combines health, available energy, theft, shock and fading reactions. Repeating an event refreshes its effect. Up to ten distinct kinds of reaction can be active. Combined recent rewards contribute up to 25 points before scaling for available room and distress. Recent adverse reactions add up to 40 points of strain alongside loss and shock. A healthy villager at 100 pleasure can still find a meeting rewarding. Its effect appears in the inspector even when the total has reached the ceiling. Only dying or death yields 100 suffering and zero pleasure.
 
-**Reading and exploration.** These [fictional effects](public/comfort.js) are tunable game rules. The two halves of the extraversion and openness sliders contribute independently to the first reading of a page. Introversion is the low end of the extraversion scale. A personal record for distance from the well is a separate reward for openness. It builds from actual outward travel. The thresholds, simulated energy, mood points and decay times are design choices for Hearthvale.
+**Reading and exploration.** These [fictional effects](public/comfort.js) are tunable game rules. The two halves of the extraversion and openness sliders contribute independently to the first reading of a page. Introversion is the low end of the extraversion scale. A personal record for distance from the well is a separate reward for openness. It builds from actual outward travel. The thresholds, simulated energy, mood points and decay times are design choices for Mindsettlers.
 
 **Codex.** The same game rules and emotional consequences apply whichever controller makes the choice. Each model turn includes the current scores, motivations, concerns, risks and relationships. The model picks its response, so its actions can differ from local trials. The observer’s slider preview changes no score, memory, journal or future decision. It keeps past events fixed, including which memories have already surfaced. **Apply changes** updates the current scores across lives. The original profile remains available. The next model request uses the new scores. Past observations and judgments stay in the record. Lifetime behavior statistics combine periods before and after the edit.
 

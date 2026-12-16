@@ -8,6 +8,6 @@
     "not_found_handling": "none"
   },
   "routes": [
-    { "pattern": "heartvale.lukaszkaczmarek.com", "custom_domain": true }
+    { "pattern": "mindsettlers.lukaszkaczmarek.com", "custom_domain": true }
   ]
 }

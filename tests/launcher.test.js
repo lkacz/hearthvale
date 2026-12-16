@@ -7,6 +7,7 @@ import { createServer } from 'node:net'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { npmCodexScript } from '../codex.js'
+import { currentSite } from '../public/sites.js'
 
 const launcher = fileURLToPath(new URL('../launcher.js', import.meta.url))
 const profile = resolve('.test-results', 'launcher-test-' + process.pid)
@@ -41,14 +42,15 @@ test('the companion reports a free loopback port and leaves Codex dormant until 
   const child = spawn(process.execPath, [launcher], options)
   t.after(() => { child.kill() })
   const [line] = await once(child.stdout, 'data', { signal: AbortSignal.timeout(8000) })
+  assert.match(line.toString(), /Mindsettlers is running/)
   const match = /http:\/\/127\.0\.0\.1:(\d+)/.exec(line.toString())
   assert.ok(match)
   assert.ok(Number(match[1]) > 4173)
   const page = await fetch(match[0] + '/link.html')
   assert.equal(page.status, 200)
-  await page.text()
+  assert.match(await page.text(), /Mindsettlers · Codex/)
   const status = await fetch(match[0] + '/api/status', {
-    method: 'POST', headers: { Origin: 'https://heartvale.lukaszkaczmarek.com',
+    method: 'POST', headers: { Origin: currentSite,
       'Content-Type': 'application/json', 'X-Hearthvale': '1' }, body: '{}',
   })
   assert.equal(status.status, 403)

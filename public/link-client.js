@@ -2,6 +2,7 @@
 // account. A fresh, user-opened loopback window owns one revocable channel.
 import {$,esc,icon} from './ui.js'
 import {language} from './language.js'
+import {currentSite} from './sites.js'
 
 const text=(en,pl)=>language()==='pl'?pl:en
 const launch='npm exec --package=https://codeload.github.com/lkacz/hearthvale/tar.gz/refs/heads/main --package=@openai/codex@latest -- hearthvale'
@@ -74,11 +75,11 @@ export function createLink(showDialog){
     }else release(session,problem())
   }
   function connect(ready){
-    if(active || !$('linkPort').reportValidity())return
+    if(active || location.origin!==currentSite || !$('linkPort').reportValidity())return
     const number=Number($('linkPort').value)
     const origin='http://127.0.0.1:'+number
     const popup=window.open(origin+'/link.html?lang='+language(),'_blank','popup,width=490,height=710')
-    if(!popup)return status(text('Allow pop-ups for Hearthvale and try again.','Zezwól stronie Hearthvale na otwieranie okien i spróbuj ponownie.'),true)
+    if(!popup)return status(text('Allow pop-ups for Mindsettlers and try again.','Zezwól stronie Mindsettlers na otwieranie okien i spróbuj ponownie.'),true)
     const session=active={popup,number,seq:0,pending:new Map()}
     $('linkOpen').disabled=true
     $('linkPort').disabled=true
@@ -98,8 +99,8 @@ export function createLink(showDialog){
     window.addEventListener('message',session.hello)
     session.poll=setInterval(()=>{if(popup.closed)release(session,problem())},500)
     session.timer=setTimeout(()=>release(session,text(
-      'No response on port '+number+'. Start the latest Hearthvale helper and check the port shown in the terminal.',
-      'Brak odpowiedzi na porcie '+number+'. Uruchom aktualny łącznik Hearthvale i sprawdź port w terminalu.')),8500)
+      'No response on port '+number+'. Start the latest Mindsettlers helper and check the port shown in the terminal.',
+      'Brak odpowiedzi na porcie '+number+'. Uruchom aktualny łącznik Mindsettlers i sprawdź port w terminalu.')),8500)
   }
   function open(ready){
     if(active?.status)return ready()
@@ -108,12 +109,12 @@ export function createLink(showDialog){
       <p>${t('Use your own ChatGPT subscription with this village. Sign-in stays on your computer. Each run needs your approval.',
         'Użyj własnej subskrypcji ChatGPT w tej wiosce. Logujesz się na swoim komputerze i zatwierdzasz każdą sesję osobno.')}</p>
       <section><h3><span>1</span>${t('Start the local helper','Uruchom lokalny łącznik')}</h3>
-        <p>${t('On this computer, run the command in a terminal and leave it open. Already running Hearthvale locally? Skip to step 2.',
-          'Na tym komputerze wykonaj polecenie w terminalu i pozostaw go otwartego. Jeśli Hearthvale już działa lokalnie, przejdź do kroku 2.')}</p>
+        <p>${t('On this computer, run the command in a terminal and leave it open. Already running Mindsettlers locally? Skip to step 2.',
+          'Na tym komputerze wykonaj polecenie w terminalu i pozostaw go otwartego. Jeśli Mindsettlers już działa lokalnie, przejdź do kroku 2.')}</p>
         <div class="link-command"><code id="linkCommand">${esc(launch)}</code>
           <button class="mini" id="linkCopy">${t('Copy','Kopiuj')}</button></div>
         <div class="fine">${t('Requires','Wymagany jest')} <a href="https://nodejs.org/en/download" target="_blank" rel="noopener noreferrer">Node.js 22+</a>.
-        ${t('npm downloads the','npm pobierze')} <a href="https://github.com/lkacz/hearthvale#connect-codex" target="_blank" rel="noopener noreferrer">${t('Hearthvale code','kod Hearthvale')}</a>
+        ${t('npm downloads the','npm pobierze')} <a href="https://github.com/lkacz/hearthvale#connect-codex" target="_blank" rel="noopener noreferrer">${t('Mindsettlers code','kod Mindsettlers')}</a>
         ${t('and the OpenAI Codex CLI. Review the packages when prompted. On Windows use Command Prompt.',
           'i Codex CLI od OpenAI. Sprawdź pakiety przed akceptacją. W Windows użyj Wiersza polecenia.')}</div>
       </section>

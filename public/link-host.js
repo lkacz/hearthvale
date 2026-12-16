@@ -1,10 +1,10 @@
 // This page runs on the visitor's loopback server. The opener can request
 // village decisions. It never gets a login URL, local run ID or HTTP proxy.
 import {dispatchTurns,request} from './turns.js'
-import {drawIcon} from './sprites.js'
+import {drawMark} from './brand.js'
 import {validVillageTurn} from './link-shape.js'
+import {currentSite} from './sites.js'
 
-const village='https://heartvale.lukaszkaczmarek.com'
 const lang=new URLSearchParams(location.search).get('lang')==='pl'?'pl':'en'
 const t=(en,pl)=>lang==='pl'?pl:en
 const $=id=>document.getElementById(id)
@@ -13,7 +13,8 @@ const local=t('Keep this window open while you play. Closing it disconnects the 
   'Zostaw to okno otwarte na czas gry. Zamknięcie go rozłączy wioskę.')
 const signIn=t('Sign in with ChatGPT','Zaloguj się przez ChatGPT')
 document.documentElement.lang=lang
-drawIcon($('brand').getContext('2d'),'fire',0,0,38)
+drawMark($('brand'))
+document.querySelector('link[rel=icon]').href=$('brand').toDataURL()
 
 let port,watch,expiry,poll,profile,approval,run,lastSeq=0
 const send=data=>port?.postMessage(data)
@@ -66,6 +67,7 @@ async function logout(){
   }
 }
 function consent(){
+  $('site').textContent=new URL(currentSite).hostname
   $('origin').hidden=false
   $('controls').replaceChildren(button('unlink',t('Cancel','Anuluj'),()=>closeLink()))
   view(t('Connect this village?','Połączyć tę wioskę?'),
@@ -105,8 +107,8 @@ async function login(){
 }
 function loginView(error=false){
   view(signIn,node('p',error?t('Sign-in did not finish. Please try again.','Nie udało się dokończyć logowania. Spróbuj ponownie.'):
-    t('Use your subscription in a separate local Hearthvale profile. No API key is needed.',
-      'Skorzystaj z subskrypcji na osobnym, lokalnym profilu Hearthvale. Klucz API nie jest potrzebny.')),
+    t('Use your subscription in a separate local Mindsettlers profile. No API key is needed.',
+      'Skorzystaj z subskrypcji na osobnym, lokalnym profilu Mindsettlers. Klucz API nie jest potrzebny.')),
     button('login',signIn,login,true))
 }
 async function check(attempts=0){
@@ -261,6 +263,6 @@ function connect(){
       idle()
     }else closeLink()
   }
-  opener.postMessage({type:'hearthvale-link',v:1},village,[channel.port2])
+  opener.postMessage({type:'hearthvale-link',v:1},currentSite,[channel.port2])
 }
 connect()

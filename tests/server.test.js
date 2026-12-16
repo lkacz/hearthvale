@@ -84,7 +84,7 @@ test('only public assets are served and only local same-origin JSON clients can 
   const { origin, api, headers, bridge } = await localServer(t)
   const home = await fetch(origin + '/')
   assert.equal(home.status, 200)
-  assert.match(await home.text(), /Mindsettlers/)
+  assert.match(await home.text(), /MINDSETtlers/)
   assert.match(home.headers.get('content-security-policy'), /frame-ancestors 'none'/)
   assert.equal(home.headers.get('x-content-type-options'), 'nosniff')
   assert.equal(home.headers.get('cache-control'), 'no-store')

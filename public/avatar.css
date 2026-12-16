@@ -95,7 +95,5 @@ html.illustrated :is(.outline,footer button):hover{background:#395369}
 html.illustrated footer button{color:#ffe7b6;border-color:#ffc97873}
 html.illustrated dialog{border-color:#d7b98699;box-shadow:0 20px 88px #0e1625b8}
 html.illustrated #dialog>div:first-child{background:linear-gradient(120deg,#22394a,#1a2938);border-bottom-color:#dfc49942}
-@media(max-width:975px){html.illustrated h1{font-size:23px}}
-@media(max-width:405px){html.illustrated h1{font-size:21px}}
-@media(max-width:366px){html.illustrated h1{font-size:19px}}
+@media(max-width:975px){html.illustrated h1{font-size:clamp(16px,5vw,23px)}}
 @media(forced-colors:active){html.illustrated h1{-webkit-text-fill-color:currentColor}}

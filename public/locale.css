@@ -73,7 +73,6 @@ html[lang=pl] #readyGate .row{flex-wrap:wrap}
 @media(max-width:382px){
   header nav .icon{width:27px}
   h1{font-size:25px}
-  html.illustrated .brand h1{font-size:19px}
 }
 @media(max-width:366px){
   header{padding:0 5px}
@@ -85,7 +84,6 @@ html[lang=pl] #readyGate .row{flex-wrap:wrap}
 }
 @media(max-width:330px){
   h1{font-size:24px;letter-spacing:0}
-  html.illustrated .brand h1{font-size:18px}
 }
 @media(max-width:480px){
   html[lang=pl] #account label.split:has(select),html[lang=pl] .cost-body label.split{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}

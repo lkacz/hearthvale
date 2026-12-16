@@ -83,7 +83,8 @@ const test=base.extend({
       const host=await popup
       await expect(host.locator('#allowLink')).toBeEnabled()
       expect(host.url()).toBe(local+'/link.html?lang='+lang)
-      await expect(host).toHaveTitle('Mindsettlers · Codex')
+      await expect(host).toHaveTitle('MINDSETtlers · Codex')
+      await expect(host.locator('header strong')).toHaveText('MINDSETtlers')
       await expect(host.locator('#origin')).toHaveText(new URL(site).hostname)
       await expect(host.locator('#origin')).toBeVisible()
       await expect(host.locator('html')).toHaveAttribute('lang',lang)

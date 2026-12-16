@@ -126,7 +126,7 @@ function demoInfo(){
       <button id="demoSettings" class="outline">${icon('settings',17)}World settings</button>
       <hr>
       <h3>Play with Codex</h3>
-      ${link?'<button id="demoCodex" class="gold">Connect Codex</button>':'<p>To let a language model guide the villagers, run Mindsettlers on your computer and sign in with your own Codex account.</p>'}
+      ${link?'<button id="demoCodex" class="gold">Connect Codex</button>':'<p>To let a language model guide the villagers, run MINDSETtlers on your computer and sign in with your own Codex account.</p>'}
       <a href="${esc($('source').href)}#${link?'connect-codex':'run'}" target="_blank" rel="noopener noreferrer">Setup instructions on GitHub ↗</a>
     </div>`)
     $('demoSettings').onclick=settings

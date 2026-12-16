@@ -6,8 +6,9 @@ body,h1,p,dl,dd{margin:0}
 body{padding:clamp(12px,3vh,20px) clamp(12px,5vw,28px);overflow-wrap:anywhere;max-width:530px;margin:auto}
 header,footer,#origin{display:flex;align-items:center;gap:10px}
 header{padding:4px 4px 18px}
-header strong{color:#ffe1a0;font:normal 36px/1 Jersey,monospace}
-header span{margin-left:auto;font-weight:650;color:var(--muted)}
+header strong{color:#ffe1a0;font:normal clamp(27px,9vw,36px)/1 Jersey,monospace;white-space:nowrap}
+header strong span{font-size:.88em}
+header>span{margin-left:auto;font-weight:650;color:var(--muted)}
 canvas{image-rendering:pixelated}
 main{background:#1b2230;border-radius:20px;box-shadow:0 12px 30px #080f1c47;border:1px solid var(--line);padding:clamp(16px,5vw,25px)}
 #origin{font-size:13px;font-weight:650;margin-bottom:16px;gap:7px;color:var(--mint)}

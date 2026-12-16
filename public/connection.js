@@ -266,7 +266,7 @@ export function connection({getWorld,showDialog,refresh,setPaused,save,usage,lin
           <label class="split">Parallel decisions<select id="parallel">
             ${[1,2,4,6,10].filter(n=>n<=maxParallel).map(n=>'<option value="'+n+'">'+n+(n===1?' villager':' villagers')+'</option>').join('')}
           </select></label>
-          <div class="fine">${status.maxParallel?'Each villager gets a private JSON decision. Replies take effect as they arrive.':'This server supports two simultaneous decisions. Restart Mindsettlers to enable batches and habits.'}</div>
+          <div class="fine">${status.maxParallel?'Each villager gets a private JSON decision. Replies take effect as they arrive.':'This server supports two simultaneous decisions. Restart MINDSETtlers to enable batches and habits.'}</div>
           <label class="split">Decision limit<input id="limit" type="number" min="1" max="1000" value="20"></label>
           <label class="split">Token target<input id="tokenTarget" type="number" min="1" placeholder="Optional"></label>
           <div class="fine">A token target limits the first batch to two decisions. Turns in progress can exceed the target. More parallel decisions can use your allowance faster.</div>

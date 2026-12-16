@@ -42,13 +42,13 @@ test('the companion reports a free loopback port and leaves Codex dormant until 
   const child = spawn(process.execPath, [launcher], options)
   t.after(() => { child.kill() })
   const [line] = await once(child.stdout, 'data', { signal: AbortSignal.timeout(8000) })
-  assert.match(line.toString(), /Mindsettlers is running/)
+  assert.match(line.toString(), /MINDSETtlers is running/)
   const match = /http:\/\/127\.0\.0\.1:(\d+)/.exec(line.toString())
   assert.ok(match)
   assert.ok(Number(match[1]) > 4173)
   const page = await fetch(match[0] + '/link.html')
   assert.equal(page.status, 200)
-  assert.match(await page.text(), /Mindsettlers · Codex/)
+  assert.match(await page.text(), /MINDSETtlers · Codex/)
   const status = await fetch(match[0] + '/api/status', {
     method: 'POST', headers: { Origin: currentSite,
       'Content-Type': 'application/json', 'X-Hearthvale': '1' }, body: '{}',

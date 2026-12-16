@@ -107,8 +107,8 @@ async function login(){
 }
 function loginView(error=false){
   view(signIn,node('p',error?t('Sign-in did not finish. Please try again.','Nie udało się dokończyć logowania. Spróbuj ponownie.'):
-    t('Use your subscription in a separate local Mindsettlers profile. No API key is needed.',
-      'Skorzystaj z subskrypcji na osobnym, lokalnym profilu Mindsettlers. Klucz API nie jest potrzebny.')),
+    t('Use your subscription in a separate local MINDSETtlers profile. No API key is needed.',
+      'Skorzystaj z subskrypcji na osobnym, lokalnym profilu MINDSETtlers. Klucz API nie jest potrzebny.')),
     button('login',signIn,login,true))
 }
 async function check(attempts=0){

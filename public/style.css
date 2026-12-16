@@ -23,6 +23,7 @@ i{justify-content:center}
 header{height:var(--bar);position:relative;z-index:5;padding:0 22px;gap:24px;border-bottom:1px solid #ffffff18;box-shadow:0 1px 5px #090e222e;background:#161c28}
 .brand{gap:9px}
 h1{font:normal 37px/1 Jersey,monospace;color:#ffe1a0;letter-spacing:.3px}
+.brand h1 span{font-size:.88em}
 #clock{gap:10px;border-left:1px solid #3b4150;padding-left:23px;font-size:15px}
 #clock time,time,.numeric{font-variant-numeric:tabular-nums}
 #clock time{color:#c3ccdb}

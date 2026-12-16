@@ -27,12 +27,12 @@ for (let candidate = port; ; candidate++) {
   } catch (error) {
     const unavailable = ['EADDRINUSE', 'EACCES'].includes(error.code)
     if (args.length || !unavailable || candidate >= port + 9) {
-      console.error('Cannot open Mindsettlers on port ' + candidate + ' (' + error.code + '). Try another port with --port.')
+      console.error('Cannot open MINDSETtlers on port ' + candidate + ' (' + error.code + '). Try another port with --port.')
       process.exit(1)
     }
   }
 }
-console.log('Mindsettlers is running at http://127.0.0.1:' + server.address().port)
+console.log('MINDSETtlers is running at http://127.0.0.1:' + server.address().port)
 console.log('Use this port in Connect Codex at ' + currentSite + '/')
 console.log('Keep this terminal open. Press Ctrl+C to stop.')
 for (const name of ['SIGINT', 'SIGTERM']) process.once(name, () => {

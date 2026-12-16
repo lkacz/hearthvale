@@ -36,8 +36,8 @@ export const messages={
   'Parallel decisions':'Decyzje równoległe',
   'Each villager gets a private JSON decision. Replies take effect as they arrive.':
     'Każdy mieszkaniec otrzymuje osobną decyzję w formacie JSON. Symulacja wykonuje ją od razu po otrzymaniu odpowiedzi.',
-  'This server supports two simultaneous decisions. Restart Mindsettlers to enable batches and habits.':
-    'Ten serwer obsługuje dwie decyzje naraz. Uruchom Mindsettlers ponownie, aby korzystać z grupowania zapytań i nawyków.',
+  'This server supports two simultaneous decisions. Restart MINDSETtlers to enable batches and habits.':
+    'Ten serwer obsługuje dwie decyzje naraz. Uruchom MINDSETtlers ponownie, aby korzystać z grupowania zapytań i nawyków.',
   'Decision limit':'Limit decyzji',
   'Token target':'Próg tokenów',
   'Optional':'Opcjonalnie',
@@ -129,9 +129,9 @@ export const messages={
   'Unexpected batch acknowledgement.':'Nieoczekiwane potwierdzenie grupy zapytań.',
   'The Codex result stream ended.':'Strumień odpowiedzi Codex został przerwany.',
   'No usable action in the reply.':'W odpowiedzi brakuje prawidłowego działania.',
-  'Install or update the Codex CLI, then restart Mindsettlers.':'Zainstaluj lub zaktualizuj Codex CLI i uruchom Mindsettlers ponownie.',
-  'Codex could not isolate the village. Check your dedicated Mindsettlers profile and Codex version.':
-    'Codex nie mógł odizolować wioski. Sprawdź osobny profil Mindsettlers i wersję Codex.',
+  'Install or update the Codex CLI, then restart MINDSETtlers.':'Zainstaluj lub zaktualizuj Codex CLI i uruchom MINDSETtlers ponownie.',
+  'Codex could not isolate the village. Check your dedicated MINDSETtlers profile and Codex version.':
+    'Codex nie mógł odizolować wioski. Sprawdź osobny profil MINDSETtlers i wersję Codex.',
   'The Codex session ended. Reconnect and try again.':'Sesja Codex dobiegła końca. Połącz się ponownie i spróbuj jeszcze raz.',
   'Codex timed out. Check your connection and try again.':'Upłynął czas oczekiwania na odpowiedź Codex. Sprawdź połączenie i spróbuj ponownie.',
   'Codex usage limit reached. Check your subscription and reset time.':'Wyczerpano limit Codex. Sprawdź subskrypcję i termin odnowienia limitu.',
@@ -143,8 +143,8 @@ export const messages={
   'Codex returned an invalid daily meaning or experience reference.':'Codex zwrócił nieprawidłową refleksję o sensie życia lub odwołanie do doświadczenia.',
   'Codex returned an invalid nightly review of the constitution and library.':'Codex zwrócił nieprawidłowy nocny przegląd konstytucji i biblioteki.',
   'Codex returned an invalid village action.':'Codex zwrócił nieprawidłowe działanie mieszkańca.',
-  'Could not start Codex. Check your CLI installation and Mindsettlers profile permissions.':
-    'Nie udało się uruchomić Codex. Sprawdź instalację CLI i uprawnienia profilu Mindsettlers.',
+  'Could not start Codex. Check your CLI installation and MINDSETtlers profile permissions.':
+    'Nie udało się uruchomić Codex. Sprawdź instalację CLI i uprawnienia profilu MINDSETtlers.',
   'Codex returned an unexpected sign-in address.':'Codex zwrócił nieoczekiwany adres logowania.',
   'Decision cancelled':'Anulowano decyzję',
   'Missing village observation.':'Brak obserwacji wioski.',
@@ -172,7 +172,7 @@ export const messages={
   'This run ended.':'Sesja zakończona.',
   'Batch already submitted.':'Ta grupa zapytań została już wysłana.',
   'Loopback only.':'Dostęp tylko z tego urządzenia.',
-  'Use the local Mindsettlers application.':'Użyj lokalnej aplikacji Mindsettlers.',
+  'Use the local MINDSETtlers application.':'Użyj lokalnej aplikacji MINDSETtlers.',
 
   // Atlas, map labels and homes.
   'World atlas':'Atlas świata',

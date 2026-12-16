@@ -1,4 +1,5 @@
 import {roster} from './roster.js'
+import {prepareSocial,socialEvent,socialTime} from './social.js'
 import {parameter,setParameters} from './parameters.js'
 import {healingRate} from './foresight.js'
 // The engine uses only simulation time and its saved random stream. No wall
@@ -303,7 +304,8 @@ export function statsFor(w,a) {
   a.stats=stats
   return stats
 }
-function event(w, a, type, text, b, visibleItem) {
+function event(w, a, type, text, b, visibleItem, socialDetail) {
+  socialEvent(w,a,type,b,socialDetail)
   learningEvent(w,a,type,b)
   witness(w,a,type,visibleItem)
   personalEvent(w,a,type,text,b)
@@ -528,6 +530,7 @@ function validRequest(w,a,b,item,want){
 }
 
 function prepare(w) {
+  prepareSocial(w)
   prepareEconomy(w)
   if(w.discovery==null){
     // Keep knowledge from lived-in saves. An untouched save has only the
@@ -789,12 +792,13 @@ function perform(w,a,c,arrival,receipt) {
       a.energy += gain
       take(a,item)
       recovered(w,a,api)
-      serveMeal(w,a,item,api)
+      const recipients=serveMeal(w,a,item,api)
       if(inside && item==='wheat')millGrain(w,a,api)
       const drink = item==='water'
       if(w.discovery)observation(w,a,'I consumed '+item+'. My energy rose by '+Number(gain.toFixed(2))+'.')
       else mealInsight(w,a,{item,gain,potential,base:foodEnergy(w,item),milled,cooked,inside,title:benefit>1})
-      event(w,a,'eat',a.name+(drink ? ' drank ' : ' ate ')+item+' (+'+(parameter(w,'nutrition')===100?Math.round(gain):Number(gain.toFixed(2)))+' energy).',null,item)
+      event(w,a,'eat',a.name+(drink ? ' drank ' : ' ate ')+item+' (+'+(parameter(w,'nutrition')===100?Math.round(gain):Number(gain.toFixed(2)))+' energy).',null,item,
+        recipients?.length?{recipients}:undefined)
       return activity(w,a,(drink?'Drinking ':'Eating ')+item,2.4)
     }
     case 'craft': {
@@ -821,7 +825,7 @@ function perform(w,a,c,arrival,receipt) {
       const lastFood=Object.hasOwn(FOOD,item) && !hasFood(b)
       const reaction=rememberLoss(w,b,a,unit,lastFood)
       w.offers=w.offers.filter(o=>o.from!==b.id || o.item!==item || owns(b,item))
-      event(w,a,'theft',a.name+' stole '+item+' from '+b.name+'.',b)
+      event(w,a,'theft',a.name+' stole '+item+' from '+b.name+'.',b,undefined,{item,lastFood})
       observation(w,b,reaction)
       observation(w,a,'I took '+item+' from '+b.name+' without permission. They saw me.')
       return activity(w,a,'Taking '+item+' from '+b.name,2.4)
@@ -832,26 +836,27 @@ function perform(w,a,c,arrival,receipt) {
       put(b,item,'gift',w.time,a.id)
       tie(a,b).gifts++
       tie(b,a).gifts++
-      event(w,a,'gift',a.name+' gave '+item+' to '+b.name+'.',b)
+      event(w,a,'gift',a.name+' gave '+item+' to '+b.name+'.',b,undefined,
+        {item,emergency:b.energy<=0 && foodEnergy(w,item)>0})
       return activity(w,a,'Giving '+item)
-    case 'say':
+    case 'say': {
       if (!text) return fail('Message missing.')
       speak(w,a,text)
       if (b) {
         tie(a,b).talks++
         tie(b,a).talks++
       }
-      event(w,a,'say',a.name+(b?' to '+b.name:'')+' “'+text+'”',b)
+      const listeners=b?[]:roster(w).filter(listener=>listener!==a && listener.alive && distance(a,listener)<240)
+      event(w,a,'say',a.name+(b?' to '+b.name:'')+' “'+text+'”',b,undefined,{listeners:listeners.length})
       if(b)hearReport(w,a,b,text)
-      if (!b) for (const listener of roster(w)) {
-        if (listener!==a && listener.alive && distance(a,listener)<240){
-          hearReport(w,a,listener,text)
-          record(w,listener,w.events[0].text)
-          heardEvent(w,listener,'say',w.events[0].text,a)
-          signal(w,listener,'message','I heard '+a.name+' speak')
-        }
+      for (const listener of listeners) {
+        hearReport(w,a,listener,text)
+        record(w,listener,w.events[0].text)
+        heardEvent(w,listener,'say',w.events[0].text,a)
+        signal(w,listener,'message','I heard '+a.name+' speak')
       }
       return activity(w,a,b?'Talking to '+b.name:'Speaking',2.6)
+    }
     case 'offer':
       if(!validRequest(w,a,b,item,want))return fail('Invalid barter goods.')
       w.offers = w.offers.filter(o => !(o.from===a.id && o.to===b.id))
@@ -866,7 +871,7 @@ function perform(w,a,c,arrival,receipt) {
         return activity(w,a,'Withdrawing an offer')
       }
       speak(w,a,'No deal.')
-      event(w,a,'offer',a.name+' declined '+b.name+'’s offer.',b)
+      event(w,a,'offer',a.name+' declined '+b.name+'’s offer.',b,undefined,{declined:true})
       experience(w,b,'refusal',a.name+' declined my offer.')
       tradeOutcome(w,b,a,offer,false)
       noteRefusal(w,b,a)
@@ -881,7 +886,8 @@ function perform(w,a,c,arrival,receipt) {
       observation(w,a,'I got '+goods(offer.item)+' from '+b.name+' for '+goods(offer.want)+'. We had to meet before the offer expired.')
       observation(w,b,a.name+' accepted my offer. I traded '+goods(offer.item)+' for '+goods(offer.want)+'.')
       speak(w,a,'Deal.')
-      event(w,a,'trade',a.name+' traded '+goods(offer.want)+' for '+b.name+'’s '+goods(offer.item)+'.',b)
+      event(w,a,'trade',a.name+' traded '+goods(offer.want)+' for '+b.name+'’s '+goods(offer.item)+'.',b,undefined,
+        {item:offer.want,want:offer.item})
       tradeOutcome(w,b,a,offer,true)
       return activity(w,a,'Trading with '+b.name)
     case 'remember':
@@ -1250,7 +1256,9 @@ function reviewLocalChoice(w,a,choice,alternatives,view){
 function tick(w,dt,onStep) {
   const previous = clock(w)
   const previousTime=w.time
-  w.time = Math.round((w.time+dt)*1e9)/1e9
+  const nextTime=precision(w.time+dt)
+  socialTime(w,nextTime)
+  w.time=nextTime
   if(w.decisionMode==='codex'){
     for(const a of roster(w))if(decisionWait(a))holdBody(a,previousTime,dt)
   }

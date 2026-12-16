@@ -133,7 +133,7 @@ function share(w,a,{item,target},api) {
   const report=teaching ? formula(recipe,w.discovery===true,w) :
     'I saw '+tip.type+' at ('+tip.x+', '+tip.y+').'
   const text=a.name+(peer?' told '+peer.name:' announced')+' “'+report+'”'
-  let heard=0
+  const recipients=[]
   for (const b of listeners) {
     initKnowledge(w,b)
     if (teaching) {
@@ -141,7 +141,7 @@ function share(w,a,{item,target},api) {
     } else {
       b.tips=[{...tip},...b.tips.filter(t=>t.id!==tip.id)].slice(0,8)
     }
-    heard++
+    recipients.push(b.id)
     api.tie(a,b).talks++
     api.tie(b,a).talks++
     if (!peer) {
@@ -151,9 +151,9 @@ function share(w,a,{item,target},api) {
     api.observation(w,b,'From '+a.name+' · '+report)
   }
   if(peer && teaching && a.learning?.open)a.learning.open.finding='listener'
-  if (!heard) return fail('Already known to everyone listening.')
+  if (!recipients.length) return fail('Already known to everyone listening.')
   api.speak(w,a,report)
-  api.event(w,a,'share',text,peer)
+  api.event(w,a,'share',text,peer,undefined,{recipients,knowledge:teaching?'recipe':tip.kind})
   return api.activity(w,a,teaching?'Sharing '+recipe:'Reporting '+tip.type,2.6)
 }
 

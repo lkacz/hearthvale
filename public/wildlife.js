@@ -49,19 +49,21 @@ function walk(w,b,goal,dt,speed,api) {
     break
   }
 }
-function guardOf(w,a,api) {
-  const peer=w.agents.find(p=>p!==a && p.alive && !decisionWait(p) && p.guardUntil>w.time &&
-    p.guardTarget===a.id && nearby(p,a,range) && open(w,p,a,api))
-  return peer || (a.guardUntil>w.time && a.guardTarget===a.id ? a : null)
-}
 function encounter(w,b,a,api) {
-  const guard=guardOf(w,a,api)
-  const protection=guard===a ? .46 : guard ? .3 : 1
+  const peer=w.agents.find(p=>p!==a && p.alive && !decisionWait(p) && p.guardUntil>w.time &&
+    p.guardTarget===a.id && nearby(p,a,range) && open(w,p,a,api)) || null
+  const self=a.guardUntil>w.time && a.guardTarget===a.id
+  const guard=peer || (self?a:null)
   // Scale the ordinary protected loss, preserving fractional hits so small
   // percentage changes and low damage remain meaningful.
-  const baseline=Math.ceil(kinds[b.type].power*protection*(owns(a,'shield') ? .5 : 1))
-  const hit=baseline*parameter(w,'wildlife')/100
-  a.health=Math.max(0,Math.round((a.health-hit)*1e9)/1e9)
+  const damage=protection=>Math.ceil(kinds[b.type].power*protection*(owns(a,'shield') ? .5 : 1))*parameter(w,'wildlife')/100
+  const remaining=loss=>Math.max(0,Math.round((a.health-loss)*1e9)/1e9)
+  // Compare this hit with the same villager relying on their own defences.
+  // Overkill and disabled damage cannot inflate the observed health saved.
+  const alone=self ? .46 : 1
+  const hit=damage(peer ? .3 : alone)
+  const withoutPeer=peer?remaining(damage(alone)):null
+  a.health=remaining(hit)
   const duration=parameter(w,'webSeconds')
   const firstWeb=duration>0 && b.type==='spider' && !(a.webbedUntil>w.time)
   const drain=parameter(w,'web')
@@ -73,7 +75,8 @@ function encounter(w,b,a,api) {
   b.flashUntil=w.time+.45
   b.nextHit=w.time+kinds[b.type].interval
   const help=guard?guard===a?' while guarding':' with '+guard.name+' guarding':''
-  api.event(w,a,'danger',a.name+' lost '+hit+' health to a '+b.type+help+'.',guard===a?null:guard)
+  api.event(w,a,'danger',a.name+' lost '+hit+' health to a '+b.type+help+'.',peer,undefined,
+    peer?{prevented:Math.round((a.health-withoutPeer)*1e9)/1e9}:undefined)
   if(guard || firstWeb) {
     const cover=guard===a?' while I had my guard up':guard?' while '+guard.name+' protected me':''
     const web=!firstWeb?'':drain?' The web drained energy and slowed me down.':' The web slowed me down.'

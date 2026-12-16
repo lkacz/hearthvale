@@ -206,6 +206,7 @@ export function housingTick(w,a,dt,api){
   const amount=shiftTime(dt,job.remaining,h.progress,rate,a.energy,cost)
   if(rate>1)h.assisted=true
   h.progress=precision(h.progress+amount*rate)
+  h.contributors??={}
   h.contributors[a.id]=precision((h.contributors[a.id]||0)+amount)
   job.remaining=precision(job.remaining-amount)
   a.energy=Math.max(0,precision(a.energy-cost*amount))
@@ -214,7 +215,15 @@ export function housingTick(w,a,dt,api){
     h.completed=w.time
     const labor=precision(Object.values(h.contributors).reduce((sum,n)=>sum+n,0))
     const message=a.name+' finished '+h.id+' after '+labor+' seconds of collective work.'
-    api.event(w,a,'house',message)
+    // The founder spent materials even if their first shift was interrupted.
+    // Use the site's persisted ledger, including people who have since left.
+    const participants=new Set([h.builder])
+    for(const [id,time] of Object.entries(h.contributors)){
+      if(time>0)participants.add(Number(id))
+    }
+    api.event(w,a,'house',message,undefined,undefined,{
+      houseId:h.id,participants:[...participants].filter(id=>Number.isSafeInteger(id) && w.agents[id]?.id===id)
+    })
     api.observation(w,a,w.discovery?'I saw the house at ('+h.x+', '+h.y+') completed.':
       'The house at ('+h.x+', '+h.y+') now shelters up to '+COTTAGE_CAPACITY+' people at once.')
     for(const person of w.agents){

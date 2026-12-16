@@ -4,6 +4,7 @@ import {t,displayName} from './i18n.js'
 import {language} from './language.js'
 import {clock,sheltered,FOOD} from './sim.js'
 import {lifetime,interactionCount} from './research.js'
+import {socialPreview} from './social-view.js'
 import {villagerCost,tokenCount} from './usage-view.js'
 import {thoughtPreview} from './thoughts.js'
 import {learningPreview} from './learning-view.js'
@@ -292,7 +293,7 @@ export function detail(w,a,tracking) {
 export function insights(w,browserDemo=false) {
   const tree='<button class="outline" id="sharedTech" data-blueprint="tree">'+icon('chart',17)+local('Technology tree','Drzewo technologii')+'</button>'
   if(!roster(w).length)return section('Population',empty(local('No villagers yet.','Brak mieszkańców.')))+
-    section('Shared knowledge',tree)+section('Workshops & transport',workshops(w))
+    socialPreview(w)+section('Shared knowledge',tree)+section('Workshops & transport',workshops(w))
   let talks=0,gifts=0,trades=0,returns=0,pleasure=0,suffering=0
   const pairs=[]
   for(const a of roster(w)) {
@@ -321,7 +322,7 @@ export function insights(w,browserDemo=false) {
     <div class="row split data"><span>${parameter(w,'exhaustion')?'Dying now':local('Collapsed now','Bez energii')}</span><b>${w.agents.filter(a=>a.alive && a.energy<=0).length}</b></div>
     <div class="row split data"><span>Shocked now</span><b>${w.agents.filter(a=>a.alive && a.shockUntil>w.time).length}</b></div>
     <div class="row split data"><span>Witness shocks across all lives</span><b>${count('shock')}</b></div>`)+
-    section('Constitution',`<div class="row split small"><span>Laws · ${w.constitution.active.length}</span><span>Open votes · ${w.constitution.pending.length}</span><span>Violations · ${count('violation')}</span></div>
+    socialPreview(w)+section('Constitution',`<div class="row split small"><span>Laws · ${w.constitution.active.length}</span><span>Open votes · ${w.constitution.pending.length}</span><span>Violations · ${count('violation')}</span></div>
       <button class="outline" id="inspectLaws">${icon('scales',17)}View constitution</button>
       <button class="outline" id="inspectTitles">${icon('crown',17)}Elected titles · ${w.constitution.titles.length}</button>`)+
     section('Village life',`<div id="villageLife">
@@ -330,7 +331,8 @@ export function insights(w,browserDemo=false) {
       <button class="outline" id="inspectLibrary">${icon('book',16)}Library <b>${w.library.posts.length} ${w.library.posts.length===1?'entry':'entries'}</b></button>
       <button class="outline" id="inspectNights">${icon('thought',16)}Nightly review <b>${w.agents.filter(a=>a.nights?.pending?.length).length} pending</b></button>
       <button class="outline" id="inspectDiary">${icon('quill',16)}Scribe’s diary <b>${w.diary.entries.length} days</b></button></div>`)+
-    section('Social exchanges',`<div class="row split small"><span>Talks · ${talks}</span><span>Gifts · ${gifts}</span><span>Trades · ${trades}</span></div>
+    section('Social exchanges',`<p class="fine">${local('Pair counts cover current residents. A group lesson can reach several pairs.', 'Pary obejmują obecnych mieszkańców. Jedna lekcja może objąć kilka par.')}</p>
+      <div class="row split small"><span>Talks · ${talks}</span><span>Gifts · ${gifts}</span><span>Trades · ${trades}</span></div>
       <div id="thefts" class="row split data"><span>Thefts</span><b>${count('theft')}</b></div>
       <div class="analysis"><button id="network" class="outline">${icon('people',16)}Social network</button>
       ${w.discovery?'<button class="outline" id="inspectLearning">'+icon('focus',16)+'Learning &amp; attention</button>':''}

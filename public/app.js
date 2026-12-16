@@ -11,6 +11,7 @@ import {housingView} from './housing-view.js'
 import {storageView} from './storage-view.js'
 import {techCatalog,local} from './tech-view.js'
 import {compare,network} from './research.js'
+import {socialMonitor} from './social-view.js'
 import {personalityView} from './personality-view.js'
 import {plansView} from './plans-view.js'
 import {meaningView} from './meaning-view.js'
@@ -71,6 +72,8 @@ setInterval(()=>persist(w),5000)
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))
 headerSymbol($('brand'),'mindsettlers')
 const tuning=parameterPanel(()=>w,save,()=>{panelDirty=true})
+const social=socialMonitor(()=>w,()=>paused)
+$('tune').addEventListener('click',()=>social.close())
 const scene=createScene({
   getWorld:()=>w,getSelected:()=>w.agents[selected],options,select,showDialog,save,
   onHousing:house=>openHousing(house),
@@ -222,6 +225,11 @@ function confirmRemoval(a){
   }
 }
 $('content').addEventListener('click',e=>{
+  if(e.target.closest('#openSocial')){
+    tuning.close()
+    social.open()
+    return
+  }
   if(e.target.closest('#inspectAvatar'))return avatarStudio(w,selected,options,save,showDialog)
   if(e.target.closest('#removeVillager'))return confirmRemoval(w.agents[selected])
   const recipe=e.target.closest('#inspectRecipes,[data-blueprint]')
@@ -342,6 +350,11 @@ document.addEventListener('fullscreenchange',()=>{
 })
 window.addEventListener('keydown',e=>{
   if($('modal').open || e.ctrlKey || e.metaKey || e.altKey)return
+  if(!$('socialMonitor').hidden){
+    if(e.key==='Escape'){social.close(true);return}
+    if(e.target.closest('#socialMonitor'))return
+    if(e.key.toLowerCase()==='p')social.close()
+  }
   if(e.target.closest('#cameraPanel'))return
   if(e.key==='Escape' && !$('parameters').hidden){
     tuning.close(true)
@@ -413,6 +426,7 @@ function paintClock(){
   }
 }
 function refresh() {
+  social.refresh()
   tuning.refresh()
   sample(w)
   const {active,pending}=w.constitution
@@ -448,6 +462,7 @@ function collapse() {
 }
 $('collapse').onclick=()=>{options.collapsed=!options.collapsed;collapse()}
 function showDialog(title,html) {
+  social.close()
   tuning.close()
   paintClock()
   $('dialog').innerHTML=`<div class="row split"><h2>${esc(title)}</h2><button id="close" class="icon" aria-label="Close">${icon('close')}</button></div>${html}`

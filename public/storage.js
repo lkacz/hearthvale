@@ -120,7 +120,10 @@ export function storageAction(w,a,c,api,receipt){
     if(!w.stores.includes(s))w.stores.push(s)
     s.slots.push({...unit,owner:shared?null:a.id,by:a.id,stored:w.time})
     if(!shared)keepReceipt(w,a,s)
-    api.event(w,a,'store',a.name+' stored '+item+' in '+s.name+' ('+s.id+')'+(shared?' for anyone.':' for later.'))
+    // A public deposit is voluntary. A withdrawal might be from one's own
+    // stock or from private supplies released when a villager left.
+    api.event(w,a,'store',a.name+' stored '+item+' in '+s.name+' ('+s.id+')'+(shared?' for anyone.':' for later.'),
+      undefined,undefined,{shared})
     return api.activity(w,a,'Storing '+item,1.3)
   }
   const [unit]=s.slots.splice(indexFor(s,a,item),1)

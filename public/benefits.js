@@ -45,14 +45,17 @@ export function serveMeal(w,a,item,api){
     api.observation(w,a,'My health rose by '+Number(gain.toFixed(2))+' after '+item+'.')
   }
   if(item!=='feast')return
+  const recipients=[]
   let count=0
   for(const b of w.agents){
     if(b.energy>=100 || !inCompany(w,a,b))continue
     const gain=Math.min(100-b.energy,parameter(w,'nutrition')*25/100)
+    if(gain>0)recipients.push(b.id)
     b.energy+=gain
     api.recovered(w,b,api)
     api.observation(w,b,'I gained '+Number(gain.toFixed(2))+' energy at a feast with '+a.name+'.')
     count++
   }
   if(count)api.observation(w,a,'My feast restored energy for '+count+' '+(count===1?'person':'people')+'.')
+  return recipients
 }

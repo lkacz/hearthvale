@@ -157,6 +157,8 @@ function markPage(book,a,page,reader){
   return !(seen&bit)
 }
 
+const entryKind=p=>p.title?'book':p.replyTo?'reply':'post'
+
 export function archiveAction(w,a,c,api) {
   if(c.action!=='publish' && c.action!=='read')return null
   prepareArchive(w)
@@ -198,7 +200,8 @@ export function archiveAction(w,a,c,api) {
     const effect=benefits.join(', ')
     const label=title?'book “'+title+'” '+id+(pages>1?' (page '+(page+1)+'/'+pages+')':''):'library post '+id
     api.event(w,a,'read',a.name+' read '+writer+'’s '+label+(learned?' and learned to make '+item:'')+
-      (effect?' ('+effect+')':'')+'.')
+      (effect?' ('+effect+')':'')+'.',undefined,undefined,
+      {entry:entryKind(parent),author,firstRead:!reader,learned:!!learned})
     api.observation(w,a,'Library · '+writer+' · '+(title?title+' · ':'')+(effect?effect+' · ':'')+
       (item?attachment(item,w.discovery===true,w)+' · ':'')+text)
     return api.activity(w,a,'Reading the library',2)
@@ -222,7 +225,8 @@ export function archiveAction(w,a,c,api) {
   shelve(posts,post)
   const recipient=parent && parent.author!==a.id && !w.agents[parent.author]?.departed?w.agents[parent.author]:undefined
   const subject=parent?' replied to '+parent.id+' in the library':title?' published “'+title+'”':' wrote in the library'
-  api.event(w,a,'publish',a.name+subject+' · '+id+' · “'+preview(text)+'”',recipient)
+  api.event(w,a,'publish',a.name+subject+' · '+id+' · “'+preview(text)+'”',recipient,undefined,
+    {entry:entryKind(post),recipient:post.recipient})
   return api.activity(w,a,parent?'Writing a reply':title?'Writing a book':'Writing in the library',3)
 }
 

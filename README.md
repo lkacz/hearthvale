@@ -129,6 +129,27 @@ Use **PL** or **EN** in the toolbar, or open **World settings → Language**. Th
 - Press **C** or choose the scales in the header to open **Constitution**. Choose **New entry** to propose a vote or enact a divine right. A badge counts open votes. Inspect bans, duties, deadlines, elected titles, benefits, ballots, decisions, rewards and violations. Opening the panel pauses the simulation. The observer cannot vote.
 - Press **L** to search the public **Library** and **Write a book** to publish your own. Press **D** to open the private **Scribe’s diary**. Under **Insights → Village life**, choose **Housing** to inspect building sites and locate them on the map.
 
+## Social monitor / Monitor społeczny
+
+Open **Insights → Social monitor** during a run. Select a bar for the exact interval, or switch between the current hour, today, yesterday, seven calendar days and the entire observation period. The chart always shows recent hours or days for context. Select a category to isolate it in the chart, breakdown and examples. The residents table always covers the full measurement period.
+
+Wybierz **Analizy → Monitor społeczny**. Możesz oglądać wyniki na żywo, wybrać słupek godziny lub dnia i sprawdzić, co wydarzyło się w tym okresie. Wybór kategorii filtruje wykres, szczegóły i przykłady. Zestawienie mieszkańców zawsze obejmuje cały pomiar. Zakładka **Metoda** opisuje kryteria i ograniczenia.
+
+| Category / Kategoria | What counts once / Co liczymy raz |
+|---|---|
+| Prosocial / Prospołeczne | Delivered gifts, shared food, public deposits, guarding peers, teaching and delivered tips / Dary, uczty dla innych, wspólne zapasy, ochrona innych, nauczanie i przekazane wskazówki |
+| Cooperation / Współpraca | Completed trade or completed cottage with multiple contributors / Zakończona wymiana lub ukończenie domu przez kilka osób |
+| Antisocial / Antyspołeczne | An item taken from someone without consent / Kradzież przedmiotu |
+| Other / Pozostałe | Delivered messages, negotiations, posts, comments, first reads of another resident’s work, proposals and explicit votes / Usłyszane wypowiedzi, negocjacje, publikacje, komentarze, pierwsze lektury cudzych tekstów, wnioski i samodzielnie oddane głosy |
+
+These are observable proxies adapted from [Dunfield (2014)](https://doi.org/10.3389/fpsyg.2014.00958), [Engemann et al. (2012)](https://doi.org/10.3389/fnhum.2012.00148) and [Joyal-Desmarais et al. (2024)](https://doi.org/10.1002/ejsp.3110). The game cannot establish a motive, sincerity or distress from a message. The categories are exclusive. Declines, dissent and automatic sanctions never add to the harm count. Cooperation credits each participant in their own row, once in village totals. Outcomes such as reduced damage are separate.
+
+Udziały liczymy względem wszystkich zarejestrowanych interakcji w danym okresie. Każda trafia do jednej kategorii. Jedno ogłoszenie z kilkoma odbiorcami nadal jest jednym zdarzeniem. Dom wykonany wspólnie daje po jednym udziale każdemu współtwórcy. Odmowa lub głos przeciw nie świadczą o krzywdzeniu innych. Kryteria dotyczą czynności. Na podstawie treści rozmów nie wnioskujemy o motywacji ani intencjach.
+
+One hour on the village clock takes 20 simulation seconds. The [person-time denominator](https://archive.cdc.gov/www_cdc_gov/csels/dsepd/ss1978/lesson3/section2.html) sums hours alive, including residents waiting for decisions. Pauses and gaps between lives add no exposure. Counts survive departures, rebirths and an overflowing village log. Older saves start a new measurement on first load. CSV includes cumulative totals, 48 hourly and 31 daily intervals including partial ones. Time offsets start at day 1, 09:00. Empty rates mean an undefined denominator.
+
+Godzina w grze trwa 20 sekund symulacji. Osobogodziny to suma czasu życia mieszkańców, również czekających na decyzję. Pauza i okresy między wcieleniami nie zwiększają mianownika. W starszych zapisach pomiar zaczyna się przy pierwszym uruchomieniu wersji z monitorem. CSV zawiera sumę, 48 przedziałów godzinowych i 31 dziennych, w tym bieżące. Kolumny czasu podają sekundy symulacji od 09:00 pierwszego dnia. Brak mianownika daje pustą komórkę. W pamięci pozostaje do 8 ostatnich przykładów każdej czynności.
+
 ## Reading the journals
 
 Each villager keeps 48 recent journal entries across lives, plus their separate private notes. Entries identify the day, time, life and source. **Local** describes a choice made by the offline simulation. **Observed** records game outcomes such as energy spent on a trip, food bonuses or how long a depleted patch took to yield another harvest on a later visit. These descriptions do not steer decisions.

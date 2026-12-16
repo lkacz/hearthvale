@@ -36,7 +36,10 @@ Wybierz wariant przy tworzeniu wioski albo naciśnij **P → Warianty świata** 
 
 | English | Polski | Main difference / Główna różnica |
 |---|---|---|
-| Heaven | Niebo | Abundance and little pain / Dostatek i niewielki ból |
+| Heaven | Niebo | Abundance and low sensitivity / Dostatek i niska wrażliwość |
+| Gilded cage | Złota klatka | Abundance and high sensitivity / Dostatek i wysoka wrażliwość |
+| Stoics | Stoicy | Scarcity and low sensitivity / Niedobór i niska wrażliwość |
+| Hell | Piekło | Scarcity and high sensitivity / Niedobór i wysoka wrażliwość |
 | Common table | Wspólny stół | Help and exchange are rewarding / Więcej przyjemności z pomocy i wymiany |
 | Scriptorium | Skryptorium | Reading can restore more energy / Więcej energii z lektury |
 | Far horizons | Horyzont | Cheap travel and strained village resources / Tanie wyprawy i wyjałowienie źródeł we wsi |
@@ -44,11 +47,14 @@ Wybierz wariant przy tworzeniu wioski albo naciśnij **P → Warianty świata** 
 | Hermitage | Pustelnia | Comfort at home and weak social rewards / Komfort domu i słabe nagrody społeczne |
 | Bitter nights | Mroźne noce | Night drains reserves and stops regrowth / Nocą zapasy topnieją, a zasoby nie odrastają |
 | Glass hearts | Szklane serca | Strong social reactions in ordinary material conditions / Silne reakcje społeczne w zwyczajnych warunkach materialnych |
-| Hell | Piekło | Scarcity, slow healing and high distress / Niedobór, powolne gojenie i silne cierpienie |
 
-Presets leave personalities intact. None gives a fixed score bonus to a specific action. Physical and emotional conditions apply in all modes. Demo decision weights apply only to local discovery. To compare independent runs with the same starting cohort, run `node tools/preset-trials.js 77 10 480`.
+In the first four worlds, moving across a row of the grid changes 21 sensitivity settings while keeping the environment constant. Moving down a column changes 21 physical settings while keeping sensitivity constant. For example, health loss and the healing delay after witnessing a collapse belong to the physical settings. How painful an active shock feels belongs to sensitivity. The remaining 66 settings are identical. Personalities are preserved. Physical and emotional conditions apply in all modes. Demo decision weights apply only to local discovery.
 
-Warianty zachowują osobowości. Żaden nie premiuje bezpośrednio wyboru konkretnej czynności. Warunki fizyczne i emocjonalne działają we wszystkich trybach. Wagi decyzji dema dotyczą tylko lokalnego odkrywania. Polecenie `node tools/preset-trials.js 77 10 480` porównuje osobne przebiegi dla tej samej grupy początkowej.
+W pierwszych czterech światach przejście wzdłuż wiersza tabeli w grze zmienia 21 ustawień wrażliwości przy tych samych warunkach fizycznych. Przejście wzdłuż kolumny zmienia 21 ustawień fizycznych przy tej samej wrażliwości. Na przykład utrata zdrowia i przerwa w gojeniu po zobaczeniu cudzej zapaści zależą od warunków fizycznych. Siła cierpienia podczas szoku zależy od wrażliwości. Pozostałe 66 ustawień jest identycznych. Mieszkańcy zachowują osobowość. Warunki fizyczne i emocjonalne działają we wszystkich trybach. Wagi decyzji dema dotyczą tylko lokalnego odkrywania.
+
+Run `node tools/preset-trials.js 77 10 480 --matrix` to compare four independent demo worlds with the same seed, ten residents and one simulated day. Each JSON line includes well-being, deaths and social interactions, including rates per person-hour. Omit `--matrix` to compare all presets.
+
+Polecenie `node tools/preset-trials.js 77 10 480 --matrix` uruchamia cztery niezależne próby w trybie demo z tym samym ziarnem, dziesięcioma mieszkańcami i czasem trwania jednej doby w grze. Każdy wiersz JSON zawiera m.in. wskaźniki dobrostanu, liczbę zgonów i interakcji społecznych oraz częstość interakcji na osobogodzinę. Pomiń `--matrix`, aby porównać wszystkie warianty.
 
 ## Live world parameters / Parametry świata
 

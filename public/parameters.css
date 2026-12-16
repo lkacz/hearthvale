@@ -52,11 +52,19 @@
 #parameters[data-page="presets"]{width:min(466px,100% - 30px)}
 #parameters[data-page="presets"] .tune-tools{margin:0 14px 6px}
 #presetCurrent{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:3px 17px 7px;line-height:1.3}
-#presetGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-#presetGrid button{min-width:0;white-space:normal;flex-direction:column;position:relative;padding:8px 2px;gap:5px;border:1px solid var(--line);border-radius:10px;
+#presetGrid{display:grid;gap:10px}
+#presetMatrix,.preset-themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#presetMatrix{grid-template-columns:minmax(0,.63fr) repeat(2,minmax(0,1.18fr));padding:8px;
+  background:#111925;border:1px solid var(--line);border-radius:12px}
+#presetMatrix>span{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;font-size:12px;color:#bfcbdf;font-weight:600}
+#presetMatrix .preset-row,#presetMatrix .preset-corner{justify-content:flex-start;padding-left:4px}
+#presetMatrix .preset-corner{color:var(--muted);font-weight:500}
+#presetGrid button{min-width:0;white-space:normal;position:relative;padding:9px 3px;gap:6px;border:1px solid var(--line);border-radius:10px;
   line-height:1.2;font-size:12.5px;color:var(--cream);background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 9%,var(--tile)),var(--tile))}
-#presetGrid button svg{color:var(--accent)}
-#presetGrid button svg:last-child{position:absolute;top:5px;right:5px}
+#presetGrid [data-preset="valley"]{grid-column:1/-1}
+#presetGrid button svg{color:var(--accent);width:19px;height:19px}
+#presetGrid button svg:last-child{position:absolute;top:3px;right:3px;width:12px;height:12px}
+#presetGrid button[aria-current=true]{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
 #presetGrid button:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
 #presetGrid button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
 #presetGrid button:focus-visible{outline:2px solid white;outline-offset:-4px}
@@ -78,8 +86,8 @@
 .new-preset select{min-width:0;width:52%}
 .new-preset .fine{margin:5px 0 12px}
 @media(max-width:500px){
-  .new-start .split{flex-direction:column;align-items:stretch;gap:5px}
-  .new-start select{width:100%;max-width:100%}
+  .new-preset .split{flex-direction:column;align-items:stretch;gap:5px}
+  .new-preset select{width:100%;max-width:100%}
 }
 #parameters[data-page="rules"]{width:min(540px,100% - 30px)}
 #parameters[data-page="rules"] :is(.parameter-preview,.tune-bottom,.tune-tabs),
@@ -112,7 +120,11 @@
   #parameters:is([data-page="rules"],[data-page="presets"]){width:calc(100% - 14px)}
   .tune-tools{margin-inline:10px}
   .tune-tools button{font-size:12px;gap:4px}
-  #presetGrid button{font-size:11.5px;padding:7px 2px}
+  #presetGrid button{font-size:11.5px;padding:7px 2px;flex-direction:column;gap:3px}
+  #presetGrid [data-preset="valley"]{flex-direction:row}
+  #presetMatrix{gap:4px;padding:5px;grid-template-columns:60px repeat(2,minmax(0,1fr))}
+  #presetMatrix>span{font-size:11px}
+  #presetMatrix .preset-row,#presetMatrix .preset-corner{padding-left:0}
   #presetCurrent{font-size:11px;padding-inline:12px}
   #presetGrid button svg:last-child{right:3px}
   #presetApply,#presetRestore{font-size:12px}
@@ -142,10 +154,14 @@
   #viewport button,#viewport .glass button{height:30px}
 }
 @media(min-width:650px) and (max-height:500px){
-  #parameters[data-page="presets"]{width:min(700px,100% - 30px)}
+  #parameters[data-page="presets"]{width:min(700px,100% - 30px);top:6px;bottom:6px}
   #parameters[data-page="presets"] .tune-tools{position:absolute;top:7px;right:43px;min-width:156px}
   #parameters[data-page="presets"] #parameterList{display:grid;grid-template-columns:48% 1fr;gap:14px;align-items:start}
-  #presetGrid{position:sticky;top:0}
-  #presetGrid button{flex-direction:column;font-size:11px;gap:3px}
+  #presetGrid{position:sticky;top:0;gap:5px;max-height:100%;overflow:auto}
+  #presetGrid button{font-size:11px;gap:3px;padding-block:4px}
+  #presetGrid button svg:first-child{width:15px;height:15px}
+  #presetMatrix,.preset-themes{gap:3px}
+  #presetMatrix{padding:4px}
+  #presetMatrix>span{font-size:10.5px}
   #presetInfo article{margin-top:0;font-size:12px}
 }

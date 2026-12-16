@@ -196,6 +196,37 @@ test('presets preview all changes, support switching languages and keep the orig
   await expect(page.locator('#value-travel')).toHaveValue('0')
 })
 
+test('the world matrix separates material conditions from sensitivity at creation and during play',async({page},info)=>{
+  await page.locator('#settings').click()
+  await page.locator('#new').click()
+  await expect(page.locator('#newVillagePreset option')).toHaveCount(worldPresets.length)
+  await page.locator('#newVillagePreset').selectOption('gilded')
+  await expect(page.locator('#newPresetInfo')).toContainText('Dostatek · wysoka wrażliwość')
+  await page.locator('#startPaused').uncheck()
+  await page.locator('#create').click()
+  await expect(page.locator('#modal')).toBeHidden()
+  expect((await saved(page)).world.parameters).toEqual(presetById('gilded').values)
+
+  await page.locator('#tune').click()
+  await page.locator('#openPresets').click()
+  const matrix=page.locator('#presetMatrix')
+  await expect(matrix.locator('button')).toHaveText(['Niebo','Złota klatka','Stoicy','Piekło'])
+  await expect(matrix.locator('[aria-current=true]')).toHaveText('Złota klatka')
+  await expect(matrix.locator('[data-preset=stoics]')).toHaveAccessibleDescription('Niedobór Niska wrażliwość')
+  await matrix.locator('[data-preset=heaven]').click()
+  await expect(page.locator('#presetDiff .preset-value')).toHaveCount(21)
+  await matrix.locator('[data-preset=stoics]').click()
+  await expect(page.locator('#presetDiff .preset-value')).toHaveCount(42)
+  await page.locator('#parameters').screenshot({path:info.outputPath('presets-matrix.png')})
+  await page.locator('#presetApply').click()
+  expect((await saved(page)).world.parameters).toEqual(presetById('stoics').values)
+  await page.locator('#languageToggle').click()
+  await expect(page.locator('#presetCurrent')).toContainText('Stoics')
+  await expect(matrix.locator('[data-preset=gilded]')).toHaveText('Gilded cage')
+  await page.locator('#presetRestore').click()
+  expect((await saved(page)).world.parameters).toEqual(presetById('gilded').values)
+})
+
 test('a new village has an explicit initial preset and mobile previews preserve the running clock',async({page},info)=>{
   await page.locator('#settings').click()
   await page.locator('#new').click()
@@ -219,6 +250,9 @@ test('a new village has an explicit initial preset and mobile previews preserve 
     const list=page.locator('#parameterList')
     expect(await list.evaluate(el=>el.clientHeight>45 && el.scrollWidth<=el.clientWidth)).toBe(true)
     await expect(page.locator('#presetApply')).toBeInViewport()
+    if(viewport.width===740){
+      for(const button of await page.locator('#presetGrid button').all())await expect(button).toBeInViewport({ratio:1})
+    }
     await page.locator('[data-preset="heaven"]').click()
     await page.locator('#presetDiff summary').click()
     expect(await list.evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0)

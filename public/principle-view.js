@@ -1,6 +1,7 @@
 import {roster} from './roster.js'
 import {$,esc,face,stamp} from './ui.js'
 import {clock,reviewPrinciple} from './sim.js'
+import {clauseLabel} from './law-label.js'
 import {canReview,principleText,termsFor,termsText} from './law-consequences.js'
 import {decisionWait} from './waiting.js'
 
@@ -30,7 +31,7 @@ export function reviewConduct(w,p,showDialog,back){
   }).join('')
   showDialog('Review conduct',`<form id="lawEditor" class="body">
     <div id="reviewPrinciple"><small>Day ${day} · ${esc(p.id)}</small>
-      <h3 translate="no">${esc(p.rule.text)}</h3><p>${esc(principleText(p.rule))}</p></div>
+      <h3>${clauseLabel(w,p)}</h3><p>${esc(principleText(p.rule))}</p></div>
     <p class="law-reset-note">You can review each villager once a day for this principle. Choose a specific act and explain your decision. Avoid counting an act that was already judged automatically.</p>
     ${reviews.length?`<details id="reviewHistory"><summary>Reviewed today · ${reviews.length}</summary>
       ${reviews.map(([id,r])=>`<p><b class="${r.verdict==='obey'?'law-yes':'law-no'}">${esc(w.agents[id].name)} · ${r.verdict==='obey'?'Followed':'Broken'}</b>

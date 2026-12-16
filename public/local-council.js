@@ -7,6 +7,7 @@ export const activityNames={
   discover:'testing recipes',fight:'fighting',guard:'standing guard',build:'building',work:'construction work',
   publish:'writing',read:'reading',move:'travelling',rest:'resting'
 }
+export const rewardClause=action=>'Reward '+activityNames[action]
 const signed=x=>{const n=Number(x.toFixed(1));return (n>=0?'+':'')+n}
 const limit=x=>Math.max(-1,Math.min(1,x))
 const size=t=>t.count||1
@@ -258,7 +259,7 @@ export function civicChoices(view,records,opinion,book,option,draw,{kindness,car
     if(stake<=.09 || !supported || item)continue
     if(procedures.charter && contains(procedures.propose,action)){
       draft(-1.5+stake+.25*kindness,{action:'propose',target:'charter',item:action,
-        name:'Reward '+activityNames[action]},text)
+        name:rewardClause(action)},text)
     }
     if(!losses && (gains || peers.length>1) && contains(procedures.require,action))
       draft(-1.95+stake+.5*care+.15*kindness,{action:'require',target:action},text)

@@ -5,6 +5,7 @@ import {PENALTY,VOTING_SECONDS,ruleText,tally} from './constitution.js'
 import {benefitsText,grantStatus} from './titles.js'
 import {DUTY_SECONDS,GRACE,dutyStatus} from './duties.js'
 import {editLaw,confirmRevocation,editConsequences} from './law-editor.js'
+import {clauseLabel} from './law-label.js'
 import {reviewConduct} from './principle-view.js'
 import {termsText,termsFor,principleText,nightlyOutcome} from './law-consequences.js'
 import {dailyGather,gatherProgress} from './gather-rule.js'
@@ -180,7 +181,7 @@ function proposal(w,p,section) {
   const motion=p.repeal?'Recall '+lawId(p.repeal):'Election'
   const link=p.amends?'Consequences for '+lawId(p.amends):p.replaces?'Replaces '+lawId(p.replaces):p.repeal?(p.divine?'Revoked ':'Repeal ')+lawId(p.repeal):''
   const heading=title?titleDetails(w,p,held):
-    `<h3>${link?link+' · ':''}${p.rule.text?`<span translate="no">${esc(p.rule.text)}</span>`:esc(ruleText(p.rule))}</h3>
+    `<h3>${link?link+' · ':''}${p.rule.text?clauseLabel(w,p):esc(ruleText(p.rule))}</h3>
       ${p.rule.text?`<p class="law-effect">${esc(principle?principleText(p.rule):
         ruleText({...p.rule,text:undefined}))}</p>`:''}`
   const byline=p.amends?'Changed by you · Observer':p.author==='observer'?(p.divine?'Observer · Only you can change this right':'Proposed by you · Observer'):
@@ -220,7 +221,7 @@ function violation(w,v) {
       <b class="${v.positive?'law-yes':'law-loss'}">${v.summary?esc(v.summary):pixel('heart',17)+'−'+esc(v.loss)+' HP'}</b></div>
     <div class="law-offense">${v.daily?'For day '+esc(v.day)+' · ':''}${cause}${v.action==='charter'?'':' · '+esc(v.action)}${v.item?' · '+esc(v.item):''}</div>
     ${v.missed?`<small>Opportunity ${date(v.offered)} · Deadline ${date(v.deadline)}</small>`:''}
-    <p>${v.rules.map(lawId).join(', ')} · <span${v.principle && v.rules.length===1?' translate="no"':''}>${esc(v.description)}</span></p>
+    <p>${v.rules.map(lawId).join(', ')} · ${v.principle && v.rules.length===1?clauseLabel(w,v):esc(v.description)}</p>
     ${v.reason?`<p class="law-reason" translate="no">“${esc(v.reason)}”</p>`:''}
   </article>`
 }

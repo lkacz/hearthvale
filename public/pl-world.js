@@ -55,6 +55,15 @@ export const messages={
   'Seller out of range.':'Sprzedawca poza zasięgiem.','Note missing.':'Brak notatki.','Name missing or tool kit full.':'Brak nazwy lub pełny zestaw narzędzi.',
   'Check tool name and recipient’s kit.':'Sprawdź nazwę narzędzia i zestaw odbiorcy.','Unknown tool.':'Nieznane narzędzie.',
   'Unknown action.':'Nieznane działanie.','Nobody in earshot.':'Nikt mnie nie słyszy.','Unknown recipe or no current sighting nearby.':'Nieznany przepis lub brak aktualnych obserwacji w pobliżu.',
+  'Already known to everyone listening.':'Wszyscy w zasięgu głosu już o tym wiedzą.',
+  'I cannot see that here.':'Nie widzę tego tutaj.',
+  'Offer changed. Review the current terms.':'Oferta się zmieniła. Sprawdź aktualne warunki.',
+  'Inventory full.':'Plecak jest pełny.','That cottage is full.':'W tej chacie nie ma już miejsca.',
+  'Path blocked.':'Droga jest zablokowana.','I ran out of energy.':'Zabrakło mi energii.',
+  'I collapsed.':'Brak mi sił, by wstać.','My life ended.':'Moje życie dobiegło końca.',
+  'My life ended before I finished.':'Śmierć przerwała moje działanie.',
+  'A change in control stopped this action.':'Zmiana trybu sterowania przerwała to działanie.',
+  'The model run ended.':'Sesja modelu dobiegła końca.',
 }
 // Use the accusative after verbs, and the original form for item labels.
 const object=s=>Object.hasOwn(accusative,s)?accusative[s]:s==='wolf'?'wilka':s==='spider'?'pająka':t(s)
@@ -84,6 +93,13 @@ const topics={
 }
 const noteTopic=s=>s.replace(/^([a-z ]+?)(?: \(([\w-]+)(?: \+ ([\w-]+))?\))?$/,(_,key,item,want)=>
   (topics[key]||key)+(item?' ('+t(item)+(want?' + '+t(want):'')+')':''))
+function trialReport(_,action,what,energy,health){
+  const subject=action==='discover' && what?what.split(' with ').map(t).join(' + '):t(what)
+  const intro='Moja próba – '+t(action)+(subject?' ('+subject+')':'')
+  // The log clips a library post at 80 characters. Only display measurements
+  // that are complete in the saved excerpt.
+  return intro+(energy?'. Zmiana energii '+dec(energy):'')+(health?', zmiana zdrowia '+dec(health)+'.':'…')
+}
 function fieldReport(s,key,subject,body){
   const metric={energy:'energię',health:'zdrowie',suffering:'cierpienie',pleasure:'przyjemność'}[key]
   const first='Porównaj '+metric+' przed próbą i po niej. Temat próby – '+noteTopic(subject)+'.'
@@ -129,6 +145,7 @@ export const patterns=[
   [/^is protecting (.+)\.$/,'chroni $1.'],[/^challenged a (wolf|spider) \(([\d.]+) health left\)\.$/,(_,b,n)=>'odpiera atak '+who(b)+' (pozostało '+dec(n)+' PZ).'],
   [/^drove off a (wolf|spider)\. It left (.+) behind\.$/,(_,b,s)=>'odpędza '+who(b)+'. Na miejscu zostaje '+t(s)+'.'],
   [/^The (wolf|spider) retreated\. There’s (.+) where it stood\.$/,(_,b,s)=>t(b==='wolf'?'Wolf':'Spider')+' się wycofuje. Na miejscu widzę '+object(s)+'.'],
+  [/^recipe:(\w+)$/,(s,x)=>Object.hasOwn(accusative,x)?'przepis na '+object(x):s],
   [/^(\w+) recipe$/,(_,x)=>'przepis na '+object(x)],
   [/^(\w+) \+ (\w+) = (\w+)(?: \(\+([\d.]+) energy\))?(\.?)$/,(_,x,y,z,n,dot)=>t(x)+' + '+t(y)+' = '+t(z)+(n?' (+'+dec(n)+' energii)':'')+dot],
   [/^(\w+) \+ (\w+)$/,(_,x,y)=>t(x)+' + '+t(y)],
@@ -203,7 +220,12 @@ export const patterns=[
     'It’s dark.':'Jest ciemno.','I’m sheltered here.':'Mam tu schronienie.','I’m afraid I’ll starve.':'Boję się, że umrę z głodu.','I’m scared I might die here.':'Boję się, że tu umrę.'
   })[prefix]+' '+t(rest)],
   [/^examined (.+)\.$/,(_,view)=>'sprawdza '+(({resource:'zasób',threat:'zagrożenie',ground:'teren',survey:'miejsce pod budowę',peer:'sąsiada',cottage:'chatę',council:'zasady rady',storage:'magazyn',ballot:'głosowanie',memory:'wspomnienia',library:'bibliotekę'})[view]||t(view))+'.'],
-  [/^I tried ([a-z]+)(?: \((.+)\))?\. My energy changed by ([-+\d.]+) and my health by ([-+\d.]+)\.$/,(_,v,what,e,h)=>'Moja próba – '+t(v)+(what?' ('+t(what)+')':'')+'. Zmiana energii '+dec(e)+', zmiana zdrowia '+dec(h)+'.'],
+  [/^I tried ([a-z]+)(?: \(([^)]+)\))?\. My energy changed by ([-+\d.]+) and my health by ([-+\d.]+)\.$/,trialReport],
+  [/^I tried ([a-z]+)(?: \(([^)]+)\))?\. My energy changed by ([-+\d.]+) and my health[^…]*…$/, (s,v,x,e)=>trialReport(s,v,x,e)],
+  [/^I tried ([a-z]+)(?: \(([^)]+)\))?\. My energy [^…]*…$/, (s,v,x)=>trialReport(s,v,x)],
+  [/^Lost sight of (\w+(?: \d+)?)\.$/,'Nie widzę już osoby o imieniu $1.'],
+  [/^Could not reach (\w+(?: \d+)?)\.$/,'Nie udało mi się dotrzeć do osoby o imieniu $1.'],
+  [/^No path to (\w+(?: \d+)?)\.$/,'Nie ma drogi do osoby o imieniu $1.'],
   [/^Used “(.+)”\.$/,(_,x)=>'Użycie narzędzia „'+t(x)+'”.'],
   [/^Collect (\w+)$/,(_,item)=>'Zbierz '+object(item)],
   [/^(?:Keeper of|Steward of) (\w+)$/,(_,x)=>'Opiekun zasobów ('+t(x)+')'],

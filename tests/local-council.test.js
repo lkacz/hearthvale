@@ -62,9 +62,9 @@ test('a generated proposal and dissenting vote are legal commands with localized
   const voluntary=options([read],[report]).find(c=>c.target==='charter')
   selectLanguage('pl',false)
   try{
-    assert.match(t('“'+proposal.text+'”'),/Czytanie w bibliotece ×3/)
+    assert.match(t('“'+proposal.text+'”'),/Czytanie w bibliotece \(3 próby\) · średnio \+4 energii/)
     assert.match(t(vote.text),/-20 energii/)
-    assert.match(t(voluntary.name),/czytanie/)
+    assert.equal(t(voluntary.name),'Nagroda za czytanie w bibliotece')
     assert.ok(!t(proposal.text).includes('gains'))
   }finally{selectLanguage('en',false)}
 })

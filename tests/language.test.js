@@ -6,6 +6,7 @@ import {createWorld,decide,promptFor,observerLaw,step} from '../public/sim.js'
 import {publishBook} from '../public/archive.js'
 import {searchMemory} from '../public/discovery.js'
 import {startDemo} from '../public/control.js'
+import {activityNames,rewardClause} from '../public/local-council.js'
 
 test.afterEach(()=>selectLanguage('en',false))
 
@@ -56,6 +57,31 @@ test('the Polish interface handles nested event text and changes back to English
   assert.equal(language(),'pl')
   selectLanguage('en',false)
   for(const [input] of texts)assert.equal(t(input),input)
+})
+
+test('all local council rewards and appointments are translated in logs and new residents’ memories',()=>{
+  selectLanguage('pl',false)
+  for(const [action,label] of Object.entries(activityNames)){
+    const text=rewardClause(action)
+    const translated=t(text)
+    assert.match(translated,/^Nagroda za /)
+    assert.ok(!translated.includes(label),translated)
+    assert.equal(t('Law p7 · '+text+'.'),'Prawo p7 · '+translated+'.')
+    assert.equal(t('Koa 2 proposed p7 · '+text+'.'),'Koa 2 zgłasza wniosek p7 · '+translated+'.')
+    assert.equal(t('Elected · p2 · Pip as Delegate for '+label+' · meals benefit.'),
+      'Wybrano · p2 · Pip jako '+t('Delegate for '+label)+' · premia do posiłków.')
+  }
+  assert.equal(t('Law p2 · Do not speak.'),'Prawo p2 · Nie rozmawiaj.')
+  assert.equal(t('Reward sharing knowledge'),'Nagroda za dzielenie się wiedzą')
+  assert.equal(t('My averages (5 × sharing knowledge) were -0.2 energy. My contacts (4 × sharing knowledge) average +13.3/100 in trust.'),
+    'Dzielenie się wiedzą (5 prób) · średnio -0,2 energii. Moje kontakty (4 osoby) · średnie zaufanie +13,3/100.')
+  assert.equal(t('Reward community service'),'Reward community service')
+  assert.equal(t('Finn followed p1 · Dobra robota. Dziękuję! · Reward due at midnight if there is no breach'),
+    'Finn · przestrzega zasady p1 · Dobra robota. Dziękuję! · Nagroda o północy, jeśli nie będzie naruszeń')
+  assert.equal(t('Koa 2 followed p1 · +0.2 pleasure'),'Koa 2 · przestrzega zasady p1 · +0,2 przyjemności')
+  assert.equal(t('Pip broke p1 · −1.5 energy. Reward speaking.'),'Pip narusza prawo p1 · −1,5 energii. Nagroda za rozmowę.')
+  selectLanguage('en',false)
+  assert.equal(t(rewardClause('share')),'Reward sharing knowledge')
 })
 
 test('Polish memory search finds translated records without changing the resident’s own lookup',()=>{

@@ -18,7 +18,6 @@ export const messages={
   'Local simulation · Choices are scored in your browser. The comments use sentence patterns and measured results. No AI tokens are used.':
     'Symulacja lokalna · Przeglądarka ocenia możliwości działania. Komentarze powstają z szablonów zdań i wyników prób. Demo nie zużywa tokenów AI.'
 }
-const term=k=>k.startsWith('recipe:')?'przepis na '+t(k.slice(7)):t(k)
 const measures={energy:'energii',health:'zdrowia',pleasure:'przyjemności',suffering:'cierpienia'}
 export const patterns=[
   [/^My (energy|health|pleasure|suffering) change for (\w+)(?: \((\w+)\))? averaged ([-+\d.]+) over (\d+) attempts\. Last time I recorded ([-+\d.]+)\.$/,
@@ -29,7 +28,7 @@ export const patterns=[
   [/^I could get closer to (.+)\.$/,(_,who)=>'Mogę podejść bliżej. W pobliżu jest '+who+'.'],
   [/^I could keep watch near (.+)\.$/,(_,who)=>'Mogę stanąć na straży. W pobliżu jest '+who+'.'],
   [/^I might take (\S+) from (.+) without asking\.$/,(_,k,who)=>'Mogę zabrać coś bez pytania. '+who+' ma chyba '+t(k)+'.'],
-  [/^I could trade (\S+) for (\S+)\.$/,(_,give,get)=>'Mogę zaproponować wymianę. Oferuję '+term(give)+', w zamian chcę '+term(get)+'.'],
+  [/^I could trade (\S+) for (\S+)\.$/,(_,give,get)=>'Mogę zaproponować wymianę. Oferuję '+t(give)+', w zamian chcę '+t(get)+'.'],
   [/^I could withdraw my offer to (.+)\.$/,(_,who)=>'Mogę wycofać ofertę. Jej adresatem jest '+who+'.'],
   [/^I could leave (\S+) in the chest for anyone\.$/,(_,k)=>'Mogę zostawić coś dla wszystkich w skrzyni. Może '+t(k)+'?'],
   [/^mean (pleasure|suffering) ([-+−\d.]+)$/,(_,k,n)=>'średnia zmiana '+(k==='pleasure'?'przyjemności':'cierpienia')+' '+n.replace('.',',')]

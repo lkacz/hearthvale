@@ -1,6 +1,6 @@
 ﻿import {test,expect} from '@playwright/test'
 import {makeServer} from '../server.js'
-import {createWorld,observerLaw} from '../public/sim.js'
+import {createWorld,decide,observerLaw,setConsequences,reviewPrinciple} from '../public/sim.js'
 import {publishBook} from '../public/archive.js'
 
 let server,base,respond
@@ -80,6 +80,63 @@ test('the language switch is immediate, reversible and independent of the save',
   expect(after.seed).toBe(w.seed)
   expect(after.library.posts).toEqual(w.library.posts)
   expect(after.constitution.active).toEqual(w.constitution.active)
+})
+
+test('saved demo principles follow the viewer language across ballots, editing and outcomes',async({page},info)=>{
+  const world=createWorld({count:3,seed:42})
+  const en='Reward sharing knowledge',pl='Nagroda za dzielenie się wiedzą'
+  expect(decide(world,0,{action:'propose',target:'charter',name:en,item:'share',
+    text:'My contacts (4 × sharing knowledge) average +13.3/100 in trust.'})).toBe(true)
+  expect(decide(world,1,{action:'vote',target:'p1',want:'yes',text:'I risk a penalty.'})).toBe(true)
+  const terms={penalty:{timing:'each',suffering:10},reward:{timing:'each',pleasure:5}}
+  setConsequences(world,'p1',terms)
+  reviewPrinciple(world,'p1',0,'obey','Słusznie.')
+  // Keep the observer's own words, even if they look exactly like a template.
+  observerLaw(world,{kind:'charter',mode:'divine',text:'Reward giving',consequences:terms})
+  reviewPrinciple(world,'p3',1,'obey','Library')
+  expect(decide(world,2,{action:'repeal',target:'p1',text:'I risk a penalty.'})).toBe(true)
+  await page.addInitScript(saved=>{
+    if(!localStorage.getItem('hearthvale.v1')){
+      localStorage.setItem('hearthvale.v1',saved)
+      localStorage.setItem('hearthvale.language','pl')
+    }
+  },JSON.stringify({world,paused:true}))
+  await page.goto(base)
+  const open=()=>page.locator('#constitution').click()
+  const close=()=>page.locator('#close').click()
+  const heading=id=>page.locator('#lawList [data-id='+id+'] h3')
+  const tab=key=>page.locator('[data-assembly='+key+']').click()
+  await open()
+  await expect(heading('p1')).toHaveText(pl)
+  await expect(heading('p3')).toHaveText('Reward giving')
+  await expect(page.locator('[data-id=p1] .law-reason')).toContainText('średnie zaufanie +13,3/100')
+  await page.locator('#dialog').screenshot({path:info.outputPath('constitution-pl.png')})
+  await page.locator('[data-review=p1]').click()
+  await expect(page.locator('#reviewPrinciple h3')).toHaveText(pl)
+  await page.locator('#reviewCancel').click()
+  await page.locator('[data-consequences=p1]').click()
+  await expect(page.locator('#lawEditor strong').first()).toContainText(pl)
+  await close()
+  await open()
+  await tab('pending')
+  await expect(heading('p4')).toContainText(pl)
+  await tab('history')
+  await expect(heading('p2')).toContainText(pl)
+  await expect(heading('p1')).toHaveText(pl)
+  await tab('violations')
+  await expect(page.locator('#lawList')).toContainText(pl)
+  await expect(page.locator('#lawList')).toContainText('Reward giving')
+  await close()
+  await page.locator('#languageToggle').click()
+  await open()
+  await expect(heading('p1')).toHaveText(en)
+  await close()
+  await page.locator('#languageToggle').click()
+  await page.reload()
+  await open()
+  await expect(heading('p1')).toHaveText(pl)
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('hearthvale.v1')).world)
+  expect(saved.constitution).toEqual(world.constitution)
 })
 
 test('Polish browsers start in Polish and the narrow layout keeps map controls separate',async({browser})=>{

@@ -600,7 +600,7 @@ export const messages={
 const qty=(n,one,few,many)=>n+' '+(+n===1?one:n%10>=2 && n%10<=4 && !(n%100>=12 && n%100<=14)?few:many)
 const goods=s=>s.split(', ').map(part=>part.replace(/^(\d+) (.+)$/,(_,n,item)=>n+' × '+t(item))).join(', ')
 const item=s=>s.replace(/^(?:a |an )?(\w+) lesson$/,(_,name)=>'lekcja ('+t(name)+')')
-  .replace(/^(\w+) recipe$/,(_,name)=>'przepis ('+t(name)+')').replace(/^\w+$/,v=>t(v))
+  .replace(/^(\w+) recipe$/,(_,name)=>'przepis ('+t(name)+')').replace(/^(?:recipe:)?\w+$/,v=>t(v))
 const ideas={
   'propose a written principle':'zgłosić zasadę',
   'check how the council works':'sprawdzić, jak działa rada'

@@ -2,6 +2,7 @@ import {roster} from './roster.js'
 import {$,esc,icon,cap} from './ui.js'
 import {observerLaw,revokeDivine,setConsequences} from './sim.js'
 import {lawChoices,ruleText,VOTING_SECONDS} from './constitution.js'
+import {clauseLabel} from './law-label.js'
 import {DUTY_SECONDS} from './duties.js'
 import {effectEditor} from './effect-editor.js'
 import {gatherResources,maxGatherCount} from './gather-rule.js'
@@ -105,7 +106,7 @@ function showError(message){
 export function editConsequences(w,showDialog,back,prior){
   const rule=prior.rule
   showDialog('Punishments and rewards',`<form id="lawEditor" class="body">
-    <strong>${esc(prior.id)} · ${rule.text?`<span translate="no">${esc(rule.text)}</span>`:esc(ruleText(rule))}</strong>
+    <strong>${esc(prior.id)} · ${rule.text?clauseLabel(w,prior):esc(ruleText(rule))}</strong>
     <p class="law-reset-note">Your changes take effect immediately without a vote. Saving
       clears today’s pending consequences for this law${rule.required?' and starts a fresh duty round':''}.</p>
     ${footer}

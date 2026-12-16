@@ -296,7 +296,9 @@ function topic(name){
   const key=topics[name]
   return key==='move'?'podróże':key==='rest'?'odpoczynek':action(key)
 }
-const voluntary=(s,label)=>Object.hasOwn(topics,label)?'Premia ('+topic(label)+')':s
+const rewardObjects={give:'dawanie przedmiotów innym',say:'rozmowę',teach:'uczenie innych obsługi narzędzi',
+  fight:'walkę ze zwierzętami',work:'pracę przy budowie domu',accept:'przyjmowanie ofert wymiany'}
+const voluntary=(s,label)=>Object.hasOwn(topics,label)?'Nagroda za '+(rewardObjects[topics[label]]||topic(label)):s
 const rulename=text=>text.replace(banPattern,restriction).replace(dutyPattern,duty)
   .replace(/^Reward ([a-z ]+)$/,voluntary)
   .replace(lastPattern,last).replace(principlePattern,principle).replace(/^charter clause (p\d+)$/,'zasada $1')
@@ -423,7 +425,7 @@ function bookAdvice(s){
 }
 
 function excerpt(s){
-  if(s.startsWith('Measure '))return t(s)
+  if(s.startsWith('Measure ') || s.startsWith('I tried '))return t(s)
   if(!s.endsWith('…'))return t(s)
   // The log clips library cards at 80 characters. Render the complete
   // facts available in the preview without inventing the missing end.
@@ -566,18 +568,20 @@ const argumentsPL={
   'I’d like to know how rules are made here.':'Chcę wiedzieć, jak powstają tu reguły.'
 }
 Object.assign(messages,occupations,argumentsPL)
-function evidenceLine(s){
+function evidenceLine(s,previous=''){
   if(Object.hasOwn(argumentsPL,s))return argumentsPL[s]
   const avg=s.match(/^My averages \((\d+) × ([a-z ]+)(?: \/ ([a-z]+))?\) were ([+\-\d., a-z]+)\.$/)
   if(avg && Object.hasOwn(topics,avg[2])){
     const [,count,label,item,values]=avg
     const figures=values.replace(/([+\-][\d.]+) (energy|health|pleasure|suffering)/g,(_,n,k)=>number(n)+' '+gauges[k])
-    return cap(topic(label))+(item?' ('+good(item)+')':'')+' ×'+count+' · moje średnie zmiany wyniosły '+figures+'.'
+    return cap(topic(label))+(item?' ('+good(item)+')':'')+' ('+quantity(count,'próba','próby','prób')+') · średnio '+figures+'.'
   }
   return s.replace(/^My trust in the (proposer|nominee) is ([+\-\d.]+)\/100\.$/,(_,role,n)=>
       'Moje zaufanie do '+(role==='proposer'?'wnioskodawcy':'osoby zgłoszonej do wyboru')+' wynosi '+number(n)+'/100.')
-    .replace(/^My contacts \((\d+) × ([a-z ]+)\) average ([+\-\d.]+)\/100 in trust\.$/,(_,n,label,k)=>
-      cap(topic(label))+' · liczba osób w moich kontaktach '+n+', średnie zaufanie '+number(k)+'/100.')
+    .replace(/^My contacts \((\d+) × ([a-z ]+)\) average ([+\-\d.]+)\/100 in trust\.$/,(_,n,label,k)=>{
+      const heading=previous.startsWith('My averages (') && previous.includes(' × '+label+')')?'Moje kontakty':cap(topic(label))
+      return heading+' ('+quantity(n,'osoba','osoby','osób')+') · średnie zaufanie '+number(k)+'/100.'
+    })
     .replace(/^Other reports show gains ×(\d+) and losses ×(\d+)\.$/,'Relacje innych osób wskazują na korzyści ×$1 i straty ×$2.')
     .replace(/^I saw the nominee (\w+)\.$/,(_,k)=>'Moja obserwacja tej osoby w działaniu · '+topic(activityNames[k]||k)+'.')
     .replace(/^I have ([\d.]+) energy and ([\d.]+) health\.$/,(_,e,h)=>'Mam '+number(e)+' energii i '+number(h)+' punktów zdrowia.')
@@ -588,7 +592,7 @@ function argument(s){
   if(Object.hasOwn(argumentsPL,s))return argumentsPL[s]
   if(/^(My averages |My contacts |My trust |I saw the nominee |Other reports show |I have [\d.]+ energy |I received a reward |I was penalized |I would receive |I risk a penalty|I also gain energy |The reward matters )/.test(s)){
     const parts=s.split(/(?<=\.) /)
-    const translated=parts.map(evidenceLine)
+    const translated=parts.map((part,i)=>evidenceLine(part,parts[i-1]))
     if(translated.every((part,i)=>part!==parts[i]))return translated.join(' ')
   }
   const opinion=s.match(/^(.+)\. I (value|am wary of) (.+)’s judgment\.$/)
@@ -703,6 +707,8 @@ export const patterns=[
   [/^(.+) Browser storage is full\. Export to keep your changes\.$/,(_,s)=>(messages[s]||s)+' Brak miejsca w przeglądarce. Wyeksportuj zapis, aby zachować zmiany.'],
 
   // Model and demo activity, including older simulation ledgers.
+  [/^Law (p\d+) · (.+)\.$/,(_,id,rule)=>'Prawo '+id+' · '+publicRule(rule)+'.'],
+  [/^Elected · (p\d+) · (.+)\.$/,(_,id,office)=>'Wybrano · '+id+' · '+publicRule(office)+'.'],
   [/^Voting on (p\d+)$/,'Głosuje nad $1'],
   [/^Proposing recall of (p\d+)$/,'Wnioskuje o odwołanie · $1'],
   [/^Proposing repeal of (p\d+)$/,'Wnioskuje o uchylenie · $1'],
@@ -722,7 +728,9 @@ export const patterns=[
       ' · za '+yes+', przeciw '+no+'.'+(what?' '+publicRule(what)+'.':'')],
   [/^voted (yes|no) on (p\d+) · (.+)\.$/,(_,v,id,what)=>'głosuje '+vote(v)+' w sprawie '+id+' · '+publicRule(what)+'.'],
   [/^received 1 ([a-z]+) from village surplus as (.+)\.$/,(_,k,role)=>'otrzymuje z nadwyżek wioski 1 × '+good(k)+' za tytuł „'+job(role)+'”.'],
-  [/^(?:([\w ]+) )?(followed|broke) (p\d+) · ([^.]+)$/,(_,name,verb,id,details)=>
+  [/^(?:([\w ]+) )?followed (p\d+) · (.+) · (No reward|No daily reward after a breach|Reward due at midnight if there is no breach)$/,
+    (_,name,id,reason,summary)=>(name?name+' · ':'')+'przestrzega zasady '+id+' · '+reason+' · '+constituent(summary)],
+  [/^(?:([\w ]+) )?(followed|broke) (p\d+) · ((?:[^.]|\.(?=\d))+)$/,(_,name,verb,id,details)=>
     (name?name+' · ':'')+(verb==='followed'?'przestrzega zasady ':'narusza zasadę ')+id+' · '+details.split(' · ').map(constituent).join(' · ')],
   [/^(I )?(earned a reward|received a penalty) under (p\d+)(?: for day (\d+))? · (.+)$/,
     (_,me,verb,id,d,what)=>(me?'Otrzymuję ':'otrzymuje ')+(verb==='earned a reward'?'nagrodę':'karę')+' na mocy '+id+

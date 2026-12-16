@@ -4,6 +4,7 @@ let current='en'
 const preference='hearthvale.language'
 export const language=()=>current
 export function preferredLanguage(){
+  if(globalThis.location?.pathname==='/pl')return 'pl'
   try{
     const saved=localStorage.getItem(preference)
     if(saved==='pl'||saved==='en')return saved

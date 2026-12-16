@@ -43,13 +43,15 @@ function preferred(){
   const requested=new URL(location.href).searchParams.get('lang')
   if(['pl','en'].includes(requested))return requested
   if(document.documentElement.dataset.offline)return document.documentElement.lang
+  if(location.pathname==='/aggression')return 'en'
+  if(location.pathname==='/agresja')return 'pl'
   try{
     const appLanguage=localStorage.getItem('hearthvale.language')
     if(['pl','en'].includes(appLanguage))return appLanguage
   }catch{}
   return /^pl\b/i.test(navigator.language)?'pl':'en'
 }
-const labels=Array.from(document.querySelectorAll('[data-en]'),node=>[node,node.textContent])
+const labels=Array.from(document.querySelectorAll('[data-en]'),node=>[node,node.dataset.pl??node.textContent])
 function render(lang){
   const pl=lang==='pl'
   const t=(en,polish)=>pl?polish:en
@@ -64,6 +66,10 @@ function render(lang){
   const interval=({interval:[lo,hi]})=>'['+fmt(lo,2)+t(', ','; ')+fmt(hi,2)+']'
   const att=num=>fmt(num)+' '+t(num===1?'attack':'attacks',num===1?'atak':num%10>=2&&num%10<=4&&!(num%100>=12&&num%100<=14)?'ataki':'ataków')
   document.documentElement.lang=lang
+  const canonical=document.querySelector('link[rel=canonical]')
+  const route=pl?'/agresja':'/aggression'
+  if(canonical)canonical.href='https://mindsettlers.lukaszkaczmarek.com'+route
+  document.querySelector('.logo').href='https://mindsettlers.lukaszkaczmarek.com'+(pl?'/pl':'/')
   for(const [el,polish] of labels)el.textContent=t(el.dataset.en,polish)
   document.title=document.querySelector('h1').textContent+' · MINDSETtlers'
   $('ranges').setAttribute('aria-label',t('Time range','Okres'))
@@ -77,7 +83,11 @@ function render(lang){
     const next=toggle.lang
     if(location.protocol!=='file:'){
       const url=new URL(location.href)
-      url.searchParams.set('lang',next)
+      if(url.pathname.endsWith('.html'))url.searchParams.set('lang',next)
+      else{
+        url.searchParams.delete('lang')
+        url.pathname=next==='pl'?'/agresja':'/aggression'
+      }
       window.history.replaceState(null,'',url)
     }
     render(next)
@@ -419,7 +429,7 @@ if(/^https?:$/.test(location.protocol)){
         html=html.replace('url('+path+')','url(data:font/woff2;base64,'+base64+')')
       }
       const close='<'+'/script>'
-      html=html.replace('<html lang="pl">','<html lang="'+lang+'" data-offline="true">')
+      html=html.replace(/<html lang="(pl|en)">/,'<html lang="'+lang+'" data-offline="true">')
         .replace('<script defer src="agresja.js">'+close,()=>'<script>\n'+js+'\n'+close)
       if(!html.includes('data-offline="true"')||!html.includes(js))throw Error('Missing offline assets')
       saveFile(lang==='en'?'MINDSETtlers-aggression.html':'MINDSETtlers-agresja.html',html,'text/html;charset=utf-8')

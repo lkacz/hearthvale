@@ -1,5 +1,6 @@
 import {language} from './language.js'
 import {icon} from './ui.js'
+import {reportLink} from './publication.js'
 
 // Fixed results for revision 555e240. The full data and replay scripts are
 // loaded only by the reader. The browser test checks this excerpt against them.
@@ -23,7 +24,7 @@ export function scienceView(){
     </div>
     <p>${t('The same 24 groups of 10 villagers lived through five worlds and three control conditions. Each of the 192 simulations lasted 10 days.',
       'Te same 24 grupy po 10 mieszkańców trafiły do pięciu światów i trzech wariantów kontrolnych. Każda ze 192 symulacji trwała 10 dób.')}</p>
-    <a class="gold" href="agresja.html?lang=${lang}" target="_blank" rel="noopener noreferrer"
+    <a class="gold" href="${reportLink(lang)}" target="_blank" rel="noopener noreferrer"
        title="${t('Open the interactive report in a new tab','Otwórz interaktywny raport w nowej karcie')}">
       ${t('Read the full report','Czytaj pełny raport')} ${icon('external',16)}
     </a>

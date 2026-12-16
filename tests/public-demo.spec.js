@@ -12,7 +12,7 @@ test('public demo plays, saves and reloads without a model connection',async({pa
   await page.route('**/*',route=>{
     const url=new URL(route.request().url())
     const path=url.pathname==='/'?'/index.html':url.pathname
-    if(url.origin!==origin || !/^\/(fonts\/)?[a-z0-9_-]+\.(js|css|html|woff2|png)$/i.test(path) ||
+    if(url.origin!==origin || !/^\/(fonts\/)?[a-z0-9_-]+\.(js|css|html|woff2|png|webp)$/i.test(path) ||
        ['/connection.js','/turns.js','/village.png'].includes(path)){
       problems.push(url.href)
       return route.abort()
@@ -38,6 +38,8 @@ test('public demo plays, saves and reloads without a model connection',async({pa
   await expect(page.locator('#pause')).toHaveAccessibleName('Resume')
   await page.locator('#languageToggle').click()
   await expect(page.locator('#usage')).toContainText('Demo w przeglądarce')
+  expect(new URL(page.url()).pathname).toBe('/')
+  await expect(page.locator('#introduction a').first()).toHaveAttribute('href','/agresja.html?lang=pl')
   await page.locator('[data-speed="5"]').click()
   await expect(page.locator('#time')).not.toHaveText('09:00')
   expect(problems).toEqual([])

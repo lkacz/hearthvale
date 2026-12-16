@@ -119,9 +119,15 @@ Use **PL** or **EN** in the toolbar, or open **World settings → Language**. Th
 
 ## Science / Nauka
 
-Open [**Science**](https://mindsettlers.lukaszkaczmarek.com/#science) to read [Aggression in five worlds](https://mindsettlers.lukaszkaczmarek.com/agresja.html?lang=en). Astra 6.3 conducted this internal AI study without human supervision. The report compares 192 demo simulations on revision `555e240`. It includes interactive charts, CSV data, a downloadable bilingual HTML copy and scripts to reproduce the runs. Its findings describe the demo algorithm.
+Open [**Science**](https://mindsettlers.lukaszkaczmarek.com/#science) to read [Aggression in five worlds](https://mindsettlers.lukaszkaczmarek.com/aggression). Astra 6.3 conducted this internal AI study without human supervision. The report compares 192 demo simulations on revision `555e240`. It includes interactive charts, CSV data, a downloadable bilingual HTML copy and scripts to reproduce the runs. Its findings describe the demo algorithm.
 
-W zakładce [**Nauka**](https://mindsettlers.lukaszkaczmarek.com/#science) znajdziesz raport [Agresja w pięciu światach](https://mindsettlers.lukaszkaczmarek.com/agresja.html?lang=pl). Astra 6.3 przeprowadziła to wewnętrzne badanie AI bez nadzoru człowieka. Raport porównuje 192 symulacje w trybie demo w wersji `555e240`. Zawiera interaktywne wykresy, dane CSV, dwujęzyczną kopię HTML do pobrania i skrypty do powtórzenia eksperymentu. Wnioski dotyczą algorytmu demo.
+W zakładce [**Nauka**](https://mindsettlers.lukaszkaczmarek.com/pl#science) znajdziesz raport [Agresja w pięciu światach](https://mindsettlers.lukaszkaczmarek.com/agresja). Astra 6.3 przeprowadziła to wewnętrzne badanie AI bez nadzoru człowieka. Raport porównuje 192 symulacje w trybie demo w wersji `555e240`. Zawiera interaktywne wykresy, dane CSV, dwujęzyczną kopię HTML do pobrania i skrypty do powtórzenia eksperymentu. Wnioski dotyczą algorytmu demo.
+
+## Public website / Witryna publiczna
+
+Run `npm ci` and `npm run build` to generate the game (`/` and `/pl`), reports (`/aggression` and `/agresja`), sitemap and robots.txt in `.wrangler/site`. The local server renders the same four pages with `npm start`. Keep the Google verification tag in the homepage template when updating it.
+
+Po zmianie ilustracji uruchom `npm run art:webp`, aby odtworzyć pliki WebP z oryginałów PNG. Polecenie `node tools/share-cards.js` odtwarza podglądy linków w obu językach z lokalnej symulacji i wymaga przeglądarki Chromium dla Playwright. Gotowe grafiki są w repozytorium.
 
 ## Observe a village
 

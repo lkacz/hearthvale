@@ -24,6 +24,14 @@ header{height:var(--bar);position:relative;z-index:5;padding:0 22px;gap:24px;bor
 .brand{gap:9px}
 h1{font:normal 37px/1 Jersey,monospace;color:#ffe1a0;letter-spacing:.3px}
 .brand h1 span{font-size:.88em}
+#aboutGame summary::before,#aboutGame summary::-webkit-details-marker{display:none}
+#aboutGame summary{list-style:none;border-radius:6px}
+#aboutGame summary:hover h1,#aboutGame[open] h1{color:#fff3cc}
+#introduction{position:absolute;top:calc(100% + 6px);left:10px;width:min(385px,100% - 20px);padding:21px;border:1px solid #49556a;border-radius:14px;box-shadow:0 12px 40px #03081766;background:#1b2230;color:#d4deed;max-height:calc(100dvh - var(--bar) - 20px);overflow:auto;line-height:1.55}
+#introduction strong{display:block;color:var(--cream);font-size:19px;line-height:1.24}
+#introduction p{margin:10px 0}
+#introduction a{display:block;color:var(--gold);font-weight:650;text-underline-offset:3px}
+#introduction a[hreflang]{color:var(--mint);margin-top:12px}
 #clock{gap:10px;border-left:1px solid #3b4150;padding-left:23px;font-size:15px}
 #clock time,time,.numeric{font-variant-numeric:tabular-nums}
 #clock time{color:#c3ccdb}

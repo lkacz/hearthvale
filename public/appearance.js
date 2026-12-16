@@ -20,27 +20,30 @@ export function setAvatarStyle(value='pixel'){
 
 // Scene, atlas and style swatches share one decoded image per landscape.
 // Load the second illustration only when it is actually viewed.
+// Preserve the full resolution and alpha channel. PNG is also useful to
+// people running a partial source checkout without the optimized assets.
+function artwork(name){
+  const image=new Image()
+  image.onerror=()=>{
+    image.onerror=name==='glade'?()=>{
+      image.onerror=null
+      image.src='clearing.png'
+    }:null
+    image.src=name+'.png'
+  }
+  image.src=name+'.webp'
+  return image
+}
 let sheet
 export function pixelCottages(){
-  if(!sheet){
-    sheet=new Image()
-    sheet.src='cottages.png'
-  }
+  sheet??=artwork('cottages')
   return sheet
 }
 
 const art=new Map()
 export function landscape(style=avatarStyle()){
   if(!art.has(style)){
-    const image=new Image()
-    if(style==='detailed'){
-      image.onerror=()=>{
-        image.onerror=null
-        image.src='clearing.png'
-      }
-    }
-    image.src=style==='detailed'?'glade.png':'clearing.png'
-    art.set(style,image)
+    art.set(style,artwork(style==='detailed'?'glade':'clearing'))
   }
   return art.get(style)
 }

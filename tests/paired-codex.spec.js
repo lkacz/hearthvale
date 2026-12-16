@@ -55,9 +55,9 @@ const test=base.extend({
         user.signedIn=true
         return route.fulfill({contentType:'text/html',body:'Mock sign-in complete'})
       }
-      const path=url.pathname==='/'?'/index.html':url.pathname
+      const path=['/','/pl'].includes(url.pathname)?'/index.html':url.pathname
       if([site,legacy,lookalike].includes(url.origin) && request.method()==='GET' &&
-        /^\/(fonts\/)?[a-z0-9_-]+\.(js|css|html|woff2|png)$/i.test(path) && !hidden.includes(path.slice(1)))
+        /^\/(fonts\/)?[a-z0-9_-]+\.(js|css|html|woff2|png|webp)$/i.test(path) && !hidden.includes(path.slice(1)))
         return route.fulfill({path:'public'+path,headers:{'Content-Security-Policy':policy}})
       errors.push('Unexpected request '+url.href)
       return route.abort()

@@ -29,7 +29,7 @@ test('Science opens the published study separately from the village in both lang
     await expect(study).toContainText('Astra 6.3')
     await expect(study).toContainText(notice)
     const link=study.getByRole('link')
-    await expect(link).toHaveAttribute('href','agresja.html?lang='+lang)
+    await expect(link).toHaveAttribute('href',pl?'/agresja':'/aggression')
     for(const width of [320,390,801,1280,1660]){
       await page.setViewportSize({width,height:750})
       expect(await page.locator('.tabs').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0)

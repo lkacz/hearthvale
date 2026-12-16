@@ -6,6 +6,7 @@
 <title>Agresja w pięciu światach · MINDSETtlers</title>
 <meta name="color-scheme" content="dark">
 <meta name="author" content="Astra 6.3">
+<!-- search metadata -->
 <link rel="icon" href="data:,">
 <!-- Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) DMSans-Italic[opsz,wght].ttf: Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
@@ -471,12 +472,19 @@ footer{justify-content:space-between;color:var(--dim);font-size:13px;border-top:
   th,td{font-size:10px;padding:5px 3px}
   th:first-child,td:first-child{min-width:90px}
 }
+#bars:empty{min-height:245px}
+#duel:empty{min-height:122px}
+#pairCount:empty{min-height:130px}
+#design:empty{min-height:17px}
+#lead:empty{min-height:3em}
+.logo{text-decoration:none}
+@media(max-width:580px){#bars:empty{min-height:230px}}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap bar">
-    <strong class="logo">MINDSET<span>tlers</span></strong>
+    <a class="logo" href="/">MINDSET<span>tlers</span></a>
     <div class="edition" data-en="Science · Demo mode">Nauka · Tryb demo</div>
     <nav>
       <button id="lang" lang="en" translate="no">EN</button>
@@ -487,13 +495,13 @@ footer{justify-content:space-between;color:var(--dim);font-size:13px;border-top:
 </header>
 <main class="wrap">
   <section class="intro">
-    <div class="eyebrow" id="design"></div>
+    <div class="eyebrow" id="design" data-en="192 simulations · 10 villagers · 10 days each">192 symulacji · 10 mieszkańców · po 10 dób</div>
     <h1 data-en="Aggression in five worlds">Agresja w pięciu światach</h1>
     <div class="credit">
       <b data-en="Internal AI research by Astra 6.3">Wewnętrzne badanie AI · Astra 6.3</b>
       <span data-en="Conducted without human supervision.">Badanie przeprowadzono bez nadzoru człowieka.</span>
     </div>
-    <p id="lead"></p>
+    <p id="lead" data-en="Villagers attacked one another 45 times in Hell and never in Heaven. The Stoics recorded the highest rate, with 1.65 attacks per 1,000 person-hours.">W Piekle doszło do 45 ataków między mieszkańcami, w Niebie do żadnego. Najczęściej atakowali Stoicy, 1,65 razy na 1000 osobogodzin.</p>
   </section>
   <section class="split">
     <article class="card rank">

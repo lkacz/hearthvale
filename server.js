@@ -4,8 +4,10 @@ import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { CodexBridge, validMeaningOptions, validReflection } from './codex.js'
 import { BRIDGE_FORMAT } from './public/bridge-format.js'
+import { pages, renderPage, sitemap } from './public/publication.js'
 
 const types = {
+  webp:'image/webp', jpg:'image/jpeg',
   html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8',
   css: 'text/css; charset=utf-8', png: 'image/png', woff2: 'font/woff2', txt: 'text/plain',
 }
@@ -173,14 +175,19 @@ export function makeServer(bridge = new CodexBridge()) {
       }
       return
     }
-    const file = path === '/' ? '/index.html' : path
+    const page=({'/index.html':'/','/agresja.html':'/agresja'})[path]||path
+    if(req.method==='GET' && page==='/sitemap.xml'){
+      res.writeHead(200,{'Content-Type':'application/xml; charset=utf-8'})
+      return res.end(sitemap())
+    }
+    const file=pages[page]?(pages[page][0]==='game'?'/index.html':'/agresja.html'):path
     const type = types[file.split('.').at(-1)]
     if (req.method !== 'GET' || !type || !/^\/(fonts\/)?[a-zA-Z0-9_-]+\.[a-z0-9]+$/.test(file))
       return json(404, {error:'Not found.'})
     try {
       const bytes = await readFile(new URL('./public' + file, import.meta.url))
       res.writeHead(200, {'Content-Type':type})
-      res.end(bytes)
+      res.end(pages[page]?renderPage(bytes.toString('utf8'),page):bytes)
     } catch { json(404, {error:'Not found.'}) }
   })
   server.on('close', () => { stop(); bridge.close() })

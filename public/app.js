@@ -38,6 +38,7 @@ import {localizePage} from './i18n.js'
 import {language} from './language.js'
 import {polishGuide} from './pl-guide.js'
 import {currentSite} from './sites.js'
+import {introduction} from './publication.js'
 
 // Only the canonical HTTPS origin can pair with a visitor's local window.
 // Copies hosted elsewhere remain offline demos, even with a Codex save.
@@ -700,12 +701,41 @@ function frame(now) {
   }
   requestAnimationFrame(frame)
 }
+const aboutGame=$('aboutGame')
+document.addEventListener('pointerdown',e=>{
+  if(aboutGame.open && !aboutGame.contains(e.target))aboutGame.open=false
+})
+aboutGame.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){aboutGame.open=false;aboutGame.querySelector('summary').focus()}
+})
+function describeGame(){
+  const pl=language()==='pl'
+  $('introduction').innerHTML=introduction(language())
+  aboutGame.querySelector('summary').title=pl?'O MINDSETtlers':'About MINDSETtlers'
+  document.title=pl?'MINDSETtlers · Symulacja wioski AI':'MINDSETtlers · AI village simulation'
+}
+$('introduction').onclick=e=>{
+  if(e.target.hreflang && !e.ctrlKey && !e.metaKey && !e.shiftKey){
+    e.preventDefault()
+    changeLanguage(e.target.hreflang)
+  }
+}
 const changeLanguage=localizePage(()=>{
+  describeGame()
+  // Saved language and browser locale alone do not change the page address.
+  const canonical=document.querySelector('link[rel=canonical]')
+  if(canonical){
+    const url=new URL(location.href)
+    url.pathname=language()==='pl'?'/pl':'/'
+    history.replaceState(null,'',url)
+    canonical.href=currentSite+url.pathname
+  }
   tuning.localize()
   panelDirty=true
   usage.paint()
   refresh()
 })
+describeGame()
 usage.paint()
 timing()
 collapse()

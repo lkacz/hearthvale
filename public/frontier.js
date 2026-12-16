@@ -1,5 +1,6 @@
 import {avatarStyle} from './appearance.js'
 import {createLandscape} from './illustrated-frontier.js'
+import {kinds} from './wildlife.js'
 
 // All geometry is derived from world seed and integer chunk address. The
 // simulation copies resource stocks out of this read-only terrain description.
@@ -220,6 +221,44 @@ export function wildernessWalkable(seed,x,y) {
     if(dist2(x,y,f)<f.r*f.r)return false
   }
   return true
+}
+
+// Starting locations have their own stream. Switching the layout must keep
+// the same villagers, their belongings and the simulation's next random draw.
+export function scatteredStarts(seed,count){
+  const rnd=randomStream(hash(seed,37,913))
+  const draw=list=>list.splice(Math.floor(rnd(list.length)),1)[0]
+  const starts=[]
+  // Use one point per surrounding tile before placing neighbours together.
+  // Each 64 px grid has a 128 px inset. Even the closest possible lair on
+  // the other side (34 px past the edge) is outside the initial notice range.
+  for(let ring=1;starts.length<count;ring++){
+    const tiles=[]
+    for(let i=-ring;i<=2+ring;i++)for(let j=-ring;j<=1+ring;j++){
+      if(i>-ring && i<2+ring && j>-ring && j<1+ring)continue
+      const {features,lairs,resources,camps}=chunk(seed,i,j)
+      const sites=[]
+      for(let x=i*SIZE+128;x<=(i+1)*SIZE-128;x+=64){
+        for(let y=j*SIZE+128;y<=(j+1)*SIZE-128;y+=64){
+          if(features.some(f=>dist2(x,y,f)<sq(f.r+24)) ||
+             lairs.some(b=>dist2(x,y,b)<=sq(kinds[b.type].notice)) ||
+             resources.some(r=>dist2(x,y,r)<sq(32)) ||
+             camps.some(c=>dist2(x,y,c)<sq(48)))continue
+          sites.push({x,y})
+        }
+      }
+      if(sites.length)tiles.push(sites)
+    }
+    while(tiles.length && starts.length<count){
+      const round=tiles.slice()
+      while(round.length && starts.length<count){
+        const sites=draw(round)
+        starts.push(draw(sites))
+        if(!sites.length)tiles.splice(tiles.indexOf(sites),1)
+      }
+    }
+  }
+  return starts
 }
 
 // Cached pixel tiles use one texel per two world pixels. Every mark is drawn

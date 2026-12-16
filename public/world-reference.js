@@ -41,6 +41,11 @@ export function worldReference(w={},lang='en'){
     return (label,text)=>rows.push([label,text])
   }
   const life=group('Time, health and rebirth','Czas, zdrowie i odrodzenie')
+  life(t('Starting location','Miejsce startu'),w.start==='scattered'?t(
+    'Scattered nearby. Founders start on open ground outside the village, beyond the initial detection range of wildlife and at least 64 px apart. The seed determines their positions. Later arrivals and rebirths use the village.',
+    'Rozsiani po okolicy. Pierwsi mieszkańcy zaczynają na wolnym terenie poza wioską, poza początkowym zasięgiem wykrywania przez zwierzęta i co najmniej 64 px od siebie. O położeniu decyduje ziarno losowania. Nowi i odradzający się mieszkańcy pojawiają się w wiosce.'):t(
+    `In the village. Founders take turns using ${spawns.length} fixed starting points. Later arrivals and rebirths also use the village.`,
+    `W wiosce. Pierwsi mieszkańcy zajmują kolejno ${spawns.length} stałych punktów startowych. Nowi i odradzający się mieszkańcy również pojawiają się w wiosce.`))
   life(t('Village clock','Zegar wioski'),t(
     'Starts at 09:00. One second of simulation advances the clock by 3 minutes. A full day takes 480 s. Night lasts from 20:00 to 06:00.',
     'Początek o 09:00. Sekunda symulacji przesuwa zegar o 3 minuty. Doba trwa 480 s, a noc od 20:00 do 06:00.'))

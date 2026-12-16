@@ -26,6 +26,10 @@ W menu **Ustawienia świata → Wygląd świata** wybierz [**2D – pikselowa**]
 
 ## World presets / Warianty świata
 
+In **New village → Starting location**, choose **In the village** (default) or **Scattered nearby**. The second option places the founding group across the surrounding countryside. Using the same seed keeps their personalities, energy and starting items identical. Later arrivals and rebirths still occur in the village.
+
+W oknie **Nowa wioska → Miejsce startu** wybierz **W wiosce** (domyślnie) lub **Rozsiani po okolicy**. Druga opcja rozstawia pierwszych mieszkańców poza wioską. Przy tym samym ziarnie zachowują te same osobowości, energię i wyposażenie. Kolejni przybysze i odradzający się mieszkańcy nadal pojawiają się w wiosce.
+
 Select a starting preset in **New village** or press **P → World presets** during play. Pick a tile to preview the scenario. **All changes** compares your current controls with the proposed ones, including any that return to their defaults. **Apply** replaces the entire slider set. **Restore mine** brings back the settings saved before your first switch, even after comparing several worlds or reloading. The simulation keeps its clock, memories, laws and past events. You can fine-tune any preset with the sliders.
 
 Wybierz wariant przy tworzeniu wioski albo naciśnij **P → Warianty świata** podczas gry. Kliknięcie kafelka pokazuje podgląd. **Wszystkie zmiany** porównują bieżące wartości z proponowanymi, również z tymi, które wrócą do ustawień domyślnych. **Zastosuj** zastępuje cały zestaw suwaków. **Przywróć moje** odtwarza ustawienia sprzed pierwszego przełączenia, także po kilku zmianach i odświeżeniu strony. Czas, pamięć, prawa i dotychczasowe wydarzenia pozostają w wiosce. Każdy wariant możesz dalej dostosować.

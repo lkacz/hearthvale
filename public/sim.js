@@ -4,7 +4,7 @@ import {healingRate} from './foresight.js'
 // The engine uses only simulation time and its saved random stream. No wall
 // clock, DOM or network access is needed to advance or replay a world.
 import {home,passable,trail,stream,grow,waypoints} from './land.js'
-import {regionAt} from './frontier.js'
+import {regionAt,scatteredStarts} from './frontier.js'
 import {walked,comfort,farthestDistance} from './comfort.js'
 import {prepareLearning,saveNote,openTrial,closeTrial,learningEvent,startDecision,signal} from './learning.js'
 import {discoveryPrompt,discoveryView,registerSight,observeAction,witness} from './discovery.js'
@@ -326,7 +326,7 @@ function event(w, a, type, text, b, visibleItem) {
   if(type==='death')interrupted(w,a,'My life ended before I finished.',true)
 }
 
-export function createWorld({seed=Date.now(), count=10, discovery=true, parameters}={}) {
+export function createWorld({seed=Date.now(), count=10, discovery=true, parameters, start='village'}={}) {
   const w = {
     discovery,
     seed: seed >>> 0, rng: seed >>> 0, time: 0, agents: [], events: [], offers: [],
@@ -335,7 +335,9 @@ export function createWorld({seed=Date.now(), count=10, discovery=true, paramete
     })),
   }
   if(parameters)setParameters(w,parameters)
-  for (let i=0; i<count; i++) addAgent(w)
+  const sites=start==='scattered'?scatteredStarts(w.seed,count):null
+  if(sites)w.start=start
+  for (let i=0; i<count; i++) addAgent(w,sites?.[i])
   prepare(w)
   return w
 }
@@ -371,13 +373,13 @@ function arrivalPoint(w){
   return best
 }
 
-export function addAgent(w) {
+export function addAgent(w,site) {
   const id = w.agents.length
   const extra = ['Ari','Bea','Cove','Dove','Eli','Fawn','Gale','Hugo','Ida','Jude','Koa','Lark','Mae','Nico','Ollie','Paz','Quinn','Reed','Sol','Tess','Uma','Vale','Wren','Yuki','Zoe']
   const index = id - names.length
   const name = names[id] ?? extra[index % extra.length] + (index < extra.length ? '' : ' ' + (1+Math.floor(index/extra.length)))
   const a = {
-    id, name, ...spawns[id % spawns.length],
+    id, name, ...(site??spawns[id % spawns.length]),
     stats:newStats(w.time),
     traits:Object.fromEntries(TRAITS.map(t => [t,Math.floor(random(w)*101)])),
     energy: Math.floor(52 + random(w)*47), health:100, alive:true, lives:1, respawnAt:0,
@@ -398,7 +400,7 @@ export function addAgent(w) {
   if(w.decisionMode==='codex'){a.controlled=true;a.standby=true;a.awaitingFirstRun=true}
   w.agents.push(a)
   if(w.live)stream(w)
-  event(w,a,'join',name+' arrived in the village.')
+  event(w,a,'join',name+(site?' woke up in the wilderness.':' arrived in the village.'))
   for(const p of w.constitution?.active||[])record(w,a,'Law '+p.id+' · '+ruleText(p.rule)+'.')
   for(const p of w.constitution?.titles||[])record(w,a,'Elected · '+p.id+' · '+titleText(p.rule,w.discovery)+'.')
   return a

@@ -77,6 +77,14 @@ const scene=createScene({
   onStorage:chest=>storageView(w,scene,showDialog,chest),
   onPan:()=>panelDirty=true
 })
+// Avoid opening on an empty village. This moves the camera only, without
+// selecting a resident, following them or changing anyone's view of the world.
+function showStartingArea(){
+  if(w.start!=='scattered')return
+  const person=roster(w).find(a=>a.alive)
+  if(person)scene.jump(person.x,person.y)
+}
+showStartingArea()
 $('source').hidden=hasController
 $('codex').hidden=!hasController
 const link=pairable?(await import('./link-client.js')).createLink(showDialog):null
@@ -581,6 +589,13 @@ function newVillage(){
     'This replaces your current village and stops any active Codex run. Export first to keep a record of this world.'}</p>
     <label class="split">Initial villagers<input required type="number" id="population" min="1" max="100" value="10"></label>
     <label class="split">Random seed<input required type="number" id="seed" min="0" max="4294967295" value="${seed}"></label>
+    <div class="new-preset new-start">
+      <label class="split">Starting location<select id="startLocation" aria-describedby="startLocationHint">
+        <option value="village" selected>In the village</option>
+        <option value="scattered">Scattered nearby</option>
+      </select></label>
+      <div id="startLocationHint" class="fine" hidden>Founders start outside the village. Later arrivals and rebirths stay in the village.</div>
+    </div>
     ${newVillagePreset()}
     <label class="split">Learn from experience<input type="checkbox" id="discovery" checked></label>
     <div class="fine">Start with local senses and no recipes. Uncheck to compare with the same seed, full rules and starter knowledge.</div>
@@ -590,12 +605,14 @@ function newVillage(){
     <div class="button-row"><button id="cancel" class="outline">Cancel</button><button id="create" class="gold">Start village</button></div>
     </div>`)
   bindVillagePreset()
+  const start=$('startLocation')
+  start.onchange=()=>{$('startLocationHint').hidden=start.value!=='scattered'}
   $('cancel').onclick=settings
   $('create').onclick=()=>{
     if(!$('population').reportValidity() || !$('seed').reportValidity())return
     brain?.stop()
     const count=Number($('population').value)
-    w=createWorld({seed:Number($('seed').value),count,discovery:$('discovery').checked,
+    w=createWorld({seed:Number($('seed').value),count,discovery:$('discovery').checked,start:start.value,
       parameters:presetById($('newVillagePreset').value).values})
     tuning.badge()
     restoreUsage(w)
@@ -606,6 +623,7 @@ function newVillage(){
     usage.paint()
     prevEvent=null
     scene.reset()
+    showStartingArea()
     switchTab('villagers')
     $('panel').classList.remove('open')
     $('modal').close()

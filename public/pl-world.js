@@ -18,6 +18,7 @@ export const messages={
   'Reading the library':'Czyta w bibliotece','Writing in the library':'Pisze w bibliotece','Writing a reply':'Pisze odpowiedź','Writing a book':'Pisze książkę',
   'On guard':'Czuwa',Collapsed:'Zasłabnięcie',Respawning:'Odradza się',Reawakening:'Budzi się',
   'arrived in the village.':'przybywa do wioski.','built a sled.':'buduje sanie.','baked bread.':'piecze chleb.',
+  'woke up in the wilderness.':'budzi się na odludziu.',
   'regained energy and stopped losing health to exhaustion.':'odzyskuje energię i przestaje tracić zdrowie z wyczerpania.',
   'collapsed and is dying of exhaustion.':'pada z wyczerpania i umiera.','raised a guard.':'staje na straży.',
   'Deal.':'Zgoda.','No deal.':'Nie zgadzam się.','It’s warm here.':'Tu jest ciepło.','I’m getting hungry.':'Zaczynam odczuwać głód.',

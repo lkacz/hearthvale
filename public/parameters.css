@@ -77,6 +77,10 @@
 #presetRestore{padding:7px 8px;min-height:38px;line-height:1.25;white-space:normal}
 .new-preset select{min-width:0;width:52%}
 .new-preset .fine{margin:5px 0 12px}
+@media(max-width:500px){
+  .new-start .split{flex-direction:column;align-items:stretch;gap:5px}
+  .new-start select{width:100%;max-width:100%}
+}
 #parameters[data-page="rules"]{width:min(540px,100% - 30px)}
 #parameters[data-page="rules"] :is(.parameter-preview,.tune-bottom,.tune-tabs),
 #parameters:is([data-page="actions"],[data-page="policy"],[data-page="mood"]) .parameter-preview{display:none}

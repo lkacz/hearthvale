@@ -60,6 +60,8 @@ export const messages={
   'M opens the atlas. C opens the constitution. L opens the library. D opens the diary. P opens world parameters. Press 0 to return to the village.':'M otwiera atlas, C konstytucję, L bibliotekę, D dziennik, a P parametry świata. Naciśnij 0, by wrócić do wioski.',
   'This replaces your current village and stops any active Codex run. Export first to keep a record of this world.':'Nowa wioska zastąpi obecną i zakończy trwającą sesję Codex. Jeśli chcesz zachować dane tego świata, najpierw je wyeksportuj.',
   'Initial villagers':'Początkowa liczba mieszkańców','Random seed':'Ziarno losowania','Learn from experience':'Nauka przez doświadczenie',
+  'Starting location':'Miejsce startu','In the village':'W wiosce','Scattered nearby':'Rozsiani po okolicy',
+  'Founders start outside the village. Later arrivals and rebirths stay in the village.':'Pierwsi mieszkańcy zaczynają poza wioską. Nowi i odradzający się mieszkańcy nadal pojawiają się w wiosce.',
   'Start with local senses and no recipes. Uncheck to compare with the same seed, full rules and starter knowledge.':'Na początku mieszkańcy znają tylko najbliższe otoczenie i nie znają przepisów. Odznacz, aby porównać ten sam świat z pełnymi zasadami i wiedzą początkową.',
   'Wait for Codex decisions':'Czekaj na decyzje Codex','The village waits for you to start a model run. Uncheck to start the local demo without Codex.':'Wioska zaczeka na uruchomienie sesji z modelem. Odznacz, aby rozpocząć symulację lokalnie bez Codex.',
   Read:'Czytaj','Start village':'Utwórz wioskę','Private thought':'Prywatna myśl','Thoughts & speech':'Myśli i wypowiedzi',Speech:'Wypowiedź',says:'mówi',thinks:'myśli','Read in full':'Przeczytaj całość',

@@ -4,7 +4,7 @@ export const activityNames={
   gather:'gathering',eat:'eating',steal:'stealing',give:'giving',drop:'dropping items',
   craft:'crafting',store:'storing goods',withdraw:'withdrawing goods',share:'sharing knowledge',
   offer:'offering trades',accept:'accepting trades',say:'speaking',teach:'teaching',invent:'inventing',
-  discover:'testing recipes',fight:'fighting',guard:'standing guard',build:'building',work:'construction work',
+  discover:'testing recipes',fight:'fighting',assault:'attacking villagers',guard:'standing guard',build:'building',work:'construction work',
   publish:'writing',read:'reading',move:'travelling',rest:'resting'
 }
 export const rewardClause=action=>'Reward '+activityNames[action]
@@ -56,7 +56,7 @@ const trust=(role,score)=>'My trust in the '+role+' is '+signed(score*100)+'/100
 const standings=view=>'I have '+view.energy+' energy and '+view.health+' health.'
 const canScope=new Set(['eat','gather','give','steal','drop','store','withdraw','craft'])
 const services={travel:'move',meals:'eat',rest:'rest'}
-const events={robbed:'steal',received:'give',guarded:'guard',protected:'guard',talk:'say',
+const events={assaulted:'assault',witness:'assault',robbed:'steal',received:'give',guarded:'guard',protected:'guard',talk:'say',
   shared:'share',replied:'publish',recipe:'publish',taught:'teach',trade:'accept',built:'work'}
 const contains=(text,action)=>text?.split('.')[0].split(/\W+/).includes(action)
 

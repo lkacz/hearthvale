@@ -135,6 +135,16 @@ Use **PL** or **EN** in the toolbar, or open **World settings → Language**. Th
 - Press **C** or choose the scales in the header to open **Constitution**. Choose **New entry** to propose a vote or enact a divine right. A badge counts open votes. Inspect bans, duties, deadlines, elected titles, benefits, ballots, decisions, rewards and violations. Opening the panel pauses the simulation. The observer cannot vote.
 - Press **L** to search the public **Library** and **Write a book** to publish your own. Press **D** to open the private **Scribe’s diary**. Under **Insights → Village life**, choose **Housing** to inspect building sites and locate them on the map.
 
+## Bonds and conflict / Więzi i konflikty
+
+Open **Villager → Bonds** or **Insights → Social monitor → Bonds**. Compare both opinions on a scale from −100 to +100, with signed contributions from direct meetings, perceived familiarity, similarity, exchanges, refusals and harm. Inspect friends, mutual best friends, circles, solitude, shared effort and the roles in recent conflicts. The network also has filters for encounters, friendships and attacks.
+
+Wybierz **Mieszkaniec → Więzi** albo **Analizy → Monitor społeczny → Więzi**. Rozwiń parę, by porównać obie oceny od −100 do +100 i ich składniki. Filtry pokazują przyjaciół, osoby nielubiane lub obecne w pobliżu. Panel agresji pokazuje role w ostatnich starciach, krótkotrwałe emocje świadka i słabnący wpływ na naśladowanie.
+
+- **P → Bonds / Więzi** controls the value of contact and exchange, broken trust, friendship, isolation and teamwork. At the defaults, friendship requires a meeting, a positive exchange or shared achievement, and +45 both ways. One or more friends nearby give +0.45 energy/s and +12 pleasure. Solitude costs energy after 90 s. Building together or traveling in the same direction saves 20% of the relevant cost.
+- **P → Conflict / Konflikt** controls interpersonal aggression, its cost, health lost, cooldown and two independent effects of witnessing it. At zero aggression the engine rejects the action in every mode. A constitutional ban instead lets residents act and applies its stated consequences. A Codex run uses the same physical rules and makes its own choices.
+- **P → Reguły i wzory / Rules and formulas** wyjaśnia obliczenia. [Badania i ograniczenia modelu](PSYCHOLOGY.md#contact-friendship-and-conflict-in-mindsettlers) opisują uzasadnienie. Wagi i progi są założeniami gry. Skłonność w demie nie oznacza procentowej szansy ataku.
+
 ## Social monitor / Monitor społeczny
 
 Open **Insights → Social monitor** during a run. Select a bar for the exact interval, or switch between the current hour, today, yesterday, seven calendar days and the entire observation period. The chart always shows recent hours or days for context. Select a category to isolate it in the chart, breakdown and examples. The residents table always covers the full measurement period.
@@ -145,7 +155,7 @@ Wybierz **Analizy → Monitor społeczny**. Możesz oglądać wyniki na żywo, w
 |---|---|
 | Prosocial / Prospołeczne | Delivered gifts, shared food, public deposits, guarding peers, teaching and delivered tips / Dary, uczty dla innych, wspólne zapasy, ochrona innych, nauczanie i przekazane wskazówki |
 | Cooperation / Współpraca | Completed trade or completed cottage with multiple contributors / Zakończona wymiana lub ukończenie domu przez kilka osób |
-| Antisocial / Antyspołeczne | An item taken from someone without consent / Kradzież przedmiotu |
+| Antisocial / Antyspołeczne | Theft or a completed attack on another villager, counted once regardless of witnesses / Kradzież lub dokonany atak na mieszkańca, liczony raz niezależnie od liczby świadków |
 | Other / Pozostałe | Delivered messages, negotiations, posts, comments, first reads of another resident’s work, proposals and explicit votes / Usłyszane wypowiedzi, negocjacje, publikacje, komentarze, pierwsze lektury cudzych tekstów, wnioski i samodzielnie oddane głosy |
 
 These are observable proxies adapted from [Dunfield (2014)](https://doi.org/10.3389/fpsyg.2014.00958), [Engemann et al. (2012)](https://doi.org/10.3389/fnhum.2012.00148) and [Joyal-Desmarais et al. (2024)](https://doi.org/10.1002/ejsp.3110). The game cannot establish a motive, sincerity or distress from a message. The categories are exclusive. Declines, dissent and automatic sanctions never add to the harm count. Cooperation credits each participant in their own row, once in village totals. Outcomes such as reduced damage are separate.
@@ -433,6 +443,8 @@ The village and a three-by-three neighborhood of areas around each villager stay
 Wolves and spiders patrol outside shelter. Wolves target the villager with the least health among visible, eligible targets, breaking ties by lower energy and then distance. Both species retreat from three or more visible villagers outside shelter. The notice radius is 155 pixels for wolves and 120 for spiders. A villager waiting for a model reply counts toward the group and is protected from attack. Spiders can slow movement and drain energy. A villager may flee, guard themselves or another villager, challenge a creature or continue another activity. Crystal and fiber are regional materials for crafting equipment including swords, axes and shields. Equipment uses pack space. A defeated creature retreats for 125 seconds and leaves supplies. **Traits & behavior** includes encounter choices and region crossings.
 
 ## Save and inspect
+
+Large worlds and saves that reach the browser's storage limit use a gzip envelope under the same local key. Older plain JSON saves remain readable. The exported JSON stays uncompressed. The compression module contains the synchronous gzip functions from [fflate 0.8.2](public/fflate-license.txt), bundled from the installed Three.js distribution.
 
 The browser saves locally every five seconds and on leaving the page. **World settings → Export observations** downloads the current world as JSON for analysis. It includes the seed, inventories, traits, lifetime measurements, directed action counts, pairwise exchanges, learned outcomes and rolling records. The export can include private in-world notes and chat. It contains no Codex account credentials.
 

@@ -9,7 +9,7 @@ import {decisionWait} from './waiting.js'
 // plans, notes or journal entries are used to suggest a verdict.
 const actions=new Set(['gift','theft','trade','offer','withdrawOffer','gather','eat','drop',
   'craft','discover','build','work','house','home','publish','read','invent','teach','share',
-  'store','withdraw','guard','fight','flee','say','vote','proposal','explore'])
+  'store','withdraw','guard','fight','assault','flee','say','vote','proposal','explore'])
 function recentActivity(w,p,a,day){
   const since=Math.max(p.closed||0,a.stats?.born||0)
   const rows=w.events.filter(e=>e.agentId===a.id && e.time>=since && clock(e).day===day &&

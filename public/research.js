@@ -1,7 +1,13 @@
 import {roster} from './roster.js'
 import {$,face,cap,tint} from './ui.js'
 import {statsFor} from './sim.js'
+import {language} from './language.js'
+import {meetingEffect} from './affinity.js'
+import {bondView} from './bonds.js'
 
+const local=(en,pl)=>language()==='pl'?pl:en
+const attacks=()=>local('Attacks on residents','Ataki na mieszkańców')
+const attacked=()=>local('Attacks suffered','Doznane ataki')
 const options=object=>Object.entries(object).map(([id,label])=>`<option value="${id}">${label}</option>`).join('')
 const actions={say:'Messages sent',gift:'Gifts given',trade:'Trades accepted',theft:'Items stolen from others',robbed:'Items lost to theft',gather:'Harvests',invent:'Tools invented',teach:'Tools taught',craft:'Items crafted',share:'Reports and lessons',discover:'Recipes discovered',explore:'Region crossings',fight:'Fight actions',flee:'Escapes',guard:'Guard actions',distress:'Exhaustion episodes',shock:'Witness shocks',death:'Deaths',distance:'Distance walked (px)'}
 
@@ -22,6 +28,8 @@ export function lifetime(world,a) {
     ['Meals & drinks',counts.eat||0],
     [actions.theft,counts.theft||0],
     [actions.robbed,counts.robbed||0],
+    [attacks(),counts.assault||0],
+    [attacked(),counts.attacked||0],
     [actions.proposal,counts.proposal||0],
     [actions.vote,counts.vote||0],
     [actions.violation,counts.violation||0],
@@ -42,7 +50,7 @@ export function compare(world,showDialog){
   const traits=Object.fromEntries(Object.keys(roster(world)[0].traits).map(t=>[t,cap(t)]))
   showDialog('Traits & behavior',`<div class="body">
     <label class="split">Current trait<select id="trait">${options(traits)}</select></label>
-    <label class="split">Behavior<select id="measure">${options(actions)}</select></label>
+    <label class="split">Behavior<select id="measure">${options({...actions,assault:attacks(),attacked:attacked()})}</select></label>
     <div class="fine">Sorted by current score. Bars include activity per minute alive across all lives, including time before edits. Select a villager to inspect their history.</div>
     <div id="results"></div>
     <div class="fine">Traits affect feelings and memory for everyone. They change the odds of local choices. Codex sees the same tendencies and chooses its own response.</div>
@@ -69,24 +77,42 @@ export function interactionCount(t,kind='all') {
   if(!t)return 0
   const theft=(t.stole||0)+(t.lost||0)
   if(kind==='theft')return theft
-  return kind==='all'?t.talks+t.gifts+t.trades+theft:t[kind]
+  const assault=(t.attacks||0)+(t.attacked||0)
+  if(kind==='assault')return assault
+  return kind==='all'?t.talks+t.gifts+t.trades+theft+assault:t[kind]
 }
 
 export function network(world,showDialog) {
   showDialog('Social network',`<div class="body">
-    <label class="split">Links<select id="linkKind">${options({all:'All interactions',talks:'Direct messages',gifts:'Gifts',trades:'Trades',theft:'Thefts'})}</select></label>
+    <label class="split">Links<select id="linkKind">${options({all:'All interactions',talks:'Direct messages',gifts:'Gifts',trades:'Trades',theft:'Thefts',
+      assault:attacks(),meeting:local('Meetings','Spotkania'),friends:local('Friendships','Przyjaźnie')})}</select></label>
     <div class="web" id="web"></div>
     <div id="key" class="fine"></div>
-    <div class="fine">Thicker lines show more interactions between a pair. Select a portrait to see the villager’s connections and memories.</div>
+    <div class="fine" id="networkHint"></div>
   </div>`)
   function update(){
     const kind=$('linkKind').value
-    const count=t=>interactionCount(t,kind)
+    const harm=kind==='theft' || kind==='assault'
+    const special=kind==='meeting' || kind==='friends'
+    const friends=new Map()
+    if(kind==='friends')for(const a of roster(world))friends.set(a.id,new Set(bondView(world,a).friends))
+    const count=(a,b)=>kind==='meeting'?meetingEffect(world,a,b).count:
+      kind==='friends'?Number(friends.get(a.id).has(b.id)):interactionCount(a.ties[b.id],kind)
     let agents=roster(world)
     if(agents.length>16){
-      const degree=a=>Object.values(a.ties).reduce((s,t)=>s+count(t),0)
-      agents=[...agents].sort((a,b)=>degree(b)-degree(a)).slice(0,16)
+      const degrees=agents.map(a=>Object.keys(special?a.affinities||{}:a.ties).reduce((n,k)=>{
+        const b=world.agents[k]
+        return b&&!b.departed?n+count(a,b):n
+      },0))
+      agents=agents.map((a,i)=>({a,n:degrees[i]})).sort((a,b)=>b.n-a.n).slice(0,16).map(p=>p.a)
     }
+    $('networkHint').textContent=kind==='friends'?local(
+      'Each line shows a mutual friendship. Select a portrait and open Bonds to compare feelings in both directions.',
+      'Linia łączy wzajemnych przyjaciół. Wybierz portret i otwórz Więzi, żeby porównać obie opinie.'):
+      kind==='all'?local(
+        'Line width reflects direct messages, gifts, trades, thefts and attacks. Use the filters for meetings or mutual friendships.',
+        'Grubość linii zależy od liczby wiadomości bezpośrednich, darów, wymian, kradzieży i ataków. Osobne filtry pokazują spotkania i przyjaźnie.'):
+      'Thicker lines show more interactions between a pair. Select a portrait to see the villager’s connections and memories.'
     const coords=agents.map((a,i)=>{
       const theta=2*Math.PI*i/agents.length
       return {a,x:50+40*Math.sin(theta),y:50-40*Math.cos(theta)}
@@ -96,10 +122,10 @@ export function network(world,showDialog) {
     for(const {a,x,y} of coords){
       for(const p of coords){
         if(p.a.id>=a.id) continue
-        const n=count(a.ties[p.a.id])
+        const n=count(a,p.a)
         if(!n)continue
         pairs++
-        lines+=`<line x1="${x}" y1="${y}" x2="${p.x}" y2="${p.y}" stroke="${kind==='theft'?'var(--red)':'#87dbbc'}" stroke-opacity="${Math.min(.83,.23+n*.15)}" stroke-width="${Math.min(2.6,.26+Math.sqrt(n)*.32)}"><title>${a.name} ↔ ${p.a.name} · ${n}</title></line>`
+        lines+=`<line x1="${x}" y1="${y}" x2="${p.x}" y2="${p.y}" stroke="${harm?'var(--red)':'#87dbbc'}" stroke-opacity="${Math.min(.83,.23+n*.15)}" stroke-width="${Math.min(2.6,.26+Math.sqrt(n)*.32)}"><title>${a.name} ↔ ${p.a.name} · ${n}</title></line>`
       }
       nodes.push(`<button data-person="${a.id}" style="left:${x}%;top:${y}%">${face(a.id,32)}${a.name}</button>`)
     }

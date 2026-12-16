@@ -94,6 +94,7 @@ export function localThought(w,a,c,inside,night,risk) {
       break
     case 'discover': line='I wonder what these ingredients will make together.';break
     case 'share': line='I’ll pass along what I know about '+(a.recipes.includes(item)?item:'the area')+(peer?' to '+peer.name:'')+'.';break
+    case 'assault':line='I feel angry with '+peer.name+'.';break
     case 'fight': line='I’ll confront the '+(w.beasts.find(b=>b.id===target)?.type||'creature')+' here.';break
     case 'flee': line='There’s danger close by. I’ll try to get clear.';break
     case 'guard': line=peer?'I’ll watch over '+peer.name+' for a while.':'I’ll keep my guard up.';break

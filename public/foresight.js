@@ -4,6 +4,7 @@ import {HOUSING,shiftTime} from './housing.js'
 import {passiveDrain} from './residence.js'
 import {travelFactor,restBonus} from './titles.js'
 import {workRate,clinicAt,travelEnergy,walkDistance,travelSeconds} from './benefits.js'
+import {bondView,solitudeRate,groupSaving} from './bonds.js'
 import {useSled} from './transport.js'
 
 const precise=n=>Math.round(n*1e9)/1e9
@@ -37,7 +38,9 @@ export function project(w,a,seconds=60) {
   const site=job && w.houses.find(h=>h.id===job.id && !h.complete)
   let remaining=site?job.remaining:0,progress=site?.progress
   let rest=a.action==='Resting' && a.until>time
-  const cost=parameter(w,'work'),exhaustion=parameter(w,'exhaustion')
+  const bonds=bondView(w,a)
+  const delay=Math.max(1,parameter(w,'lonelinessDelay')),isolation=solitudeRate(w,a)
+  const cost=parameter(w,'work')*(1-bonds.saving/100),exhaustion=parameter(w,'exhaustion')
   const clinic=clinicAt(w,a),rate=workRate(a)
   let empty=energy<=0?0:null,elapsed=0
   while(elapsed+1e-8<seconds && health>0){
@@ -46,7 +49,9 @@ export function project(w,a,seconds=60) {
     time=precise(time+dt)
     night=nightAt(time)
     const drain=passiveDrain(w,a,night,rest,inside)
-    energy=Math.max(0,energy-dt*drain)
+    const alone=bonds.alone+Math.floor(time)-Math.floor(w.time)
+    const social=bonds.nearby.length?bonds.energy:alone>=delay?-isolation:0
+    energy=energy<=0?0:Math.min(100,Math.max(0,energy-dt*(drain-social)))
     if(remaining>0 && energy>0){
       const local=!w.discovery && !a.controlled && w.decisionMode!=='codex'
       if(local && (energy<=25 || health<=25))remaining=0
@@ -86,7 +91,7 @@ export function tripCost(w,a,path,night,api,actionSeconds=1.8) {
   const seconds=travelSeconds(length,webSeconds,w,a)
   const wetSeconds=Math.max(0,(a.hydratedUntil||0)-w.time)
   const wet=Math.min(length,walkDistance(wetSeconds,webSeconds,w,a))
-  const load=api.load(a),factor=travelFactor(w,a)
+  const load=api.load(a),factor=travelFactor(w,a)*(1-groupSaving(w,a)/100)
   if(!w.agents?.some(b=>b!==a && b.alive && (b.inventory?.caravan || night && b.inventory?.pavilion))){
     const cost=travelEnergy(w,a,length,wet,load)
     return {seconds,cost:cost*factor+passiveDrain(w,a,night,false,false)*(seconds+actionSeconds)}

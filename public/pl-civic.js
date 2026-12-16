@@ -14,7 +14,7 @@ const checks={
   'drop':'odkładanie na ziemię','craft':'wytwarzanie','offer trades':'proponowanie wymiany',
   'accept trades':'przyjmowanie ofert','speak':'rozmowa','teach tools':'nauka obsługi narzędzi',
   'share knowledge':'dzielenie się wiedzą','invent tools':'tworzenie narzędzi',
-  'discover recipes':'odkrywanie przepisów','fight wildlife':'walka ze zwierzętami',
+  'discover recipes':'odkrywanie przepisów','fight wildlife':'walka ze zwierzętami','attack villagers':'atakowanie mieszkańców',
   'stand guard':'pełnienie warty','start a house':'rozpoczęcie budowy domu',
   'work on a house':'praca przy budowie domu','write in the library':'pisanie w bibliotece',
   'read in the library':'czytanie w bibliotece','store':'deponowanie w schowku',
@@ -249,7 +249,7 @@ const ofGood=k=>genitive[k]||({berries:'jagód',wheat:'pszenicy',fish:'ryby',app
   hoist:'wyciągu',tent:'namiotu',ration:'prowiantu',feast:'uczty',tonic:'toniku',caravan:'karawany',
   crane:'dźwigu',greenhouse:'szklarni',bakery:'piekarni',clinic:'lecznicy',granary:'spichlerza',pavilion:'ruchomego obozu'})[k]||k
 const actionNames={eat:'consume',give:'give away',offer:'offer trades',accept:'accept trades',say:'speak',teach:'teach tools',
-  share:'share knowledge',invent:'invent tools',discover:'discover recipes',fight:'fight wildlife',guard:'stand guard',
+  share:'share knowledge',invent:'invent tools',discover:'discover recipes',fight:'fight wildlife',assault:'attack villagers',guard:'stand guard',
   build:'start a house',work:'work on a house',publish:'write in the library',read:'read in the library'}
 function action(k){
   if(k.startsWith('missing the target at midnight or '))return 'nieosiągnięcie celu do północy lub '+action(k.slice('missing the target at midnight or '.length))
@@ -265,7 +265,7 @@ const modals={
   'gather':'zbieraj','consume':'spożywaj','steal':'kradnij','give away':'rozdawaj','drop':'odkładaj na ziemię',
   'craft':'wytwarzaj','offer trades':'proponuj wymiany','accept trades':'przyjmuj ofert','speak':'rozmawiaj',
   'teach tools':'ucz obsługi narzędzi','share knowledge':'dziel się wiedzą','invent tools':'twórz narzędzi',
-  'discover recipes':'odkrywaj przepisów','fight wildlife':'walcz ze zwierzętami','stand guard':'pełnij warty',
+  'discover recipes':'odkrywaj przepisów','fight wildlife':'walcz ze zwierzętami','attack villagers':'atakuj mieszkańców','stand guard':'pełnij warty',
   'start a house':'rozpoczynaj budowy domu','work on a house':'pracuj przy budowie domu',
   'write in the library':'pisz w bibliotece','read in the library':'czytaj w bibliotece',
   'store':'odkładaj do schowka','withdraw':'wyjmuj ze schowka'
@@ -297,7 +297,7 @@ function topic(name){
   return key==='move'?'podróże':key==='rest'?'odpoczynek':action(key)
 }
 const rewardObjects={give:'dawanie przedmiotów innym',say:'rozmowę',teach:'uczenie innych obsługi narzędzi',
-  fight:'walkę ze zwierzętami',work:'pracę przy budowie domu',accept:'przyjmowanie ofert wymiany'}
+  fight:'walkę ze zwierzętami',assault:'atakowanie mieszkańców',work:'pracę przy budowie domu',accept:'przyjmowanie ofert wymiany'}
 const voluntary=(s,label)=>Object.hasOwn(topics,label)?'Nagroda za '+(rewardObjects[topics[label]]||topic(label)):s
 const rulename=text=>text.replace(banPattern,restriction).replace(dutyPattern,duty)
   .replace(/^Reward ([a-z ]+)$/,voluntary)
@@ -342,13 +342,15 @@ function plDayFacts(s){
       'Mieszkańcy odkryli '+quantity(r,'przepis','przepisy','przepisów')+' i stworzyli '+quantity(u,'narzędzie','narzędzia','narzędzi')+'.')
     .replace(/No deaths recorded\.$/,'Nie odnotowano zgonów.')
     .replace(/(\d+) deaths? and (\d+) returns?\.$/,'Zgony · $1. Odrodzenia · $2.')
-    .replace(/(\w+(?: \d+)?) died from (exhaustion|shock|a constitutional penalty|a wolf encounter|a spider encounter)( and returned)?\.$/,
+    .replace(/(\w+(?: \d+)?) died from (exhaustion|shock|a constitutional penalty|a wolf encounter|a spider encounter|a conflict with another villager)( and returned)?\.$/,
       (_,name,why,back)=>name+' umiera '+({exhaustion:'z wyczerpania',shock:'w wyniku szoku',
         'a constitutional penalty':'w wyniku kary konstytucyjnej','a wolf encounter':'w starciu z wilkiem',
-        'a spider encounter':'w starciu z pająkiem'})[why]+(back?', a potem się odradza':'')+'.')
+        'a spider encounter':'w starciu z pająkiem','a conflict with another villager':'w starciu z innym mieszkańcem'})[why]+(back?', a potem się odradza':'')+'.')
 }
 function plSociety(s){
-  return s.replace(/(\d+) trades? and (\d+) gifts? linked (\d+) pairs?\./g,(_,deals,gifts,pairs)=>
+  return s.replace(/Attacks on residents · (\d+)\./g,'Ataki na mieszkańców · $1.')
+    .replace(/Friendships at midnight · (\d+)\./g,'Przyjaźnie o północy · $1.')
+    .replace(/(\d+) trades? and (\d+) gifts? linked (\d+) pairs?\./g,(_,deals,gifts,pairs)=>
     'Odnotowano '+quantity(deals,'wymianę','wymiany','wymian')+' i '+quantity(gifts,'dar','dary','darów')+' (liczba par mieszkańców · '+pairs+').')
     .replace(/(\w+(?: \d+)?) and (\w+(?: \d+)?) accounted for (\d+) of these exchanges\./g,
       'Transakcje między $1 i $2 · $3.')
@@ -477,6 +479,10 @@ const argumentsPL={
   'Creating a new routine could save me time later.':'Nowa metoda może mi później zaoszczędzić czas.',
   'Experiments can use up ingredients we need.':'Eksperymenty mogą pochłonąć potrzebne składniki.',
   'I want to find combinations that restore more energy.':'Chcę znaleźć połączenia, które przywracają więcej energii.',
+  'I want people to be safe around each other.':'Chcę, żeby ludzie czuli się przy sobie bezpiecznie.',
+  'I am unsure this penalty would make us safer.':'Nie wiem, czy ta kara poprawi nasze bezpieczeństwo.',
+  'I have been attacked. I want to feel safe here.':'Ktoś mnie zaatakował. Chcę się tu czuć bezpiecznie.',
+  'A penalty for attacking someone could affect me.':'Kara za atak na inną osobę może dotknąć także mnie.',
   'I want to reduce the risk of injuries.':'Chcę zmniejszyć ryzyko obrażeń.',
   'An emergency may leave me few choices.':'W nagłej sytuacji mogę nie mieć wyboru.',
   'I want people to conserve their own energy.':'Chcę, by ludzie oszczędzali własną energię.',
@@ -638,7 +644,7 @@ export const patterns=[
   [/^[A-Z].+\. I (?:value|am wary of) [\w ]+’s judgment\.$/,argument],
   // Diary and library counters, content and notices.
   [/^(?:\d+ harvests?|[\w ]+ finished |Work began on |Villagers discovered ).*$/,plDayFacts],
-  [/^(?:\d+ trades? and |The library recorded |Villagers sent |No gifts or trades recorded\.|\d+ appointments? and |[\w ]+ (?:lost the title of|was elected) |The village supplied |The observer (?:changed law consequences|made \d+ changes?)|The constitution applied |The village (?:adopted|repealed)|(?:Adopting|Repealing) “|\d+ (?:thefts?|proposals?) (?:was|were) ).*$/,plSociety],
+  [/^(?:Attacks on residents |Friendships at midnight |\d+ trades? and |The library recorded |Villagers sent |No gifts or trades recorded\.|\d+ appointments? and |[\w ]+ (?:lost the title of|was elected) |The village supplied |The observer (?:changed law consequences|made \d+ changes?)|The constitution applied |The village (?:adopted|repealed)|(?:Adopting|Repealing) “|\d+ (?:thefts?|proposals?) (?:was|were) ).*$/,plSociety],
   [/^(?:Pleasure averaged |Seeing others in distress caused |[\w ]+ revisited upsetting memories |[\w ]+ reached \d+\/100, the highest suffering sampled\.).*$/,plMood],
   [/^Only observers can read this diary\. The Scribe closes each entry at midnight and keeps (\d+) completed days\.$/,'Dziennik widzą tylko obserwatorzy. Kronikarz zamyka wpis o północy i zachowuje ostatnie $1 pełnych dni.'],
   [/^Based on recorded events and (\d+) mood samples?\. The Scribe checks each villager every 15 simulated seconds\.$/,

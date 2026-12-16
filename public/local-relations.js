@@ -1,5 +1,7 @@
 // Competing ways to obtain, retain or share what has been seen. The only
 // evidence of another person's stock is what they did or publicly offered.
+import {aggressionRisk,conflictRange} from './conflict.js'
+
 const recipe=k=>k?.startsWith('recipe:')
 const known=(v,k)=>v.knownRecipes?.some(r=>r.item===k)
 const held=(v,k)=>recipe(k)?known(v,k.slice(7)):v.inventory?.[k]>0
@@ -35,12 +37,22 @@ export function relationships(v,option,{opinion,useful,needed,items,alarm,curios
     const sight=seen.find(t=>t.who===p.id && t.item)
     const harvest=sight?.action==='gather' && now-sight.time<=28 && now>=sight.time?sight.item:undefined
     const clue=incoming && !recipe(incoming.item)?incoming.item:harvest
+    const friend=v.company?.friends?.includes(p.id)
+    if(v.conflictWeight && !v.conflict?.cooldown && !p.dying && !p.collapsed && distance<=conflictRange){
+      const urge=aggressionRisk(v.traits,100*trust,v.conflict?.exposure)
+      // A tendency competes with withdrawal, talking, exchange, rest, etc.
+      // No automatic retaliation. Previous trials and laws enter option().
+      if(urge>0){
+        option(2+1.6*Math.log(urge*v.conflictWeight)-alarm,{action:'assault',target},
+          trust<0?'I feel angry with '+p.name+'.':'The conflict I saw is still on my mind.')
+      }
+    }
     const surplus=items.filter(k=>v.inventory[k]>1 || !useful(k) || p.dying)
     // An unsolicited request, a counteroffer, a gift, seeking proximity,
     // or doing nothing are separate possibilities. No permanent roles.
     if(v.energy>0 && distance>68 && !visited(p.id)){
-      option(closeness+.45*Number(!!clue)-alarm-.15-distance*.002,
-        {action:'move',target},'I could get closer to '+p.name+'.')
+      option(closeness+.45*Number(!!clue)-alarm-.15-distance*.002+(friend?.9:0)+(v.company?.lonely?.7:0),
+        {action:'move',target},friend?'I would like to see my friend '+p.name+'.':'I could get closer to '+p.name+'.')
     }
     if(v.energy>0 && distance<=110 && (risk || v.threats?.length || p.dying || p.collapsed)){
       option(-.45+closeness+kindness+(v.threats?.length?.55:0)-alarm,

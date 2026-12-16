@@ -100,7 +100,11 @@ theme('guard protected','agreeableness',2.3,
   'I wish I had more time when I could let my guard down. I’d like to know what I’d do with it.',
   'I like the thought of living somewhere we can look out for one another.',
   'Would I rather feel able to protect myself or have someone I could rely on? I’m not sure.')
-theme('danger fight flee','neuroticism',2.65,
+theme('assault','agreeableness',2.8,
+  'I want to understand what I gain or lose when anger shapes my choices.',
+  'How will my actions change the way others feel around me?',
+  'I wonder what kind of neighbor I want to be after today.')
+theme('danger fight flee attacked witnessedAttack','neuroticism',2.65,
   'I want the chance to decide for myself which risks are worth taking.',
   'Today I want to feel safe in my own skin. A few hours without fear would mean a great deal to me.',
   'I know how badly I want to survive. I’m less sure what I want my time to be for.')

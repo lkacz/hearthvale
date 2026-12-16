@@ -99,6 +99,7 @@ function ballotExperience(a,p){
     }
     return facts.length?facts:undefined
   }
+  if(action==='assault' && a.conflict?.recent?.some(e=>e.role==='victim'))return ['Someone attacked me.']
   if(action==='steal'){
     const loss=a.losses?.find(e=>!item || item===e.item)
     if(loss)return ['Lost '+loss.item+' to theft']

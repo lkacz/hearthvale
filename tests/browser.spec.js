@@ -1229,7 +1229,7 @@ test('a model repeal uses the proposer’s relationship and records each explana
   expect(decide(world,1,{action:'repeal',target:'p1',text:'A neighbor needed the food I shared.'})).toBe(true)
   await loadVillage(page,world)
   await page.locator('.person').first().click()
-  await expect(page.locator('[data-affinity=like]')).toContainText('Pip gave me an apple.')
+  await expect(page.locator('[data-person="1"] [data-affinity=like]')).toContainText('Pip gave me an apple.')
   scenario=()=>({action:{action:'vote',target:'p2',want:'yes',text:'Pip helped me when I needed it.'},usage:{totalTokens:73}})
   await page.locator('#codex').click()
   await page.locator('#limit').fill('1')

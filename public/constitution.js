@@ -476,6 +476,10 @@ function interests(w,a,p) {
   if(outcome && outcome.score>0)add(-.1,outcome.text,action==='eat'
     ? 'A meal like this helped me recover energy before.'
     : 'I have gathered supplies this way before.')
+  if(action==='assault'){
+    if(peers.some(t=>t.attacked))add(.32,'Someone attacked me.','I have been attacked. I want to feel safe here.')
+    if(peers.some(t=>t.attacks))add(-.12,'I attacked someone.','A penalty for attacking someone could affect me.')
+  }
   if(action==='steal'){
     const loss=a.losses?.find(l=>!item || l.item===item)
     if(loss)add(.27,'Lost '+loss.item+' to theft','I lost my '+loss.item+' to theft. I want to protect my supplies.')
@@ -563,6 +567,7 @@ const argumentsForRule={
   teach:['I want to preserve the value of original tools.','Teaching a useful routine can help a neighbor.'],
   invent:['I would like to spend less time on untested routines.','Creating a new routine could save me time later.'],
   discover:['Experiments can use up ingredients we need.','I want to find combinations that restore more energy.'],
+  assault:['I want people to be safe around each other.','I am unsure this penalty would make us safer.'],
   fight:['I want to reduce the risk of injuries.','An emergency may leave me few choices.'],
   guard:['I want people to conserve their own energy.','I want to be able to protect a neighbor.'],
   build:['I want to keep open space available.','I may need shelter closer to my supplies.'],

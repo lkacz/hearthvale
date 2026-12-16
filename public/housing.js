@@ -5,6 +5,7 @@ import {chunk} from './frontier.js'
 import {take} from './experience.js'
 import {withinNotice} from './wildlife.js'
 import {workRate} from './benefits.js'
+import {groupSaving} from './bonds.js'
 import {parameter} from './parameters.js'
 import {visible,knownPlace} from './visibility.js'
 import {vacancies} from './residence.js'
@@ -191,7 +192,7 @@ export function shiftTime(dt,remaining,progress,rate,energy,cost){
 
 // This only advances a shift that the villager has explicitly started.
 // A partial shift leaves measured progress on site, even across a death.
-export function housingTick(w,a,dt,api){
+export function housingTick(w,a,dt,api,saving=groupSaving(w,a)){
   const job=a.construction
   if(!job)return
   const h=w.houses.find(p=>p.id===job.id)
@@ -202,7 +203,7 @@ export function housingTick(w,a,dt,api){
     a.queue=[]
     return stopWork(w,a)
   }
-  const rate=workRate(a),cost=parameter(w,'work')
+  const rate=workRate(a),cost=parameter(w,'work')*(1-saving/100)
   const amount=shiftTime(dt,job.remaining,h.progress,rate,a.energy,cost)
   if(rate>1)h.assisted=true
   h.progress=precision(h.progress+amount*rate)

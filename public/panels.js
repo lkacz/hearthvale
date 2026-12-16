@@ -5,6 +5,9 @@ import {language} from './language.js'
 import {clock,sheltered,FOOD} from './sim.js'
 import {lifetime,interactionCount} from './research.js'
 import {socialPreview} from './social-view.js'
+import {bondPreview,bondStatus} from './bond-view.js'
+import {bondView} from './bonds.js'
+import {recentAttack} from './conflict.js'
 import {villagerCost,tokenCount} from './usage-view.js'
 import {thoughtPreview} from './thoughts.js'
 import {learningPreview} from './learning-view.js'
@@ -61,6 +64,7 @@ const section=(title,body)=>`<div class="section"><h3>${title}</h3>${body}</div>
 const empty=message=>`<p class="empty">${message}</p>`
 const formatCount=v=>String(v>0 && v<1?1:Math.round(v))
 const shockLabel=a=>a.shockLoss?'Shocked · −'+Number(a.shockLoss.toFixed(2))+' HP':'Shocked'
+const attackLabel=e=>e.damage?'Attacked · −'+Number(e.damage.toFixed(2))+' HP':'Attacked'
 function exhaustionPanel(w,a,wait){
   if(!a.alive || a.energy>0)return ''
   const rate=parameter(w,'exhaustion')
@@ -95,9 +99,11 @@ export function updateRoster(w) {
     if(!a || a.departed)continue
     const wait=decisionWait(a)
     const loss=recentTheft(w,a)
-    const condition=!a.alive?'':a.energy<=0?'dying':a.shockUntil>w.time?'shocked':loss?'robbed':''
+    const attack=recentAttack(w,a)
+    const condition=!a.alive?'':a.energy<=0?'dying':a.shockUntil>w.time?'shocked':attack?'attacked':loss?'robbed':''
     const label=condition==='dying'?(parameter(w,'exhaustion')?'Dying':'Collapsed')+' · '+formatCount(a.health)+' HP':
       condition==='shocked'?shockLabel(a):
+      condition==='attacked'?attackLabel(attack):
       condition==='robbed'?'Robbed · −1 '+loss.item:action(w,a,wait)
     if(el.dataset.condition!==condition)el.dataset.condition=condition
     const expression=expressionFor(w,a)
@@ -132,18 +138,21 @@ function records(items,verbatim=false) {
   return items.map(m=>`<div class="record"><time>D${clock(m).day} · ${stamp(m.time)}</time>${verbatim?'<span translate="no">'+esc(m.text)+'</span>':esc(m.text)}</div>`).join('')
 }
 function ties(w,a) {
+  const bonds=bondView(w,a)
   const links=Object.keys({...a.ties,...a.affinities}).filter(id=>!w.agents[id]?.departed).map(id=>({
     id,...opinion(w,a,w.agents[id])
   })).sort((p,q)=>Math.abs(q.score)-Math.abs(p.score))
   return links.map(({id,score,reasons})=>{
     const e=a.ties[id]||{talks:0,gifts:0,trades:0}
     const disposition=score>0?'like':score<0?'dislike':'neutral'
-    const theft=[e.lost && 'Stole from me ×'+e.lost,e.stole && 'I stole from them ×'+e.stole].filter(Boolean)
+    const harm=[e.lost && t('Stole from me ×'+e.lost),e.stole && t('I stole from them ×'+e.stole),
+      e.attacked && local('Attacks on me','Ataki na mnie')+' ×'+e.attacked,e.attacks && local('My attacks','Moje ataki')+' ×'+e.attacks].filter(Boolean)
     return `<button data-person="${id}" class="relationship data">
       <span class="row">${face(+id,26)}${w.agents[id].name}</span>
       <span class="row small" title="Talks · Gifts · Trades">${pixel('chat',16)}${e.talks} ${pixel('heart',16)}${e.gifts} ${pixel('coin',16)}${e.trades}</span>
-      <small data-affinity="${disposition}"><b>${score>0?'Likes · +':score<0?'Dislikes · ':'Neutral · '}${score}</b> ${esc(reasons.join(' '))}</small>
-      ${theft.length?`<small>${theft.join(' · ')}</small>`:''}</button>`
+      <small translate="no" data-affinity="${disposition}"><b>${t(score>0?'Likes':score<0?'Dislikes':'Neutral')} · ${score>0?'+':''}${score}</b>
+        ${bondStatus(bonds,+id)} ${reasons.map(r=>esc(t(r))).join(' ')}</small>
+      ${harm.length?`<small translate="no">${harm.join(' · ')}</small>`:''}</button>`
   }).join('') || empty('No exchanges yet.')
 }
 function feelingMeters({pleasure,suffering,reasons},mean=false) {
@@ -230,6 +239,7 @@ export function detail(w,a,tracking) {
     vulnerable && !state.reasons.includes('Injured') && 'Wounded'
   ].filter(Boolean)
   const shock=a.alive && a.shockUntil>w.time
+  const attack=recentAttack(w,a)
   const last=a.lastDeath
   const penalty=a.lastConsequence && (!a.lastViolation || a.lastConsequence.time>a.lastViolation.time ||
     (a.lastConsequence.daily && a.lastConsequence.time===a.lastViolation.time))?a.lastConsequence:a.lastViolation
@@ -249,6 +259,7 @@ export function detail(w,a,tracking) {
       ${wait==='arrival'?'<p class="small">Health and energy are paused. Select this villager for a Codex run or start the local demo.</p>':''}
       ${stat(pixel('energy',17)+'Energy',a.energy,energyColor(a.energy))}${stat(pixel('heart',17)+'Health',a.health,'#ff877d')}
       ${exhaustionPanel(w,a,wait)}
+      ${attack?`<div class="crisis attacked"><b>${attackLabel(attack)}</b><span translate="no">${local('Initiator','Sprawca')} · ${esc(w.agents[attack.actor]?.name)}</span></div>`:''}
       ${shock?`<div class="crisis shocked"><b>${shockLabel(a)}</b><span>Saw ${(a.shockSources||[a.shockFrom]).map(id=>esc(w.agents[id].name)).join(', ')} in distress. Healing paused for ${Math.ceil(a.shockUntil-w.time)}s.</span></div>`:''}
       ${office?`<button id="inspectTitle">${icon('crown',19)}<span><b translate="no">${esc(displayName(office.rule.name))}</b>
         <span>${esc(benefitsText(office.rule))}</span>${office.rule.item?`<span>${esc(grantStatus(w,office))}</span>`:''}</span>${icon('right',15)}</button>`:''}
@@ -256,6 +267,7 @@ export function detail(w,a,tracking) {
       ${transportSlot(a)}
       ${feelingMeters(state)}
       ${mindControls(a)}
+      ${bondPreview(w,a)}
       <button id="manageHome" class="outline" data-resident-home="${esc(address?.id)}">
         ${icon('home',17)}<span>${address?`<b>${esc(homeLabel(address.id))}</b>
           <small>+${parameter(w,'homePleasure')} pleasure · −${parameter(w,'homeSaving')}% night drain</small>`:'<b>No home</b>'}</span>
@@ -336,6 +348,7 @@ export function insights(w,browserDemo=false) {
     section('Social exchanges',`<p class="fine">${local('Pair counts cover current residents. A group lesson can reach several pairs.', 'Pary obejmują obecnych mieszkańców. Jedna lekcja może objąć kilka par.')}</p>
       <div class="row split small"><span>Talks · ${talks}</span><span>Gifts · ${gifts}</span><span>Trades · ${trades}</span></div>
       <div id="thefts" class="row split data"><span>Thefts</span><b>${count('theft')}</b></div>
+      <div id="assaults" translate="no" class="row split data"><span>${local('Attacks on residents','Ataki na mieszkańców')}</span><b>${count('assault')}</b></div>
       <div class="analysis"><button id="network" class="outline">${icon('people',16)}Social network</button>
       ${w.discovery?'<button class="outline" id="inspectLearning">'+icon('focus',16)+'Learning &amp; attention</button>':''}
       <button id="compare" class="outline">${icon('chart',16)}Traits & behavior</button></div>
@@ -357,7 +370,7 @@ export function insights(w,browserDemo=false) {
 export function eventRow(w,event,long=false) {
   const {type,text,time,agentId}=event
   const a=w.agents[agentId]
-  const graphic={reward:'coin',sanction:'heart',ration:'coin',build:'wood',work:'tool',house:'fire',home:'fire',publish:'chat',read:'chat',violation:'heart',proposal:'chat',vote:'chat',ruling:'fire',distress:'skull',shock:'heart',relief:'energy',say:'chat',trade:'coin',offer:'coin',gift:'heart',death:'skull',join:'fire',day:'sun',teach:'tool',invent:'tool',respawn:'heart',share:'chat',guard:'shield',explore:'fire'}[type]||
+  const graphic={assault:'heart',reward:'coin',sanction:'heart',ration:'coin',build:'wood',work:'tool',house:'fire',home:'fire',publish:'chat',read:'chat',violation:'heart',proposal:'chat',vote:'chat',ruling:'fire',distress:'skull',shock:'heart',relief:'energy',say:'chat',trade:'coin',offer:'coin',gift:'heart',death:'skull',join:'fire',day:'sun',teach:'tool',invent:'tool',respawn:'heart',share:'chat',guard:'shield',explore:'fire'}[type]||
     (type==='mill'?'mill':text.match(/\b(amber|ore|pearl|pump|mill|cart)\b/)?.[1])||
     ['wolf','spider',...Object.keys(RECIPES),...Object.keys(FOOD),'stone','wood','fiber','crystal',...MINERALS].find(item=>text.includes(item))||(type==='craft'?'tool':'energy')
   const message=a&&text.startsWith(a.name)?`<b style="color:${tint(a.id)}">${a.name}</b>${esc(text.slice(a.name.length))}`:esc(text)

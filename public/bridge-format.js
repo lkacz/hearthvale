@@ -2,12 +2,17 @@
 // server still has its startup action list. Keep the same save and session.
 // The old format can express a one-use sequence using the steps field.
 // All decoded commands still pass through the normal simulation validator.
-export const BRIDGE_FORMAT=4
+export const BRIDGE_FORMAT=5
+// A local server already in memory can still have v4's action enum. Its
+// targets are strings. The explicit prefix keeps wildlife IDs distinct.
+export const legacyConflict='For this server only, encode an assault action as fight with target="resident:ID", replacing ID with the villager number. Keep assault as the name in rules.'
 const formatRules='This server uses the original action names. Encode plan as invent with target="once" and steps (2–6 basic actions). This runs once and never creates a tool. Use build, work and read only as standalone actions. Encode store as drop with a chest ID target, withdraw as gather with a chest ID target. Keep item and optional want unchanged. Encode require as propose with want="required". Encode nominate as propose with name and a villager ID or null. Use these encodings in place of unavailable action names.'
 
 export function bridgePrompt(prompt,format){
   if(format>=BRIDGE_FORMAT)return prompt
   const marker='\nWorld data\n'
+  prompt=prompt.replace(marker,'\n'+legacyConflict+marker)
+  if(format>=4)return prompt
   // Previously started servers trim all names to 32 characters. Keep the
   // advertised limit accurate without changing any in-world text.
   const start=prompt.indexOf(marker)
@@ -21,7 +26,9 @@ export function bridgePrompt(prompt,format){
 }
 
 export function bridgeAction(c,format){
-  if(format>=3 || !c)return c
+  if(format>=BRIDGE_FORMAT || !c)return c
+  if(c.action==='fight' && /^resident:\d+$/.test(c.target))return {action:'assault',target:c.target.slice(9)}
+  if(format>=3)return c.steps?{...c,steps:c.steps.map(step=>bridgeAction(step,format))}:c
   if(c.action==='say' && c.name==='observe'){
     const {name,...rest}=c
     return {...rest,action:'observe'}

@@ -295,7 +295,7 @@ export function archiveEvent(w,a,type,b) {
   }
   if(type==='death' && !d.firstDeath && a.lastDeath){
     const causes={exhaustion:'exhaustion',shock:'shock',constitution:'a constitutional penalty',
-      wolf:'a wolf encounter',spider:'a spider encounter'}
+      wolf:'a wolf encounter',spider:'a spider encounter',assault:'a conflict with another villager'}
     const cause=causes[a.lastDeath.cause]
     if(cause)d.firstDeath={id:a.id,text:a.name+' died from '+cause}
   }
@@ -377,6 +377,9 @@ function society(w,d,c) {
   }
   else if(c.theft)opening.push(quantity(c.theft,'theft')+follows(c.theft)+' reported.')
   else if(c.proposal && !d.office)opening.push(quantity(c.proposal,'proposal')+follows(c.proposal)+' put to a vote.')
+  if(c.assault)opening.push('Attacks on residents · '+c.assault+'.')
+  const friendships=roster(w).reduce((sum,a)=>sum+(a.bonds?.friends.filter(id=>id>a.id && !w.agents[id]?.departed).length||0),0)
+  if(friendships)opening.push('Friendships at midnight · '+friendships+'.')
   return opening.join(' ')
 }
 

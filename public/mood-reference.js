@@ -4,6 +4,8 @@ import {BOOK_SECONDS,EXPLORATION_SECONDS} from './comfort.js'
 import {LOSS_SECONDS,LAW_MOOD_SECONDS} from './experience.js'
 
 const sources={
+  company:['Friends nearby','Obecność przyjaciół'],
+  witness:['Witnessing violence','Obserwowanie przemocy'],
   collapse:['Collapse or death','Zapaść lub śmierć'],
   health:['Current health','Bieżące zdrowie'],
   energyPain:['Fatigue','Zmęczenie'],

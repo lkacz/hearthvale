@@ -6,7 +6,7 @@ export const HOUR=20,DAY=24*HOUR
 export const socialGroups={
   pro:['gift','feast','publicStore','guard','teach','lesson','tip'],
   coop:['trade','house'],
-  anti:['theft'],
+  anti:['theft','assault'],
   other:['say','broadcast','offer','decline','withdrawOffer','book','post','reply','read','proposal','vote']
 }
 const groupFor=Object.fromEntries(Object.entries(socialGroups).flatMap(([group,keys])=>keys.map(k=>[k,group])))
@@ -63,7 +63,7 @@ export function socialTime(w,to){
 // separate counters, never as an extra interaction. No free text is scored.
 function classify(type,b,d){
   switch(type){
-    case 'gift':case 'theft':case 'trade':case 'guard':case 'teach':case 'withdrawOffer':
+    case 'gift':case 'theft':case 'assault':case 'trade':case 'guard':case 'teach':case 'withdrawOffer':
       return b?type:null
     case 'proposal':case 'vote':return type
     case 'say':return b?'say':d?.listeners?'broadcast':null
@@ -92,6 +92,10 @@ export function socialEvent(w,a,type,b,d){
       continue
     }
     add(row.counts,key)
+    if(key==='assault'){
+      add(row.effects,'lostHP',d?.damage||0)
+      add(row.effects,'witnesses',d?.witnesses||0)
+    }
     if(key==='theft' && d?.lastFood)add(row.effects,'lastFood')
     if(key==='gift' && d?.emergency)add(row.effects,'emergency')
     if(key==='feast')add(row.effects,'fed',d.recipients.length)
@@ -107,6 +111,10 @@ export function socialEvent(w,a,type,b,d){
   person(s,a.id)[group]++
   if(group==='coop')for(const id of others)person(s,id).coop++
   if(key==='theft')person(s,b.id).robbed++
+  if(key==='assault'){
+    add(person(s,a.id),'assaults')
+    add(person(s,b.id),'attacked')
+  }
   const examples=s.examples[key]??=[]
   s.sequence=(s.sequence||0)+1
   const example={at:t,id:a.id,order:s.sequence}
@@ -116,6 +124,10 @@ export function socialEvent(w,a,type,b,d){
   if(d?.want)example.want=d.want
   if(d?.houseId)example.site=d.houseId
   if(d?.listeners)example.listeners=d.listeners
+  if(key==='assault'){
+    example.damage=d?.damage||0
+    example.witnesses=d?.witnesses||0
+  }
   examples.unshift(example)
   if(examples.length>EXAMPLES)examples.pop()
 }
@@ -161,7 +173,7 @@ export function socialCSV(s){
   const metrics=['count','perHour','perPerson','share']
   const reasons=Object.keys(groupFor)
   const fields=['all',...groups]
-  const effects=['emergency','fed','learned','builders','blocks','savedHP','lastFood']
+  const effects=['emergency','fed','learned','builders','blocks','savedHP','lastFood','lostHP','witnesses']
   const lines=[['period','start_seconds','end_seconds','village_hours','person_hours','mean_alive',
     ...fields.flatMap(g=>metrics.map(m=>g+'_'+m)),...reasons,...effects]]
   for(const [name,rows] of [['total',[s.total]],['day',s.days],['hour',s.hours]])for(const row of rows){

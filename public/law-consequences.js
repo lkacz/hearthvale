@@ -14,7 +14,7 @@ export const termsFor=p=>p.rule.consequences||(p.rule.action==='charter'?princip
 export const verbs={
   gather:'gather',eat:'consume',steal:'steal',give:'give away',drop:'drop',craft:'craft',
   offer:'offer trades',accept:'accept trades',say:'speak',teach:'teach tools',share:'share knowledge',
-  invent:'invent tools',discover:'discover recipes',fight:'fight wildlife',guard:'stand guard',
+  invent:'invent tools',discover:'discover recipes',fight:'fight wildlife',assault:'attack villagers',guard:'stand guard',
   build:'start a house',work:'work on a house',publish:'write in the library',
   read:'read in the library',store:'store',withdraw:'withdraw'
 }

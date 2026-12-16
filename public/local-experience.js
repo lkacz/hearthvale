@@ -7,7 +7,7 @@ const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x))
 const trait=(v,k)=>(v.traits?.[k]??50)/100
 const itemOf=t=>t.item??(t.action==='gather'?Object.keys(t.gained||{})[0]:undefined)
 const compass=(x,y)=>Math.round(Math.atan2(y,x)*4/Math.PI+8)%8
-const social=new Set(['say','share','give','teach','steal','accept','decline','offer','guard'])
+const social=new Set(['say','share','give','teach','steal','assault','accept','decline','offer','guard'])
 const same=(a,b)=>String(a??'')===String(b??'')
 const polarity=(n,plus,minus)=>n>0?n*plus:n*minus
 
@@ -83,7 +83,8 @@ export function consequences(v){
   // distinct demonstrators, so a single active neighbor can't create a crowd.
   const seen=new Map()
   for(const w of v.witnessed||[]){
-    if(w.who===v.id || !(w.time<=v.seconds) || v.seconds-w.time>50)continue
+    // Violent incidents have a separate, adjustable witness response.
+    if(w.action==='assault' || w.who===v.id || !(w.time<=v.seconds) || v.seconds-w.time>50)continue
     const action=({gift:'give',theft:'steal'})[w.action]||w.action
     const others=seen.get(action)||new Map()
     const affinity=(v.opinions||[]).find(p=>p.id===w.who)?.score/100||0

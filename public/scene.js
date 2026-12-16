@@ -19,6 +19,7 @@ import {clock,FOOD} from './sim.js'
 import {SHOCK_SECONDS} from './distress.js'
 import {parameter} from './parameters.js'
 import {expressionFor,recentTheft} from './experience.js'
+import {recentAttack} from './conflict.js'
 import {$,cap} from './ui.js'
 import {createBubbles} from './bubbles.js'
 
@@ -399,23 +400,27 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
     names(world,labels,unit,playing)
   }
   function names(world,labels,unit,playing){
-    labels.sort((a,b)=>(b.chosen-a.chosen)||(b.hot-a.hot)||(b.dying-a.dying)||(b.shocked-a.shocked)||Number(!!b.robbed)-Number(!!a.robbed)||a.y-b.y)
+    for(const l of labels)l.attack=!l.dying && !l.shocked && recentAttack(world,l.a)
+    labels.sort((a,b)=>(b.chosen-a.chosen)||(b.hot-a.hot)||(b.dying-a.dying)||(b.shocked-a.shocked)||
+      Number(!!b.attack)-Number(!!a.attack)||Number(!!b.robbed)-Number(!!a.robbed)||a.y-b.y)
     ctx.textAlign='center'
     ctx.textBaseline='middle'
     const boxes=targets.filter(t=>t.a||t.beast||t.chest||t.altar).map(t=>({x:t.x,y:t.y-t.h,w:t.w*.85,h:t.h}))
     const blocked=(x,y,w,h)=>boxes.some(b=>Math.abs(x-b.x)<(w+b.w)/2+2 && y+h+2>b.y && y<b.y+b.h+2)
     for(const label of labels) {
-      const {a,x,y,chosen,hot,dying,shocked,robbed}=label
-      if(!(options.labels || chosen || hot || dying || shocked || robbed))continue
+      const {a,x,y,chosen,hot,dying,shocked,attack}=label
+      const robbed=!attack && label.robbed
+      if(!(options.labels || chosen || hot || dying || shocked || robbed || attack))continue
       ctx.font='bold 12px "DM", sans-serif'
       const active=hot||chosen
-      const alert=dying||shocked||robbed
+      const alert=dying||shocked||robbed||attack
       const rank=!alert && displayName(titleOf(world,a)?.rule.name)
       const suffix=rank?' · '+(Array.from(rank).length>14?Array.from(rank).slice(0,13).join('')+'…':rank):''
       const name=options.labels||active?a.name+suffix:''
-      const status=dying?(parameter(world,'exhaustion')?'Dying':'Collapsed'):shocked?'Shocked':'Robbed'
+      const status=dying?(parameter(world,'exhaustion')?'Dying':'Collapsed'):shocked?'Shocked':attack?'Attacked':'Robbed'
       const title=alert?[name,translate(status)].filter(Boolean).join(' · '):name
-      const loss=shocked && a.shockLoss?'  '+(dying?translate('Shock')+' ':'')+'−'+Math.ceil(a.shockLoss):''
+      const loss=shocked && a.shockLoss?'  '+(dying?translate('Shock')+' ':'')+'−'+Math.ceil(a.shockLoss):
+        attack?.damage?'  −'+translate(String(+attack.damage.toFixed(2))):''
       const detail=robbed?'−1 '+translate(robbed):alert?Math.ceil(a.health)+' '+translate('HP')+loss:''
       const h=alert?39:22
       const w=Math.ceil(Math.max(ctx.measureText(title).width,alert?ctx.measureText(detail).width+18:0))+19
@@ -430,10 +435,10 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
       const [center,top]=slot || [origin,clamp(above,3,height-h-4)]
       boxes.push({x:center,y:top,w,h})
       label.tag={center,top,h}
-      const accent=dying||robbed?'#ff948a':'#ffe094'
+      const accent=dying||robbed||attack?'#ff948a':'#ffe094'
       if(active)rect(ctx,center-w/2-2,top-2,w+4,h+4,8,'#ffe294')
       else if(alert)rect(ctx,center-w/2-1,top-1,w+2,h+2,7,accent)
-      rect(ctx,center-w/2,top,w,h,6,dying||robbed?'#411d2c':shocked?'#372a24':'rgba(22,25,32,.92)')
+      rect(ctx,center-w/2,top,w,h,6,dying||robbed||attack?'#411d2c':shocked?'#372a24':'rgba(22,25,32,.92)')
       ctx.fillStyle=alert?accent:active||rank?'#ffde86':'#fffbed'
       ctx.fillText(title,center,top+9.5)
       if(alert) {

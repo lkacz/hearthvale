@@ -8,6 +8,7 @@ import {shelters} from './map.js'
 import {nightInstructions} from './night.js'
 import {meaningRules} from './meaning.js'
 import {habitRules} from './sequences.js'
+import {legacyConflict} from './bridge-format.js'
 
 const marker='\nWorld data\n'
 const templates=new Map()
@@ -50,7 +51,7 @@ function stripFacts(line,recipes){
     .replace(/(\[id,type,x,y,hp,pursuing\]|\[id,protecting,seconds\]) \[[\w\[\]",:-]*\]/g,'$1 []')
 }
 const record=v=>v!==null && typeof v==='object' && !Array.isArray(v)
-export function validVillageTurn(turn){
+export function validVillageTurn(turn,format){
   try{
     if(!record(turn) || Object.keys(turn).some(k=>!['prompt','meaningOptions','nightReview'].includes(k)))return false
     const {prompt,meaningOptions,nightReview=false}=turn
@@ -72,6 +73,7 @@ export function validVillageTurn(turn){
       {clock:v.clock??v}):[]
     const meaning=meaningOptions?[meaningRules]:[]
     const suffix=discovery?[...night,...meaning]:[...meaning,...night]
+    if(format===4)suffix.push(legacyConflict)
     while(suffix.length)if(lines.pop()!==suffix.pop())return false
     const settings=overrides(v.parameters)
     if(v.parameters!==undefined && (discovery || !record(v.parameters) ||

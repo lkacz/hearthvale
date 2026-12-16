@@ -77,7 +77,7 @@ const action={
   'Voting on':'Głosuje nad', 'Proposing repeal of':'Wnioskuje o uchylenie', 'Proposing recall of':'Wnioskuje o odwołanie',
   Nominating:'Zgłasza kandydaturę',Proposing:'Składa wniosek',
 }
-const cause={'died of exhaustion':'umiera z wyczerpania','fell to a wolf':'ginie po ataku wilka','fell to a spider':'ginie po ataku pająka','died of shock':'umiera w wyniku szoku','died from a constitutional penalty':'umiera w wyniku kary za naruszenie konstytucji'}
+const cause={'died in a conflict':'ginie w starciu z innym mieszkańcem','died of exhaustion':'umiera z wyczerpania','fell to a wolf':'ginie po ataku wilka','fell to a spider':'ginie po ataku pająka','died of shock':'umiera w wyniku szoku','died from a constitutional penalty':'umiera w wyniku kary za naruszenie konstytucji'}
 const travel={ 'after drinking water':'po wypiciu wody','with my sled':'na saniach','on my bicycle':'na rowerze','with an empty pack':'z pustym plecakiem'}
 const methods={milling:'mielenie',cooking:'gotowanie',shelter:'schronienie','my title':'mój tytuł'}
 const topics={
@@ -85,7 +85,7 @@ const topics={
   writing:'pisanie',giving:'obdarowywanie',stealing:'kradzież','offering trades':'składanie ofert',
   'accepting trades':'przyjmowanie ofert','declining trades':'odrzucanie ofert',talking:'rozmowa',sharing:'dzielenie się wiedzą',
   'inventing tools':'tworzenie narzędzi',teaching:'nauczanie','using tools':'korzystanie z narzędzi',
-  'standing guard':'pełnienie warty',fleeing:'ucieczka',fighting:'walka',crafting:'wytwarzanie',mixing:'łączenie składników',
+  'standing guard':'pełnienie warty',fleeing:'ucieczka',fighting:'walka','attacking villagers':'atakowanie mieszkańców',crafting:'wytwarzanie',mixing:'łączenie składników',
   'dropping items':'odkładanie przedmiotów','storing goods':'przechowywanie zapasów',
   'withdrawing goods':'odbieranie zapasów',building:'rozpoczęcie budowy','construction work':'praca przy budowie',
   observing:'obserwacja',voting:'głosowanie','proposing rules':'proponowanie praw','proposing duties':'proponowanie obowiązków',
@@ -137,7 +137,7 @@ export const patterns=[
   [/^started (\w+) at (\(.+\)) with (\d+) wood and (\d+) stone\.$/,'rozpoczyna budowę $1 w miejscu $2. Zużyte materiały – drewno ×$3, kamień ×$4.'],
   [/^began a shift at (.+)\.$/,'rozpoczyna pracę przy $1.'],[/^finished (.+) after ([\d.]+) seconds of collective work\.$/,'kończy budowę $1 po $2 s wspólnej pracy.'],
   [/^saw (.+) (dying|die|collapse) and lost ([\d.]+) health to shock\.$/,(_,p,v,n)=>'widzi '+(v==='die'?'śmierć':v==='collapse'?'zasłabnięcie':'agonię')+' sąsiada '+p+' i traci '+dec(n)+' PZ z powodu szoku.'],
-  [/^(died of exhaustion|fell to a wolf|fell to a spider|died of shock|died from a constitutional penalty) in life (\d+)\.$/,(_,c,n)=>cause[c]+' (życie '+n+').'],
+  [/^(died in a conflict|died of exhaustion|fell to a wolf|fell to a spider|died of shock|died from a constitutional penalty) in life (\d+)\.$/,(_,c,n)=>cause[c]+' (życie '+n+').'],
   [/^returned for life (\d+)\.$/,'odradza się. Życie $1.'],
   [/^lost ([\d.]+) health to a (wolf|spider)( while guarding| with (.+) guarding)?\.$/,(_,n,b,help,name)=>'traci '+dec(n)+' PZ po ataku '+who(b)+(name?' mimo ochrony ze strony '+name:help?' podczas warty':'')+'.'],
   [/^spotted a (wolf|spider) nearby\.$/,(_,b)=>'dostrzega w pobliżu '+who(b)+'.'],
@@ -164,7 +164,7 @@ export const patterns=[
   [/^I reached (.+) at (\(.+\)) with ([\d.]+) energy\.$/,(_,r,pos,n)=>'Docieram do krainy '+t(r)+' '+pos+'. Zostało mi '+dec(n)+' energii.'],
   [/^I stopped (?:what I was doing )?because (.+)\.$/,(_,x)=>'Przerywam działanie. Powód – '+t(x)+'.'],
   [/^my energy is down to (\d+)$/,'mam już tylko $1 energii'],
-  [/^I rested (by a cottage|at camp|outside shelter) for (\d+) seconds\. I lost ([-\d.]+) energy\.(.*)$/,(_,spot,n,cost,note)=>'Odpoczynek '+({'by a cottage':'przy chacie','at camp':'w obozie','outside shelter':'poza schronieniem'})[spot]+' trwał '+n+' s i kosztował mnie '+dec(cost)+' energii.'+(note?' Odpoczynek spowalnia utratę energii, ale jej nie przywraca.':'')],
+  [/^I rested (by a cottage|at camp|outside shelter) for (\d+) seconds\. I (lost|gained) ([-\d.]+) energy\.(.*)$/,(_,spot,n,change,cost,note)=>'Odpoczynek '+({'by a cottage':'przy chacie','at camp':'w obozie','outside shelter':'poza schronieniem'})[spot]+' trwał '+n+' s. '+(change==='gained'?'Przybyło mi ':'Ubyło mi ')+dec(cost)+' energii.'+(note?' Odpoczynek spowalnia utratę energii, ale jej nie przywraca.':'')],
   [/^I have energy again\. My health is ([\d.]+)\.$/,(_,n)=>'Znów mam energię. Mam '+dec(n)+' PZ.'],
   [/^I saw (.+?) (dying|die|collapse)\. The shock cost me ([\d.]+) health\.(.*)$/,(_,p,v,n,note)=>'Na moich oczach '+p+(v==='die'?' umiera.':v==='collapse'?' osuwa się na ziemię.':' walczy o życie.')+' Szok kosztował mnie '+dec(n)+' PZ.'+t(note)],
   [/^I returned with (\d+) energy and an empty pack\. I remember dying\. I’m afraid of it happening again\.$/,'Wracam z pustym plecakiem i energią na poziomie $1. Pamiętam swoją śmierć i boję się, że to się powtórzy.'],

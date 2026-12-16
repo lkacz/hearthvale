@@ -2,6 +2,8 @@ import {parameter} from './parameters.js'
 import {reactions} from './personality.js'
 import {comfort} from './comfort.js'
 import {homeOf} from './residence.js'
+import {friendPleasure} from './bonds.js'
+import {conflictView} from './conflict.js'
 import {bestRig,transport,vehicle} from './transport.js'
 
 export const CAPACITY=6
@@ -156,6 +158,22 @@ export function feelings(w,a,record) {
     record('shockPain',-comfortLevel*shockPain/100,shockPain)
     for(const event of current){
       record(event.key,event.pleasure*room*(1-strain/160)-comfortLevel*event.suffering/100,event.suffering)
+    }
+  }
+  const company=friendPleasure(w,a)
+  if(company){
+    pleasure=limit(pleasure+company)
+    reasons.push('Friends nearby')
+    record?.('company',company,0)
+  }
+  if(a.conflict?.recent?.length){
+    const mood=conflictView(w,a)
+    if(mood.pleasure || mood.suffering){
+      pleasure=limit(pleasure+mood.pleasure)
+      suffering=limit(suffering+mood.suffering,99)
+      if(mood.suffering)reasons.push('Distress after witnessing violence')
+      if(mood.pleasure)reasons.push('Satisfaction after witnessing violence')
+      record?.('witness',mood.pleasure,mood.suffering)
     }
   }
   if(a.lawMood?.length){

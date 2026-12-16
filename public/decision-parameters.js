@@ -42,6 +42,7 @@ export const decisionParameters=Object.freeze({
 // Optional, additive preferences. They operate only on feasible candidates
 // and never make an item, hidden destination or recipe appear.
 const targets={
+  assault:['Attack a villager','Atak na mieszkańca'],
   move:['Walk','Marsz'],gather:['Gather','Zbieranie'],drop:['Drop or place','Odkładanie'],eat:['Eat or drink','Jedzenie lub picie'],
   rest:['Rest or settle','Odpoczynek lub zamieszkanie'],observe:['Inspect','Oględziny'],discover:['Test a pair','Próba łączenia'],
   craft:['Craft','Wytwarzanie'],build:['Start a house','Rozpoczęcie budowy'],work:['Work on a house','Praca na budowie'],

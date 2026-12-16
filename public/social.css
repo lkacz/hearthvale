@@ -85,7 +85,7 @@
 .soc-example{display:grid;grid-template-columns:106px 1fr 1.4fr;padding:9px 0;line-height:1.45;gap:6px 12px;overflow-wrap:anywhere}
 .soc-example time{color:var(--dim)}
 .soc-example span{color:var(--accent);display:flex;gap:7px;align-items:center}
-.soc-person{display:grid;grid-template-columns:1.45fr .65fr repeat(5,1fr);text-align:right;align-items:center;gap:6px;padding:8px 0}
+.soc-person{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.55fr) repeat(6,minmax(0,1fr));text-align:right;align-items:center;gap:6px;padding:8px 0;overflow-wrap:anywhere}
 .soc-person b{color:var(--accent,inherit)}
 .soc-person button{justify-content:end;text-align:right;font-size:11px;white-space:normal;overflow-wrap:anywhere;min-width:0;display:block}
 .soc-person button[aria-pressed=true],.soc-method a{color:var(--gold)}
@@ -119,7 +119,7 @@
   #socDetails{font-size:12px}
   .soc-example{grid-template-columns:94px 1fr}
   .soc-example div{grid-column:2}
-  .soc-person{grid-template-columns:1.5fr repeat(6,minmax(0,1fr));gap:4px;font-size:11px;overflow-wrap:anywhere}
+  .soc-person{grid-template-columns:1.5fr repeat(7,minmax(0,1fr));gap:4px;font-size:11px}
   .soc-person .portrait{display:none}
 }
 @media(max-width:520px){
@@ -139,7 +139,7 @@
   #socialMonitor [data-unit=perPerson]:after{content:'/ pers·h';font-size:11px}
   html[lang=pl] #socialMonitor [data-unit=perPerson]:after{content:'/ os.·h'}
   #socialMonitor [data-unit=perHour]:after{content:'/ h';font-size:11px}
-  .soc-person{grid-template-columns:1.7fr .9fr 1.15fr repeat(4,minmax(0,1fr));gap:2px}
+  .soc-person{grid-template-columns:1.65fr .8fr 1.1fr repeat(5,minmax(0,1fr));gap:2px}
   #socialMonitor .soc-person.soc-columns{font-size:10px}
 }
 @media(max-width:370px){
@@ -150,3 +150,100 @@
   #socialMonitor #socMeasure{width:calc(45% - 6px)}
 }
 html.cinema #socialMonitor{display:none}
+/* A single review surface for social totals and the two sides of each bond. */
+#socExport[hidden]+#closeSocial{margin-left:auto}
+#socViews{order:0;margin:12px var(--pad) 0;align-self:flex-start;flex:none}
+#socViews button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:30px;font-size:13px;font-weight:650;padding-inline:16px}
+#openBonds{width:100%;display:flex;align-items:center;gap:11px;padding:10px 12px;min-height:60px;height:auto;text-align:left;justify-content:flex-start;margin-block:10px}
+#openBonds small{display:block;color:#bbc8da;font-weight:500;line-height:1.45;font-size:12px}
+#openBonds svg:first-child{color:var(--gold)}
+#openBonds svg:last-child{margin-left:auto}
+#socBonds{overflow:auto;overscroll-behavior:contain;overflow-anchor:none;padding:15px var(--pad) 28px;scrollbar-gutter:stable;flex:1;min-height:0;
+  color:var(--dim);font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+#socBonds b,#socBonds h4{color:var(--cream)}
+#socBonds .plus{color:var(--mint)}
+#socBonds .minus{color:#ff998b}
+#socBonds .equal{color:#c1cada}
+#bondOverview,.bond-choice,.bond-effects,.bond-directions{display:grid;gap:10px}
+#bondOverview{grid-template-columns:repeat(4,minmax(0,1fr))}
+#bondOverview>div{background:#273246;border-radius:10px;padding:11px 14px;line-height:1.26}
+#bondOverview b{display:block;font-size:22px;letter-spacing:-.4px;margin-bottom:3px}
+#bondOverview>div:first-child b{color:var(--mint)}
+.bond-choice,.bond-directions{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bond-choice{margin-block:14px}
+.bond-choice select{display:block;width:100%;margin-top:4px;color:var(--cream)}
+#bondNow,#bondList details{border:1px solid #414f66;border-radius:12px;background:#232c3d;overflow:hidden}
+.bond-portrait,.bond-effects,.bond-witness,.bond-history,.bond-directions,.bond-other{padding:12px 15px}
+.bond-portrait,.bond-portrait>div,.bond-portrait button,.bond-other,.bond-other button,.bond-peer,.bond-meet,#bondViolence summary,.bond-history>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bond-portrait{gap:15px 25px}
+.bond-portrait>div:first-child{margin-right:auto;gap:11px}
+.bond-portrait h3{color:var(--cream);font-size:18px;line-height:1.3}
+.bond-portrait button,.bond-other button{padding:4px 9px;border-radius:7px;background:#303e54;gap:6px;color:#ebf3ff;font-weight:600}
+#socBonds button:hover,#socBonds summary:hover{background:#36465e}
+.bond-effects{background:#182230;grid-template-columns:repeat(3,minmax(0,1fr))}
+.bond-effects>div,.bond-witness>div,.bond-directions h4,.bond-directions li,.bond-risk{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.bond-effects>div{flex-wrap:wrap}
+.bond-effects>div:not(:last-child){border-right:1px solid #3c4658;padding-right:10px}
+.bond-effects b{font-size:14px;white-space:nowrap}
+#socBonds summary{cursor:pointer;list-style:none;padding:13px 15px;outline-offset:-3px}
+#socBonds summary::-webkit-details-marker{display:none}
+#socBonds summary::before{display:none}
+#socBonds details[open] summary{background:#2b384d}
+#socBonds details[open] summary>svg{transform:rotate(180deg)}
+#bondViolence summary{font-weight:600;color:var(--cream)}
+#bondViolence summary span{color:#ffab97;margin-left:auto}
+.bond-witness{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:7px 22px}
+.bond-witness b,.bond-directions b{white-space:nowrap}
+.bond-history{padding-block:6px;border-block:1px solid var(--rule)}
+.bond-history>div{gap:6px 12px;padding-block:3px}
+.bond-history span{margin-left:auto}
+#bondViolence p,#bondRule{padding:12px 15px}
+#bondRule{padding-inline:1px}
+#bondBasis{margin:0 0 12px;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+#socBonds #bondBasis summary{display:flex;justify-content:space-between;align-items:center;color:#c4d6ef;gap:8px;font-weight:600;padding:8px 12px}
+#bondBasis p{margin:8px 12px}
+#bondBasis div{display:flex;gap:6px 16px;flex-wrap:wrap;margin:10px 12px}
+#bondBasis a{color:var(--gold);text-underline-offset:3px}
+#bondList{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#bondList summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.48fr) 16px;align-items:center;gap:14px}
+.bond-peer{flex-wrap:nowrap;gap:11px}
+.bond-peer b{font-size:15px}
+.bond-tag{display:inline-block;font-size:11px;line-height:1.45;margin-left:4px;padding:1px 5px;color:var(--mint);background:#82e1b415;border-radius:5px}
+.bond-peer small{display:block;font-size:12px}
+.bond-score{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) 39px;align-items:center;gap:6px;font-size:12px;line-height:1.7}
+.bond-score span{color:#d8e2f2}
+.bond-score b{color:inherit!important;text-align:right;font-size:13px}
+.bond-score i{display:block;position:relative;height:6px;border-radius:3px;background:#101826}
+.bond-score i>i{background:currentColor;position:absolute;top:0}
+.bond-score>i:after{content:'';position:absolute;left:50%;width:1px;top:-3px;bottom:-3px;background:#a7b3c9}
+.bond-meet{padding:9px 15px;gap:4px 18px;font-size:12px}
+.bond-directions{padding-block:4px 10px}
+.bond-directions>div{padding:12px;background:#182230;border-radius:8px;display:flex;flex-direction:column}
+.bond-directions h4{font-size:14px}
+.bond-directions ul{margin:8px 0;padding:0;list-style:none}
+.bond-directions li{padding-block:3px}
+.bond-directions p{padding-block:10px}
+.bond-risk{margin-top:auto;border-top:1px solid var(--rule);padding-top:8px}
+.bond-other{padding-top:0;font-size:12px;justify-content:space-between}
+.bond-other>span{flex:1 1 190px}
+@media(max-width:680px){
+  #socBonds{scrollbar-gutter:auto;font-size:12px}
+  #bondOverview{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #bondOverview>div{padding:9px 10px}
+  .bond-effects>div{flex-direction:column;justify-content:space-between;gap:3px}
+  .bond-effects b{font-size:12px}
+  .bond-portrait{gap:10px}
+  .bond-portrait>div:first-child{width:100%}
+  .bond-portrait,.bond-effects,.bond-witness,.bond-history,.bond-directions,.bond-other,#socBonds summary,.bond-meet{padding-inline:10px}
+  .bond-directions{grid-template-columns:minmax(0,1fr)}
+  #bondList summary{grid-template-columns:1fr 16px;gap:7px}
+  .bond-bars{grid-area:2/1/3/3}
+  .bond-meet{gap:4px 9px}
+}
+@media(max-width:520px){
+  #socViews{align-self:stretch;margin-top:8px}
+  #socViews button{flex:1;padding-inline:4px}
+  #socBonds{padding-top:9px}
+  #bondViolence summary span{order:1;margin-left:0}
+  #bondViolence summary>svg{margin-left:auto}
+}

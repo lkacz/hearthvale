@@ -1,4 +1,5 @@
 import {roster} from './roster.js'
+import {readSave,writeSave} from './local-save.js'
 import {createWorld,addAgent,removeAgent,step,clock,promptFor} from './sim.js'
 import {setAvatarStyle,is3DStyle} from './appearance.js'
 import {avatarSetting,bindAvatarSetting,avatarStudio} from './avatar-view.js'
@@ -44,7 +45,7 @@ const pairable=location.origin===currentSite
 const hasController=!browserDemo || pairable
 const saveKey='hearthvale.v1'
 let saved,saveError=false
-try {saved=JSON.parse(localStorage.getItem(saveKey))} catch {}
+try {saved=readSave(localStorage.getItem(saveKey))} catch {}
 let w=saved?.world || createWorld()
 if(w.parameters)setParameters(w,w.parameters)
 step(w,0)
@@ -59,7 +60,7 @@ let prevPanelTime=-1,sound=null
 let updateThoughts=null
 sample(w)
 function persist(world){
-  try {localStorage.setItem(saveKey,JSON.stringify({world,options,paused}))}
+  try {writeSave(localStorage,saveKey,{world,options,paused})}
   catch {
     if(!saveError) toast('Could not save in this browser. Export from World settings.',5500)
     saveError=true
@@ -227,9 +228,9 @@ function confirmRemoval(a){
   }
 }
 $('content').addEventListener('click',e=>{
-  if(e.target.closest('#openSocial')){
+  if(e.target.closest('#openSocial,#openBonds')){
     tuning.close()
-    social.open()
+    social.open(e.target.closest('#openBonds')?selected:undefined)
     return
   }
   if(e.target.closest('#inspectAvatar'))return avatarStudio(w,selected,options,save,showDialog)
@@ -487,8 +488,8 @@ $('modal').onclick=e=>{if(e.target===$('modal'))$('modal').close()}
 $('journal').onclick=$('expandLog').onclick=()=>{
   showDialog('Village log',`<div class="body">
     <label class="split">Recent events<select id="type">
-      <option value="all">All events</option><option value="say offer trade gift share teach theft">Social</option>
-      <option value="theft">Thefts</option>
+      <option value="all">All events</option><option value="say offer trade gift share teach theft assault">Social</option>
+      <option value="theft">Thefts</option><option value="assault">Interpersonal violence</option>
       <option value="proposal vote ruling violation ration reward sanction review">Constitution</option>
       <option value="build work house home">Housing</option><option value="publish read">Library</option>
       <option value="gather eat drop store withdraw">Resources</option><option value="store withdraw">Storage</option><option value="invent craft teach discover">Tools &amp; crafting</option>

@@ -7,11 +7,12 @@ import * as world from './pl-world.js'
 import * as economy from './pl-economy.js'
 import * as routines from './pl-routines.js'
 import * as demo from './pl-demo.js'
+import * as bonds from './pl-bonds.js'
 
 // The English UI is the source catalogue. Exact strings take priority over
 // parameterised messages. Only translate presentation strings, never data
 // fields used as action names, enum values, selectors or storage keys.
-const catalogs=[demo,routines,economy,civic,tools,people,world,core]
+const catalogs=[bonds,demo,routines,economy,civic,tools,people,world,core]
 let messages,patterns
 const cache=new Map()
 function render(source){

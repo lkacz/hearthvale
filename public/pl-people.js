@@ -621,7 +621,7 @@ export const patterns=[
   [/^([+-]?\d+)\.(\d+)$/,'$1,$2'],
   [/^(\d+(?:,\d{3})+) px$/,(_,n)=>n.replaceAll(',','\u00a0')+' px'],
   [/^Discovery failed\. (.+)$/,(_,what)=>'Nieudana próba. '+t(what)],
-  [/^(collect|gather|eat|drop|trade|say|offer|gift|give|theft|craft|read|publish|accept|steal|share|teach|discover|fight|flee|guard|build|work|store|withdraw|move|explore) (\w+)$/,(_,act,k)=>t(act)+' · '+t(k)],
+  [/^(collect|gather|eat|drop|trade|say|offer|gift|give|theft|craft|read|publish|accept|steal|share|teach|discover|fight|assault|flee|guard|build|work|store|withdraw|move|explore) (\w+)$/,(_,act,k)=>t(act)+' · '+t(k)],
   [/^(Cottage|Chest|Storage|Resource|Peer|Beast|Villager|Threat|Place|Plot|Area|Creature|Wildlife|Terrain|Ballot) ([\w,-]+)$/,(_,kind,id)=>t(kind)+' '+id],
   [/^(\d+) (\w+)(?:, \d+ \w+)+$/,s=>goods(s)],
   [/^I reached a new distance of (\d+) px from the village well\. Exploration bonus$/,'Mój nowy rekord odległości od studni wynosi $1 px. Premia za odkrywanie okolicy'],

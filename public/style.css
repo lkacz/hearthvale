@@ -140,10 +140,10 @@ aside{flex:0 0 var(--rail);min-width:0;display:flex;flex-direction:column;positi
 .person .description{display:grid;gap:3px;flex:1;min-width:0}
 .person .description strong{font-size:15px;font-weight:680;display:flex;align-items:center;gap:5px}
 .person .description small{font-size:12.5px;color:var(--muted);font-weight:450;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.person[data-condition=dying] small,.person[data-condition=robbed] small,.crisis.dying b{color:var(--red)}
+.person:is([data-condition=dying],[data-condition=robbed],[data-condition=attacked]) small,.crisis:is(.dying,.attacked) b{color:var(--red)}
 .person[data-condition=shocked] small,.crisis.shocked b{color:var(--gold)}
 .crisis{display:grid;gap:3px;margin-top:12px;padding:10px 12px;border:1px solid #ffce723d;border-radius:9px;background:#ffce720a;font-size:13px;font-variant-numeric:tabular-nums}
-.crisis.dying{border-color:#fc917f45;background:#fc917f0d}
+.crisis.dying,.crisis.attacked{border-color:#fc917f45;background:#fc917f0d}
 .crisis span{font-size:12.5px;line-height:1.45;color:#d4dcec}
 .person .power{display:grid;justify-items:end;gap:5px;font-weight:650;font-size:13px}
 .power>span{display:flex;align-items:center;gap:4px}

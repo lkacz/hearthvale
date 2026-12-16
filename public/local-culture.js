@@ -5,7 +5,7 @@ const activities={
   publish:'writing',give:'giving',steal:'stealing',offer:'offering trades',
   accept:'accepting trades',decline:'declining trades',say:'talking',share:'sharing',
   invent:'inventing tools',teach:'teaching',use:'using tools',guard:'standing guard',
-  flee:'fleeing',fight:'fighting',craft:'crafting',discover:'mixing',drop:'dropping items',
+  flee:'fleeing',fight:'fighting',assault:'attacking villagers',craft:'crafting',discover:'mixing',drop:'dropping items',
   store:'storing goods',withdraw:'withdrawing goods',build:'building',work:'construction work',
   observe:'observing',vote:'voting',propose:'proposing rules',require:'proposing duties',
   nominate:'nominating',repeal:'seeking repeal'

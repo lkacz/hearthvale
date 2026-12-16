@@ -109,7 +109,7 @@ export function profileFor(w,a) {
 // repeated messages never erases a theft.
 export function relationship(a,id) {
   const t=a.ties[id]
-  if(t?.lost)return 'unsafe'
+  if(t?.lost || t?.attacked)return 'unsafe'
   if(t && (t.gifts>0 || t.trades>0 || t.talks>=3))return 'familiar'
   return 'unfamiliar'
 }

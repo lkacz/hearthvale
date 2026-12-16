@@ -192,7 +192,7 @@ async function approve(){
   try{
     const {id,format,parallel,fast,nightReview,habits}=await request('start',settings)
     if(current!==approval){request('stop',{id}).catch(()=>{});return}
-    const session=run={id,limit:settings.limit,parallel,sent:0,pending:0,count:node('p','')}
+    const session=run={id,format,limit:settings.limit,parallel,sent:0,pending:0,count:node('p','')}
     session.send=dispatchTurns(id,true,({seq,index},result,error)=>{
       if(run!==session)return
       session.pending--
@@ -219,7 +219,7 @@ function updateCount(){
 function batch(seq,turns){
   if(!run || !Array.isArray(turns) || !turns.length || run.pending+turns.length>run.parallel ||
     run.sent+turns.length>run.limit)return closeLink()
-  if(!turns.every(validVillageTurn))return closeLink(
+  if(!turns.every(turn=>validVillageTurn(turn,run.format)))return closeLink(
     t('Unexpected village data. Update the helper and restart it.',
       'Nieoczekiwane dane wioski. Zaktualizuj i uruchom ponownie łącznik.'),'shape')
   run.sent+=turns.length

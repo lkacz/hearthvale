@@ -44,6 +44,7 @@ export function socialReference(w,lang){
   const attention=parameter(w,'attention')
   const horizon=parameter(w,'demoHorizon')
   const social=parameter(w,'demoTrust')+'%'
+  const setting=k=>formula(String(parameter(w,k)))
   const codex=w.decisionMode==='codex'
   const names=list=>list.join(', ')
 
@@ -215,12 +216,26 @@ export function socialReference(w,lang){
     'The demo uses '+social+' of the opinion score for personal choices, capped at ±100. O openness, A agreeableness, E extraversion, N neuroticism.',
     'Przy osobistych wyborach demo używa '+social+' oceny z ograniczeniem do ±100. O oznacza otwartość, A ugodowość, E ekstrawersję, N neurotyczność.')
   row('Opinion','Opinia',
-    'Each direction is scored separately across lives. Add contributions and round to −100…+100. The formulas use raw traits from 0 to 100. The two strongest reasons accompany a personal opinion.',
-    'Każdy kierunek relacji jest oceniany osobno przez kolejne życia. Suma po zaokrągleniu mieści się w zakresie −100…+100. Wzory używają cech od 0 do 100. Opinii towarzyszą dwie najsilniejsze przyczyny.')
+    'Separate scores persist across lives. Cap positive memories at 100, apply the breach of trust, then subtract losses and round to −100…+100. Traits here run from 0 to 100. The discovery view gives the two strongest reasons.',
+    'Każda osoba ma własną ocenę, również po odrodzeniu. Dodaj dobre wrażenia do 100, uwzględnij utratę zaufania, odejmij straty i zaokrąglij do −100…+100. Cechy mają tu skalę 0–100. Mieszkaniec w trybie odkrywania widzi dwie główne przyczyny.')
+  row('In person','Spotkanie bezpośrednie',
+    'Once per second, count the start of mutual visual contact within 68 px. Only active residents with energy qualify. Waiting for a decision cannot split one visit into two. After n encounters add 18 × (1 − 0.82ⁿ) × '+setting('meetingGain')+'%.',
+    'Co sekundę sprawdzamy początek wzajemnego kontaktu wzrokowego do 68 px. Liczą się aktywne osoby z energią. Oczekiwanie na decyzję nie dzieli wizyty na dwie. Po n spotkaniach dolicz 18 × (1 − 0,82ⁿ) × '+setting('meetingGain')+'%.')
+  row('First impressions','Pierwsze wrażenia',
+    'Similarity S = 100 minus the mean absolute difference across five traits, rounded at each meeting. Meeting i, starting at 1, adds 6 × (S / 100) × 0.5ⁱ × '+setting('similarityGain')+'%. Later trait edits affect future samples.',
+    'Podobieństwo S to 100 minus średnia bezwzględna różnica pięciu cech, po zaokrągleniu. Spotkanie i od 1 daje 6 × (S / 100) × 0,5ⁱ × '+setting('similarityGain')+'%. Edycja cech zmieni kolejne pomiary.')
+  row('Exchange weights','Wagi wymiany',
+    'Multiply trade and gift values below by '+setting('exchangeGain')+'% and explicit refusal by '+setting('refusalLoss')+'%. Withdrawing an offer or letting it expire is neutral.',
+    'Pomnóż poniższe wartości dotyczące handlu i darów przez '+setting('exchangeGain')+'%, a odmowy przez '+setting('refusalLoss')+'%. Wycofanie i wygaśnięcie oferty są neutralne.')
+  row('Broken trust','Naruszone zaufanie',
+    'The victim discounts positive impressions by '+setting('grievance')+'% after a theft or attack. A later trade, gift received, knowledge shared with the victim, joint build or protection can restore trust. The original memory still counts.',
+    'Po kradzieży lub ataku ofiara zmniejsza wagę dobrych wrażeń o '+setting('grievance')+'%. Zaufanie może przywrócić późniejsza wymiana, otrzymany dar, uzyskana wiedza, wspólna budowa lub realna ochrona. Pierwotna krzywda nadal się liczy.')
   row('Repeated events','Powtarzane zdarzenia',
     'Each type multiplies its first contribution by 1 + min(1, log₂(count) / 3). The multiplier reaches 2 after eight events and stops growing.',
     'Wpływ każdego rodzaju zdarzeń to wartość pierwszego zdarzenia razy 1 + min(1, log₂(liczba) / 3). Po ośmiu zdarzeniach mnożnik osiąga 2 i dalej nie rośnie.')
   for(const [en,polish,s] of [
+    ['Attacked by them','Atak na mnie','−68 − 0.25N'],
+    ['Saw them attack another','Widok ataku tej osoby na kogoś','−4 − 0.12A'],
     ['Robbed by them','Kradzież na moją szkodę','−48 − 0.30N'],
     ['Gift received','Otrzymany dar','18 + 0.17A'],
     ['Gift given','Przekazany dar','3 + 0.04A'],
@@ -244,6 +259,42 @@ export function socialReference(w,lang){
   row('Contact','Kontakt',
     'Giving and accepting trades can approach within 85 px automatically. Theft requires clear sight within 85 px, energy and pack space. The owner recognizes the thief.',
     'Przekazanie daru i przyjęcie wymiany mogą automatycznie zbliżyć do 85 px. Kradzież wymaga widoczności do 85 px, energii i miejsca w plecaku. Właściciel rozpoznaje sprawcę.')
+
+  group('Friends, circles & effort','Przyjaciele, paczki i wysiłek')
+  row('Mutual friendship','Wzajemna przyjaźń',
+    'Rechecked each second. Requires both scores ≥ '+setting('friendship')+', a meeting and at least one positive exchange or shared achievement. Harm blocks the tie until repaired. Mutual first choices are best friends. Ties use the other person’s score, then ID.',
+    'Co sekundę sprawdzamy obie oceny ≥ '+setting('friendship')+', spotkanie i przynajmniej jedną pozytywną wymianę lub wspólne osiągnięcie. Po krzywdzie trzeba naprawić relację. Wzajemny pierwszy wybór oznacza najlepszych przyjaciół. Remisy rozstrzyga ocena drugiej osoby, potem identyfikator.')
+  row('Circles','Paczki',
+    'Groups of 3–5 form automatically when everyone is friends with everyone else. Start with the strongest mutual ties, ranking by the lower score then the sum. One circle per person.',
+    'Paczki 3–5 osób tworzą się automatycznie, gdy wszyscy przyjaźnią się ze sobą. Najpierw łączymy najsilniejsze pary według niższej oceny, potem sumy. Każdy może należeć do jednej paczki.')
+  row('Being together','Wspólne przebywanie',
+    'One or more friends nearby give +'+setting('friendEnergy')+' energy/s and +'+setting('friendJoy')+' pleasure while together. No stacking or revival. In the demo a visible friend adds 0.9 to approaching, loneliness adds 0.7.',
+    'Przy co najmniej jednym przyjacielu zyskujesz +'+setting('friendEnergy')+' energii/s i +'+setting('friendJoy')+' przyjemności. Premia się nie mnoży i nie podnosi po zapaści. W demie widok przyjaciela dodaje 0,9 do oceny podejścia, samotność dodaje 0,7.')
+  row('Social isolation','Osamotnienie',
+    'After '+setting('lonelinessDelay')+' s alone lose '+setting('solitudeCost')+' × (0.5 + E / 100) energy/s. Starts no earlier than the first sample. Any direct contact resets the timer.',
+    'Po '+setting('lonelinessDelay')+' s bez towarzystwa ubywa '+setting('solitudeCost')+' × (0,5 + E / 100) energii/s. Najwcześniej od pierwszego pomiaru. Każde bezpośrednie spotkanie zeruje licznik.')
+  row('Travel and building','Marsz i budowa',
+    'Save '+setting('groupSaving')+'% of walking or labor cost with at least one active neighbor within 68 px moving within 45° of your direction or working on the same house. Ordinary drain continues.',
+    'Oszczędzasz '+setting('groupSaving')+'% kosztu marszu lub pracy przy co najmniej jednej aktywnej osobie do 68 px, która idzie w podobnym kierunku (do 45°) lub buduje ten sam dom. Stały koszt życia pozostaje.')
+
+  group('Conflict & witnesses','Konflikt i świadkowie')
+  row('Interpersonal aggression','Agresja między mieszkańcami',
+    'Both must be active and within 75 px. The initiator must see the other person. Cost '+setting('assaultCost')+' energy, up to '+setting('assaultDamage')+' HP lost, cooldown '+setting('assaultCooldown')+' s. At 0% aggression the action is disabled. Constitution rules still apply.',
+    'Obie osoby muszą być aktywne i w odległości do 75 px. Sprawca musi widzieć drugą osobę. Koszt '+setting('assaultCost')+' energii, strata do '+setting('assaultDamage')+' PZ, przerwa '+setting('assaultCooldown')+' s. Przy agresji 0% czynność jest wyłączona. Obowiązują zasady konstytucji.')
+  row('Demo tendency R','Skłonność w demie R',
+    'Scale traits to 0–1. A = agreeableness, C = conscientiousness, N = neuroticism. D = dislike, L = liking, each 0–1 after the opinion slider. X = exposure. Limit R to 0–1. It is a preference, not a probability.',
+    'Cechy w skali 0–1. A to ugodowość, C sumienność, N neurotyczność. D to niechęć, L sympatia, obie 0–1 po zmianie wagi opinii. X to ekspozycja. Ogranicz R do 0–1. To skłonność, a nie prawdopodobieństwo.')
+  row('Tendency formula','Wzór skłonności',formula('R = (D × (0.12 + 0.52 × (1 − A) + 0.19 × (1 − C) + 0.12N) + X × (0.13 + 0.14 × (1 − A))) × (1 − 0.85L)'))
+  row('Choice','Wybór',
+    'If R and aggression are positive, the discovery demo starts at 2 + 1.6 × ln(R × '+setting('aggression')+'%) − alarm. Memory, laws and competing actions affect selection. Codex receives personal observations and makes its own decision.',
+    'Gdy R i agresja są dodatnie, wyjściowa ocena w demie odkrywczym to 2 + 1,6 × ln(R × '+setting('aggression')+'%) − alarm. Liczą się też pamięć, prawa i inne możliwości. Codex dostaje osobiste obserwacje i sam podejmuje decyzję.')
+  row('Witness exposure X','Ekspozycja świadka X',
+    'An active witness must see both people. Each incident adds 0.35 × '+setting('witnessInfluence')+'%, falling linearly to zero in 120 s. Cap at 1. Only the last ten conflicts in the current life contribute.',
+    'Aktywny świadek musi widzieć obie osoby. Każde zdarzenie dodaje 0,35 × '+setting('witnessInfluence')+'% i wygasa liniowo przez 120 s. Limit 1. Liczy się do dziesięciu ostatnich konfliktów w bieżącym życiu.')
+  row('Witness response F','Reakcja świadka F',formula('F = 3 + 6A + 5N + 7L − 15 × (1 − A) × D'))
+  row('What the witness feels','Uczucia świadka',
+    'Use the opinion of the victim at that moment. Positive F adds distress, negative F gives up to 6 pleasure per event. Fades in 40 s. Scale by '+setting('witnessMood')+'%, capped at 30 distress and 8 pleasure. These are game hypotheses.',
+    'Liczy się opinia o ofierze w chwili zdarzenia. Dodatnie F daje cierpienie, ujemne do 6 przyjemności na zdarzenie. Wygasanie przez 40 s. Po przemnożeniu przez '+setting('witnessMood')+'% limity wynoszą 30 cierpienia i 8 przyjemności. To hipotezy przyjęte w grze.')
 
   group('Constitution & voting','Konstytucja i głosowania')
   row('In force now','Obecnie',

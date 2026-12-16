@@ -1,6 +1,7 @@
 import {decisionParameters,actionParameters} from './decision-parameters.js'
 import {moodParameters} from './mood-parameters.js'
 import {physicalParameters} from './physical-parameters.js'
+import {bondParameters,conflictParameters} from './bond-parameters.js'
 
 // Per-village coefficients. Missing keys retain the original physics, including
 // worlds saved before the controls were introduced. A zero is a valid override.
@@ -27,7 +28,8 @@ export const parameters=Object.freeze({
   nightGrowth:range(50,0,300,5),
   wildlife:range(100,0,300,5),
   web:range(3,0,25),
-  ...decisionParameters,...actionParameters,...moodParameters,...physicalParameters
+  ...decisionParameters,...actionParameters,...moodParameters,...physicalParameters,
+  ...bondParameters,...conflictParameters
 })
 export function parameter(w,key){
   const rule=parameters[key]

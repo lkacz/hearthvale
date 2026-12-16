@@ -12,7 +12,7 @@ export const reactionsByKind={
   missed:['extraversion',-1,-7,14,'Finding a depleted source','Zastanie pustego źródła'],
   blocked:['openness',-1,-9,16,'An unsuccessful experiment','Nieudany eksperyment'],
   setback:['conscientiousness',-1,-9,16,'Failed gathering or breaking a rule','Nieudane zbiory lub złamanie prawa'],
-  conflict:['agreeableness',-1,-11,28,'Stealing from someone','Kradzież u innej osoby'],
+  conflict:['agreeableness',-1,-11,28,'Stealing or attacking','Kradzież lub atak na kogoś'],
   wary:['neuroticism',-1,-9,15,'Uneasy conversation','Niepokój podczas rozmowy'],
   alarm:['neuroticism',-2,-14,22,'Exposure to danger','Kontakt z zagrożeniem'],
   refusal:['neuroticism',-1,-9,15,'An offer turned down','Odrzucenie oferty'],

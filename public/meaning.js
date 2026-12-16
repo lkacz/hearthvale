@@ -9,7 +9,7 @@ const begin=(day,a)=>({day,startLife:a.lives,experiences:{}})
 const clean=(value,n)=>typeof value==='string'?Array.from(value.replace(/[\s\p{Cc}\p{Bidi_Control}]+/gu,' ').trim())
   .slice(0,n).join('').replace(/\p{Cs}/gu,'').trimEnd():''
 const receiving={
-  theft:'robbed',gift:'received',trade:'trade',say:'heard',share:'learned',
+  assault:'attacked',sawAssault:'witnessedAttack',theft:'robbed',gift:'received',trade:'trade',say:'heard',share:'learned',
   teach:'learned',guard:'protected',danger:'guard',offer:'offer',publish:'reply'
 }
 
@@ -59,7 +59,7 @@ export function heardEvent(w,listener,kind,text,speaker){
 // A long day of harvesting shouldn't crowd a single encounter or decision
 // off the page. Balance domains and show the actual events in time order.
 const domains=[
-  ['death','shock','distress','relief','respawn','danger','flee','fight'],
+  ['death','shock','distress','relief','respawn','danger','flee','fight','attacked','witnessedAttack','assault'],
   ['robbed','received','theft','protected','trade','gift','guard','offer'],
   ['house','build','work','invent','craft'],
   ['learned','discover','teach','share','read','insight'],

@@ -5,6 +5,7 @@ import {t} from './i18n.js'
 import {language} from './language.js'
 import {clock} from './sim.js'
 import {groups,socialGroups,socialStats,socialPeriod,socialExamples,socialCSV,HOUR,EXAMPLES} from './social.js'
+import {bondsShell,paintBonds} from './bond-view.js'
 
 const local=(en,pl)=>language()==='pl'?pl:en
 const label=key=>local(...labels[key])
@@ -15,6 +16,9 @@ const labels={
   publicStore:['Public deposits','Dokładanie do wspólnych zapasów'],guard:['Guarding someone else','Ochrona innej osoby'],
   teach:['Tools taught','Nauka narzędzi'],lesson:['Recipes taught','Nauka receptur'],tip:['Resource or danger reports','Wieści o zasobach lub zagrożeniach'],
   trade:['Completed trades','Zakończone wymiany'],house:['Jointly built cottages','Wspólnie ukończone domy'],
+  assault:['Attacks on residents','Ataki na mieszkańców'],attacked:['Attacks suffered','Doznane ataki'],
+  lostHP:['Health lost to attacks by residents','Utracone punkty zdrowia wskutek ataków mieszkańców'],
+  witnesses:['Times an attack was witnessed','Suma świadków ataków'],
   theft:['Items stolen','Kradzieże'],say:['Direct messages','Wiadomości bezpośrednie'],broadcast:['Broadcasts heard','Usłyszane ogłoszenia'],
   offer:['Offers made','Złożone oferty'],decline:['Offers declined','Odmowy wymiany'],withdrawOffer:['Offers withdrawn','Wycofane oferty'],
   book:['Books published','Wydane książki'],post:['Library posts','Wpisy w bibliotece'],reply:['Comments','Komentarze'],
@@ -82,7 +86,7 @@ function breakdown(r,group){
         count:n,perHour:r.hours?n/r.hours:null,perPerson:r.personHours?n/r.personHours:null,share:r.all.count?n/r.all.count*100:null
       })}</div>`
     }).join('')
-    const extra={pro:['emergency','fed','learned','blocks','savedHP'],anti:['lastFood'],coop:['builders'],other:[]}[g]
+    const extra={pro:['emergency','fed','learned','blocks','savedHP'],anti:['lastFood','lostHP','witnesses'],coop:['builders'],other:[]}[g]
     return `<div class="soc-box" data-group="${g}"><h4>${dot(g)}${label(g)} · ${num(r[g].count)}</h4>${entries}
       ${extra.length?`<div class="soc-effects">${extra.map(key=>`<div>${label(key)} <b>${num(r.effects[key]||0)}</b></div>`).join('')}</div>`:''}</div>`
   }).join('')
@@ -93,9 +97,10 @@ function exampleRows(w,row,group){
   const goods=key=>key?.startsWith('recipe:')?local('Recipe','Receptura')+' · '+esc(t(key.slice(7))):esc(t(key))
   const list=events.map(e=>{
     const names=(e.others||[]).map(name).join(', ')+(e.more?' +'+e.more:'')
-    const verb=e.key==='theft'?local(' stole from ',' okrada '):
+    const verb=e.key==='assault'?local(' attacked ',' atakuje '):e.key==='theft'?local(' stole from ',' okrada '):
       e.key==='house'?' + ':e.key==='trade'?' ↔ ':e.key==='read'?' ← ':' → '
-    const detail=e.item?goods(e.item)+(e.want?' ↔ '+goods(e.want):''):
+    const detail=e.key==='assault'?local('Health lost','Utrata PZ')+' · '+num(e.damage)+' · '+local('Witnesses','Świadkowie')+' · '+num(e.witnesses):
+      e.item?goods(e.item)+(e.want?' ↔ '+goods(e.want):''):
       e.site?esc(e.site):e.listeners?local('Listeners','Słuchacze')+' · '+e.listeners:''
     return `<div class="soc-example" data-group="${e.group}"><time>${time(e.at)}</time>
       <span>${dot(e.group)}${label(e.key)}</span><div><b>${name(e.id)}${names?verb+names:''}</b>${detail?' · '+detail:''}</div></div>`
@@ -109,19 +114,19 @@ function residentRows(w,sort){
   const s=w.social
   const rows=w.agents.map(a=>({a,p:s.people[a.id]||{}}))
   rows.sort((a,b)=>(b.p[sort]||0)-(a.p[sort]||0)||a.a.id-b.a.id)
-  const short={life:'h',pro:local('Help','Pomoc'),coop:local('Coop','Wsp.'),anti:local('Theft','Kradz.'),other:local('Other','Inne'),robbed:local('Lost','Straty')}
-  const headings=['life',...groups,'robbed'].map(k=>{
+  const short={life:'h',pro:local('Help','Pomoc'),coop:local('Coop','Wsp.'),anti:local('Harm','Szk.'),other:local('Other','Inne'),robbed:local('Lost','Straty'),attacked:local('Hit','Ataki')}
+  const headings=['life',...groups,'robbed','attacked'].map(k=>{
     const title=k==='life'?'h':k==='robbed'?local('Robbed','Okradziony'):label(k)
     return `<button data-order="${k}" title="${title}" aria-label="${title}" aria-pressed="${k===sort}">
       <span>${title}</span><span>${short[k]}</span></button>`
   }).join('')
   return `<p>${local('All residents since','Wszyscy mieszkańcy od')} ${time(s.total.from)}. ${local(
-    'Counted for the actor, and for each partner in a trade or joint build. Hours count time alive. The last column counts items taken from this resident. Select a column to sort.',
-    'Liczymy działania wykonawcy. Przy handlu i wspólnej budowie uwzględniamy każdego uczestnika. Godziny obejmują czas życia, ostatnia kolumna pokazuje straty wskutek kradzieży. Kliknij nagłówek, aby posortować.')}</p>
+    'Hours count time alive. A trade or joint build counts for each partner. The final two columns show items stolen from this resident and attacks suffered. Select a column to sort.',
+    'Godziny obejmują czas życia. Handel i wspólną budowę liczymy każdemu uczestnikowi. Dwie ostatnie kolumny pokazują liczbę skradzionych tej osobie rzeczy i doznanych ataków. Kliknij nagłówek, aby posortować.')}</p>
     <div class="soc-person soc-columns"><span>${local('Resident','Mieszkaniec')}</span>
     ${headings}</div>
     ${rows.map(({a,p})=>`<div class="soc-person"><span>${face(a.id,24)}${esc(a.name)}${a.departed?local(' (left)',' (poza wsią)'):''}</span>
-      <span>${num((p.life||0)/HOUR)}</span>${[...groups,'robbed'].map(k=>`<b data-group="${k}">${num(p[k]||0)}</b>`).join('')}</div>`).join('')}`
+      <span>${num((p.life||0)/HOUR)}</span>${[...groups,'robbed','attacked'].map(k=>`<b data-group="${k}">${num(p[k]||0)}</b>`).join('')}</div>`).join('')}`
 }
 
 function method(s){
@@ -130,7 +135,7 @@ function method(s){
     ['Jak czytać liczby','Od '+time(s.total.from)+' liczymy każde wykonane działanie społeczne jeden raz, także gdy dociera do grupy. Cztery rozłączne kategorie składają się na wszystkie zarejestrowane interakcje. Oceniany jest rodzaj czynności, bez przypisywania motywów czy cech charakteru. Nagrody i nakazy mogą mieć wpływ na decyzje.'],
     ['Prospołeczne','Pomoc lub dzielenie się. Dar po dostarczeniu, odłożenie przedmiotu dla wszystkich, uczta dająca energię innej osobie, rozpoczęcie ochrony sąsiada, nauka narzędzia lub receptury i przekazanie informacji o zasobach lub zagrożeniach. Nie zakładamy, że ktoś wykorzysta dar lub wskazówkę.'],
     ['Współpraca','Wymiana, przy której obie strony przekazały dobra lub wiedzę, albo ukończenie domu dzięki co najmniej dwóm osobom. Liczymy materiały założyciela i faktycznie wykonaną pracę. Współpracę pokazujemy oddzielnie od jednostronnej pomocy.'],
-    ['Antyspołeczne','Kradzież, czyli potwierdzona utrata przedmiotu odebranego przez innego mieszkańca bez zgody. To wąska miara szkody. Odmowa, sprzeciw w głosowaniu, naruszenie prawa i obrona przed zwierzęciem nie wystarczą. Zera nie należy interpretować jako braku konfliktów.'],
+    ['Antyspołeczne','Kradzież przedmiotu lub dokonany atak na innego mieszkańca. Atak liczymy raz, nawet przy wyłączonych obrażeniach. Oddzielnie sumujemy utracone punkty zdrowia i liczbę świadków każdego ataku. Ta sama osoba może widzieć kilka ataków. Do tej kategorii nie wliczamy odmowy, sprzeciwu w głosowaniu, naruszenia prawa ani walki ze zwierzęciem.'],
     ['Pozostałe','Wiadomości z odbiorcą, oferty, ich odrzucanie i wycofywanie, publikacje, komentarze, pierwsza lektura tekstu innego mieszkańca, wnioski i samodzielnie oddane głosy. Nie oceniamy tonu, prawdziwości ani pocieszania na podstawie słów. Pomijamy próby bez skutku, same obserwacje, automatyczny głos autora, kary, szok i działania obserwatora.'],
     ['Częstość i udział','Godzina na zegarze wioski trwa 20 sekund symulacji. Wioska / h to liczba zdarzeń podzielona przez obserwowane godziny. Na osobogodzinę dzielimy ją przez sumę czasu życia mieszkańców w tym okresie. Dziesięć osób przez pół godziny daje 5 osobogodzin. Wliczamy żyjących czekających na decyzję, pomijamy przerwy między życiami i po odejściu. Pauza zatrzymuje pomiar.'],
     ['Granice pomiaru','Udział to procent wszystkich interakcji z wybranego okresu, również po wybraniu jednej kategorii. Kreska oznacza brak mianownika. Bieżące przedziały są niepełne, więc ich częstości mogą się szybko zmieniać. Godziny liczymy od pełnej godziny, dni od północy. Wykres pokazuje ostatnie 24 godziny zegarowe lub do 31 dni, łącznie z bieżącym przedziałem.'],
@@ -139,7 +144,7 @@ function method(s){
     ['How to read the numbers','From '+time(s.total.from)+' each completed social act counts once, even if addressed to a group. Four mutually exclusive categories make up all recorded interactions. These are behavioural proxies. Incentives and laws may influence actions. We cannot infer motives or character.'],
     ['Prosocial','Helping and sharing. Delivered gifts, public deposits, feasts that restore someone else’s energy, starting to guard a peer, teaching a tool or recipe and delivering resource or danger reports. Receiving an item or a tip does not guarantee its use.'],
     ['Cooperation','Completed exchanges of goods or knowledge and completed cottages with at least two contributors. Providing the materials and doing actual work both qualify. Joint acts are reported separately from one-way help.'],
-    ['Antisocial','A confirmed theft takes an item from a peer without consent. This is a narrow measure of harm. Declining a trade, dissent, breaking a rule or fighting wildlife alone do not qualify. Zero thefts does not imply a lack of conflict.'],
+    ['Antisocial','Taking an item without consent or attacking another resident. Each completed attack counts once, even with damage disabled. Health lost and the number of witnesses at each attack are separate totals. One person can witness several attacks. Declining a trade, dissent, breaking a rule or fighting wildlife alone do not qualify.'],
     ['Other','Messages with listeners, offers, declines, cancellations, publications, comments, first reads of a peer’s writing, proposals and explicit votes. We do not infer tone, truthfulness or comforting from text. Failed attempts, mere observation, automatic author votes, penalties, shock and observer actions are excluded.'],
     ['Rates and shares','A village hour lasts 20 simulated seconds. Divide the number of events by observed hours for the village rate, or by the combined living time of residents for the person-hour rate. Ten people for half an hour give 5 person-hours. Living residents waiting for decisions count. Gaps between lives and time after departure do not. Pausing stops the clock.'],
     ['Measurement limits','Shares use all interactions in the selected interval, even when filtering a category. A dash means no denominator. Rates may fluctuate in incomplete intervals. Hours begin on the hour and days at midnight. The chart shows up to 24 clock hours or 31 days, including the current interval.'],
@@ -197,12 +202,13 @@ function comparison(rows,daily,group){
 export function socialMonitor(getWorld,paused){
   const box=$('socialMonitor')
   let period='total',group='all',measure='count',panel='actions',order='pro',daily=false
+  let bonds=false,resident,filter='all',origin
   let pin=null,hover=null,last=0,world,rows=[],lang
   function close(focus=false){
     if(box.hidden)return
     box.hidden=true
     box.innerHTML=''
-    if(focus)$('openSocial')?.focus({preventScroll:true})
+    if(focus)$(origin)?.focus({preventScroll:true})
   }
   function shell(){
     lang=language()
@@ -212,6 +218,11 @@ export function socialMonitor(getWorld,paused){
       <button id="socExport" class="mini" title="${local('Download all intervals','Pobierz wszystkie przedziały')}">${icon('save',15)}CSV</button>
       <button id="closeSocial" class="icon" aria-label="${local('Close','Zamknij')}">${icon('close')}</button>
     </div>
+    <div id="socViews" class="soc-switch">
+      <button data-soc-view="activity" aria-controls="socScroll">${icon('chart',14)}${local('Interactions','Interakcje')}</button>
+      <button data-soc-view="bonds" aria-controls="socBonds">${icon('people',16)}${local('Bonds','Więzi')}</button>
+    </div>
+    ${bondsShell()}
     <div id="socScroll">
       <div class="soc-range"><select id="socPeriod" aria-label="${local('Summary period','Okres podsumowania')}">
         ${opts(['total','hour','today','yesterday','week'],period)}
@@ -233,6 +244,8 @@ export function socialMonitor(getWorld,paused){
       <div id="socDetails"></div>
     </div>`
     $('socPeriod').onchange=e=>{period=e.target.value;pin=null;refresh(true)}
+    $('bondResident').onchange=e=>showResident(+e.target.value)
+    $('bondFilter').onchange=e=>{filter=e.target.value;refresh(true)}
     $('socMeasure').onchange=e=>{measure=e.target.value;refresh(true)}
     $('socGroup').onchange=e=>{group=e.target.value;refresh(true)}
     $('socExport').onclick=()=>exportSocial(world)
@@ -244,11 +257,22 @@ export function socialMonitor(getWorld,paused){
     $('socPlot').onpointerover=$('socPlot').onfocusin=preview
     $('socPlot').onpointerleave=$('socPlot').onfocusout=()=>{hover=null;readout()}
   }
+  function showResident(id){
+    if(!world.agents[id] || world.agents[id].departed)return
+    resident=id
+    filter='all'
+    for(const d of $('socBonds').querySelectorAll('details[open]'))d.open=false
+    refresh(true)
+    $('socBonds').scrollTop=0
+    $('bondResident').focus({preventScroll:true})
+  }
   box.onclick=e=>{
     const button=e.target.closest('button')
     if(!button)return
     const d=button.dataset
-    if(d.socTab)panel=d.socTab
+    if(d.bondSelect!=null)return showResident(+d.bondSelect)
+    if(d.socView)bonds=d.socView==='bonds'
+    else if(d.socTab)panel=d.socTab
     else if(d.order)order=d.order
     else if(d.selectGroup)group=d.selectGroup===group?'all':d.selectGroup
     else if(d.scale!=null){daily=d.scale==='1';pin=null;hover=null}
@@ -276,6 +300,13 @@ export function socialMonitor(getWorld,paused){
     const s=world.social
     $('socLive').classList.toggle('running',running)
     $('socLive').textContent=running?local('Live','Na żywo'):local('Paused','Pauza')
+    for(const b of box.querySelectorAll('[data-soc-view]'))b.setAttribute('aria-pressed',String((b.dataset.socView==='bonds')===bonds))
+    $('socScroll').hidden=$('socExport').hidden=bonds
+    $('socBonds').hidden=!bonds
+    if(bonds){
+      resident=paintBonds(world,resident,filter)
+      return
+    }
     const series=daily?s.days:s.hours.slice(-24)
     rows=series.map(socialStats)
     const pinned=series.find(b=>b.from===pin)
@@ -305,11 +336,16 @@ export function socialMonitor(getWorld,paused){
     }
     $('socScroll').scrollTop=top
   }
-  function open(){
+  function open(id){
     if(world!==getWorld()){
       world=getWorld()
       period='total';group='all';measure='count';panel='actions';daily=false;pin=null
+      resident=undefined
     }
+    bonds=id!=null
+    origin=bonds?'openBonds':'openSocial'
+    if(bonds)resident=id
+    filter='all'
     hover=null
     shell()
     box.hidden=false

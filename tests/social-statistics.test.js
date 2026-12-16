@@ -163,6 +163,35 @@ test('each interaction contributes to one group, distinct from its effects and p
   assert.equal(lesson.more,2)
 })
 
+test('assaults count once per action regardless of damage or audience, with separate totals for effects',()=>{
+  const w=village(0,5),[a,b,c]=w.agents
+  advance(w,10)
+  socialEvent(w,a,'assault',b,{damage:5.25,witnesses:3})
+  socialEvent(w,c,'witness',a)
+  socialEvent(w,b,'fight')
+  advance(w,23)
+  socialEvent(w,c,'assault',b,{damage:0,witnesses:2})
+  socialEvent(w,c,'theft',b)
+  socialEvent(w,b,'trade',a)
+  const s=reload(w).social
+  const summary=socialStats(s.total)
+  assert.equal(summary.anti.count,3)
+  assert.equal(summary.anti.share,75)
+  assert.equal(summary.counts.assault,2)
+  assert.equal(summary.effects.witnesses,5)
+  assert.equal(summary.effects.lostHP,5.25)
+  assert.deepEqual(socialPeriod(s,'week').effects,summary.effects)
+  assert.equal(socialPeriod(s,'hour').effects.witnesses,2)
+  assert.equal(s.people[a.id].assaults,1)
+  assert.equal(s.people[b.id].attacked,2)
+  assert.equal(s.people[c.id].anti,2)
+  assert.equal(s.people[b.id].anti,0)
+  const examples=socialExamples(s,s.total,'anti').filter(e=>e.key==='assault')
+  assert.deepEqual(examples.map(e=>[e.id,e.others,e.damage,e.witnesses]),[[2,[1],0,2],[0,[1],5.25,3]])
+  const [header,total]=socialCSV(s).split('\r\n').map(l=>l.split(','))
+  assert.deepEqual(['assault','witnesses','lostHP'].map(k=>total[header.indexOf(k)]),['2','5','5.25'])
+})
+
 test('rolling history and example limits preserve lifetime counts and a seven-calendar-day subtotal after reload',()=>{
   const w=village(),[a,b]=w.agents
   for(let i=0;i<35;i++){

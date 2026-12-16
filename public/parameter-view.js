@@ -3,6 +3,7 @@ import {language} from './language.js'
 import {parameter,parameters,overrides,normalizeValue,setParameters} from './parameters.js'
 import {decisionParameters,actionParameters} from './decision-parameters.js'
 import {moodParameters} from './mood-parameters.js'
+import {bondParameters,conflictParameters} from './bond-parameters.js'
 import {descriptions} from './decision-reference.js'
 import {localized,sourcesPanel,paintSources,showRules} from './parameter-observer.js'
 import {activePreset,applyPreset,restoreBeforePreset,standardPreset} from './world-presets.js'
@@ -17,7 +18,9 @@ const sections=[
   ['apple','World','Świat',['nutrition','shelterMeal','growth','nightGrowth','strain','looseLifetime','wildlife','web','webSeconds','retreatCount']],
   ['mood','Stimuli','Bodźce',Object.keys(moodParameters)],
   ['policy','Decisions','Decyzje',Object.keys(decisionParameters)],
-  ['actions','Actions','Czynności',Object.keys(actionParameters)]
+  ['actions','Actions','Czynności',Object.keys(actionParameters)],
+  ['bonds','Bonds','Więzi',Object.keys(bondParameters)],
+  ['conflict','Conflict','Konflikt',Object.keys(conflictParameters)]
 ]
 const labels={
   ...Object.fromEntries(Object.entries(parameters).filter(([,v])=>v.label).map(([k,v])=>[k,v.label])),
@@ -55,7 +58,11 @@ const help=()=>[
   local('Attention applies to discovery. All other settings here change the next local discovery decision. They do not direct Codex.',
     'Próg uwagi działa w trybie odkrywania. Pozostałe wartości zmienią następną decyzję dema z odkrywaniem. Nie sterują modelem Codex.'),
   local('Local discovery only. Add or subtract points for any available choice. Zero is neutral. This neither forces an action nor changes its consequences. A plan uses the plan adjustment once.',
-    'Tylko demo z odkrywaniem. Dodaj lub odejmij punkty za dostępną możliwość. Zero jest neutralne. Korekta nie wymusza działania ani nie zmienia jego skutków. Plan otrzymuje korektę za plan jeden raz.')
+    'Tylko demo z odkrywaniem. Dodaj lub odejmij punkty za dostępną możliwość. Zero jest neutralne. Korekta nie wymusza działania ani nie zmienia jego skutków. Plan otrzymuje korektę za plan jeden raz.'),
+  local('Friendship is mutual. Liking is personal. These adjustable values are simulation assumptions.',
+    'Przyjaźń wymaga wzajemności. Sympatię każda osoba ocenia sama. Wartości są założeniami symulacji.'),
+  local('Interpersonal conflicts are separate from wildlife. The weights describe this model, not individual predictions.',
+    'Starcia między ludźmi są niezależne od zwierząt. Wagi opisują model gry i nie służą do przewidywania zachowań ludzi.')
 ]
 function row(key){
   const [en,pl,u,up=u]=labels[key]

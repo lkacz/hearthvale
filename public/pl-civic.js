@@ -243,7 +243,7 @@ const good=k=>Object.hasOwn(goods,k)?goods[k]:k
 const subject=k=>Object.hasOwn(accusative,k)?accusative[k]:k
 const ofGood=k=>genitive[k]||({berries:'jagód',wheat:'pszenicy',fish:'ryby',apple:'jabłka',bread:'chleba',mushroom:'grzyba',
   water:'wody',porridge:'owsianki',chowder:'zupy rybnej',cordial:'soku',tart:'tarty',sword:'miecza',axe:'topora',
-  shield:'tarczy',sled:'sań',fiber:'włókna',stone:'kamienia',wood:'drewna',crystal:'kryształu',
+  shield:'tarczy',sled:'sań',bicycle:'roweru',fiber:'włókna',stone:'kamienia',wood:'drewna',crystal:'kryształu',
   ore:'rudy',amber:'bursztynu',pearl:'perły',pump:'pompy',mill:'młyna',cart:'wózka',
   basket:'kosza',drill:'wiertła',cloak:'płaszcza',balsam:'balsamu leczniczego',chariot:'rydwanu',wagon:'wozu',
   hoist:'wyciągu',tent:'namiotu',ration:'prowiantu',feast:'uczty',tonic:'toniku',caravan:'karawany',

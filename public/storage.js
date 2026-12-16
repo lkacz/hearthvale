@@ -1,4 +1,4 @@
-import {take,put,packSize,CAPACITY} from './experience.js'
+import {take,put,packSize,fitsPack,CAPACITY} from './experience.js'
 import {FOOD,MINERALS} from './exchange.js'
 import {passable} from './land.js'
 import {visible,knownPlace} from './visibility.js'
@@ -93,7 +93,7 @@ export function storageTarget(w,a,c){
   const depositing=c.action==='store'
   if(!c.item || (depositing && (!Object.hasOwn(a.inventory,c.item) || a.inventory[c.item]<1)))
     return {error:'Choose an item in '+(depositing?'my pack.':'storage.')}
-  if(!depositing && packSize(a)>=CAPACITY)return {error:'My pack is full.'}
+  if(!depositing && !fitsPack(a,c.item))return {error:'My pack is full.'}
   if(c.want && !(depositing && c.want==='public'))return {error:'Only deposits may use public sharing.'}
   const all=w.discovery?knownChests(w,a):chests(w)
   const possible=s=>depositing?s.slots.length<s.capacity:indexFor(s,a,c.item)>=0

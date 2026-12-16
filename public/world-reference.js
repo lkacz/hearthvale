@@ -11,7 +11,7 @@ import {regrowth,strainStep} from './land.js'
 import {kinds,reach,contact,range,escapeRange} from './wildlife.js'
 import {STORAGE_REACH} from './storage.js'
 import {altarReach,pumpRadius,workshopEffects} from './industry.js'
-import {transport,walkDistance} from './benefits.js'
+import {transport,walkDistance,bicycleSpeed} from './benefits.js'
 import {FOOD,FORMULAS,foodEnergy,nutritionEnergy,recipeTier} from './exchange.js'
 import {extraEffect} from './materials.js'
 import {goods} from './pl-economy.js'
@@ -84,8 +84,8 @@ export function worldReference(w={},lang='en'){
     `Each unit takes one of ${CAPACITY} slots. Walking 100 px costs ${f('travel')} energy plus ${f('load')}% of the base per unit, or ${full} when full, before equipment.`,
     `Każda sztuka zajmuje jedno z ${CAPACITY} miejsc. Marsz na 100 px kosztuje ${f('travel')} pkt energii plus ${f('load')}% podstawy za sztukę. Pełny plecak bez pomocy sprzętu oznacza koszt ${full} pkt.`))
   travel(t('Transport priority','Pierwszeństwo transportu'),t(
-    'The best vehicle replaces the load multiplier. Without a vehicle, use the lower cost from the sled or carried pendant or staff. The sled wears down on every journey.',
-    'Najlepszy pojazd zastępuje mnożnik za obciążenie. Bez pojazdu liczy się najniższy koszt spośród sań, wisiora i kostura. Sanie zużywają się podczas każdej podróży.'))
+    'One vehicle fits outside the pack. In the profile, choose a vehicle or let the most energy-efficient one take the slot. Spares take pack space. Only riding the sled wears it out. A pendant or staff can lower the cost of sled travel.',
+    'Jeden pojazd ma osobne miejsce poza plecakiem. W profilu wybierz pojazd lub zostaw automatyczny wybór najoszczędniejszego. Zapasowe pojazdy zajmują miejsce w plecaku. Sanie zużywają się tylko podczas jazdy. Wisior lub kostur może obniżyć jej koszt.'))
   travel(t('Hydration and company','Nawodnienie i towarzystwo'),t(
     'Water hydrates for 35 s. Drinking again keeps the later expiry. Hydration halves distance cost. A visible companion carrying a caravan within 85 px further multiplies it by 0.75.',
     'Woda nawadnia na 35 s. Kolejny napój zachowuje późniejszy termin wygaśnięcia. Nawodnienie zmniejsza koszt drogi o połowę. Widoczny towarzysz z karawaną w promieniu 85 px dodatkowo mnoży koszt przez 0,75.'))
@@ -215,6 +215,8 @@ export function worldReference(w={},lang='en'){
     sword:t('Encounter score 46.','Wynik starcia 46.'),
     shield:t('Halves wildlife damage.','Zmniejsza obrażenia od zwierząt o połowę.'),
     sled:t('Walking costs 25% less without load fees for 3000 px. Also a component.','Marsz −25% bez dopłaty za ciężar przez 3000 px. Także składnik.'),
+    bicycle:t(`Speed ×${n(bicycleSpeed)} · ${n(p('speed')*bicycleSpeed)} px/s. Unlimited range.`,
+      `Prędkość ×${n(bicycleSpeed)} · ${n(p('speed')*bicycleSpeed)} px/s. Zasięg bez ograniczeń.`),
     cloak:t('Night drain −40%.','Nocne zużycie −40%.'),
     tent:t('Night drain −40%, rest drain −60%.','Zużycie nocą −40%, przy odpoczynku −60%.'),
     pavilion:t('Night drain −40%, rest drain −60% for carrier and visible neighbors within 85 px.','Zużycie nocą −40%, przy odpoczynku −60% dla właściciela i widocznych sąsiadów do 85 px.'),
@@ -239,7 +241,7 @@ export function worldReference(w={},lang='en'){
     const extra=extraEffect(key,pl,energy)
     if(extra)text.push(extra)
     else if(energy)text.push('+'+n(energy)+t(' energy.',' pkt energii.'))
-    if(vehicle)text.push(t(`Walking costs ${n(100*(1-vehicle))}% less without load fees.`,`Marsz −${n(100*(1-vehicle))}% bez dopłaty za ciężar.`))
+    if(vehicle)text.push(t(`Travel costs ${n(100*(1-vehicle))}% less without load fees.`,`Koszt podróży −${n(100*(1-vehicle))}% bez dopłaty za ciężar.`))
     if(['basket','wagon','caravan'].includes(key))text.push(t('+1 food except water.','+1 porcja żywności poza wodą.'))
     if(device?.growth>1)text.push(t('Food growth ×','Odnowa żywności ×')+device.growth+'.')
     if(device?.tray)text.push(t(`One loaf every ${device.interval} s · tray capacity ${device.tray}.`,`Chleb co ${device.interval} s · pojemność tacy ${device.tray}.`))

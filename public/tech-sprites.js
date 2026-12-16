@@ -1,6 +1,19 @@
 // Fourteen-pixel stamps leave space for the common one-pixel silhouette.
 // Shared materials use the same palette as their ingredients in sprites.js.
 export const technologyIcons={
+  bicycle:`
+    ........YYY...
+    ..TTTB...GO...
+    ....G....G....
+    ....AAAAAa....
+    .GGGFa..aFGGG.
+    G...Fa.F.GF..G
+    g..F.Ga..gF..g
+    g.GaqYYy.g.a.g
+    g....O...g...g
+    Dg..gD...Dg.gD
+    .DDDD.....DDD.
+  `,
   sled:`
     ...........tt.
     ..........tB.t

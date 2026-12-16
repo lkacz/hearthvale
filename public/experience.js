@@ -2,9 +2,29 @@ import {parameter} from './parameters.js'
 import {reactions} from './personality.js'
 import {comfort} from './comfort.js'
 import {homeOf} from './residence.js'
+import {bestRig,transport,vehicle} from './transport.js'
 
 export const CAPACITY=6
-export const packSize=a=>Object.values(a.inventory).reduce((sum,qty)=>sum+qty,0)
+// One ride fits outside the six pack slots. The attached sled in old saves
+// already lives outside inventory, so never discount a second vehicle.
+export function packSize(a){
+  const units=Object.values(a.inventory).reduce((sum,qty)=>sum+qty,0)
+  return units && !(a.sledRemaining>0) && bestRig(a)?units-1:units
+}
+
+// Check the resulting load of a swap. Selling the only vehicle does not
+// free a backpack slot. A lesson occupies neither kind of slot.
+export function fitsPack(a,incoming,outgoing){
+  if(!incoming || incoming.startsWith('recipe:'))return true
+  if(outgoing && !outgoing.startsWith('recipe:')){
+    const inventory={...a.inventory}
+    inventory[outgoing]--
+    inventory[incoming]=(inventory[incoming]||0)+1
+    return packSize({inventory,sledRemaining:a.sledRemaining})<=CAPACITY
+  }
+  return packSize(a)<CAPACITY ||
+    (Object.hasOwn(transport,incoming) && !vehicle(a))
+}
 
 // Inventory counts remain the source of truth for capacity and recipes.
 // Keep an acquisition record per unit so two apples can have different origins.
@@ -28,6 +48,16 @@ export function possessions(a){
   })
 }
 
+export function packPossessions(a){
+  const bag=possessions(a),ride=vehicle(a)
+  if(ride && ride!=='sled'){
+    const index=bag.findLastIndex(u=>u.item===ride)
+    if(index>=0)bag.splice(index,1)
+    if(a.sledRemaining>0)bag.push({item:'sled',source:'crafted'})
+  }
+  return bag
+}
+
 export function put(a,item,source,time,from) {
   const pack=packContents(a)
   const unit={item,source}
@@ -45,7 +75,10 @@ export function take(a,item) {
   if(index<0)throw new Error('Missing possession')
   const [unit]=pack.splice(index,1)
   a.belongings=pack
-  if(--a.inventory[item]===0)delete a.inventory[item]
+  if(--a.inventory[item]===0){
+    delete a.inventory[item]
+    if(a.preferredVehicle===item)delete a.preferredVehicle
+  }
   return unit
 }
 

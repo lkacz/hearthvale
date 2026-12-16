@@ -23,7 +23,7 @@ const combine=(w,id,item,want)=>{
 }
 
 test('combinations form three levels, including products of two already combined items',()=>{
-  assert.deepEqual([1,2,3].map(n=>Object.keys(FORMULAS).filter(k=>recipeTier(k)===n).length),[78,10,4])
+  assert.deepEqual([1,2,3].map(n=>Object.keys(FORMULAS).filter(k=>recipeTier(k)===n).length),[78,11,4])
   assert.equal(recipeTier('fiber'),0)
   assert.equal(recipeTier('caravan'),3)
   assert.equal(recipeTier('granary'),3)
@@ -46,7 +46,11 @@ test('two villagers can create a caravan from raw goods via separate discoveries
   combine(w,0,'axe','sled')
   assert.equal(a.sledRemaining,0)
   assert.deepEqual(a.inventory,{chariot:1})
-  assert.doesNotMatch(promptFor(w,1),/chariot|caravan/)
+  // Seeing a neighbor's ride does not reveal the formula or the next upgrade.
+  const observed=promptFor(w,1)
+  assert.match(observed,/"riding":"chariot"/)
+  assert.doesNotMatch(observed.replace('"riding":"chariot"',''),/chariot|caravan/)
+  assert.ok(!b.recipes.includes('chariot'))
   combine(w,1,'wood','fiber')
   combine(w,1,'wheat','fiber')
   combine(w,1,'basket','cart')

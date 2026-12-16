@@ -251,7 +251,9 @@ Read [the evidence and design notes](PSYCHOLOGY.md) for studies, assumptions, li
 
 ### Travel and supplies
 
-Each villager has six pack slots. Each unit takes one slot, including equipment. The profile shows which slots are empty. Travel costs energy by distance and carried weight. Rest and shelter reduce idle drain. Meals give 25% more energy near a cottage door or wilderness camp. Water reduces movement costs. Stone can mill wheat, and wood can cook food. Wood and stone make a sled. Natural resources regenerate slowly and regrow at half speed overnight. Dropped goods expire after 90 seconds.
+Each villager has six pack slots and a separate transport slot. Open **Villagers → a villager's profile → Transport** to view the recipes or select an owned vehicle. Automatic mode equips the vehicle with the lowest energy cost per unit of distance. A manual selection persists across saves until the vehicle is lost, consumed or worn out. Spare vehicles occupy pack slots. The map shows the rider in both 2D and both 3D views.
+
+Travel costs energy by distance and carried weight. Rest and shelter reduce idle drain. Meals give 25% more energy near a cottage door or wilderness camp. Water reduces movement costs. Stone can mill wheat, and wood can cook food. Wood and stone make a sled. Natural resources regenerate slowly and regrow at half speed overnight. Dropped goods expire after 90 seconds.
 
 Villagers can speak, negotiate, accept or decline offers, give goods and invent or teach tools. Inventions combine one to six allowed game actions. A failed step ends the sequence. Villagers cannot run arbitrary code.
 
@@ -261,9 +263,9 @@ Open **Insights → Resources** to compare the village with the regions currentl
 
 Repeated harvesting in Hearthvale slows the next refill. Food can take up to 45% longer and materials up to 160% longer. Water keeps its usual rate. A full, untouched source gradually recovers. Outside Hearthvale, a natural food harvest can provide two units if the stock and pack allow. Water and loose goods are excluded. Both units count toward daily targets.
 
-Open **Insights → Workshops & transport → Technology tree** to see the dependencies of any product, down to its raw ingredients. Filter by material, name or discovery status. The tree distinguishes recipes known today, those known only by former residents and those never discovered. It shows who knows each recipe and the first recorded discovery when available. **Recipe catalogue** lists the effects of all 92 products and links to their upgrades. Both views are for observers. In discovery mode, villagers start with no crafting recipes. They can try pairs of goods and learn from other villagers or library entries. They can trade a finished part without teaching its recipe.
+Open **Insights → Workshops & transport → Technology tree** to see the dependencies of any product, down to its raw ingredients. Filter by material, name or discovery status. The tree distinguishes recipes known today, those known only by former residents and those never discovered. It shows who knows each recipe and the first recorded discovery when available. **Recipe catalogue** lists the effects of all 93 products and links to their upgrades. Both views are for observers. In discovery mode, villagers start with no crafting recipes. They can try pairs of goods and learn from other villagers or library entries. They can trade a finished part without teaching its recipe.
 
-The three levels describe the number of crafting stages. Every pair of different raw resources produces a distinct item, in either order. The 13 resources include food and water, yielding 78 basic products. Another 10 combinations reuse crafted parts and 4 advanced combinations build on them. No research points or level unlocks are required. A failed experiment leaves both parts intact. An active sled counts as a part until worn out and disappears when consumed. The strongest vehicle in a pack determines walking cost.
+The three levels describe the number of crafting stages. Every pair of different raw resources produces a distinct item, in either order. The 13 resources include food and water, yielding 78 basic products. Another 11 combinations reuse crafted parts and 4 advanced combinations build on them. No research points or level unlocks are required. A failed experiment leaves both parts intact. A sled can serve as a crafting part until worn out. Combining it consumes it. Only the equipped vehicle reduces the rider’s travel cost. Sled range decreases only when riding the sled.
 
 For example, apple and water make compote that restores energy and hydrates. Stone and crystal make a lens that helps gather crystals. Specialist harvest tools add up to two units from the matching natural source, so a distant food harvest can yield four if there is enough stock and pack space. An ore and amber toolbox speeds up construction, while a fiber and pearl hammock reduces energy use during rest.
 
@@ -271,7 +273,9 @@ Every completed cottage has one device slot. Anyone at the cottage can upgrade i
 
 | Device | Materials | Effect |
 |---|---|---|
-| Cart | Wood and fiber | While carried, halves the base walking cost and removes the load surcharge. A sled gives no further reduction. |
+| Sled | Wood and stone | Saves 25% of base travel energy for 3,000 pixels. |
+| Cart | Wood and fiber | Halves the base travel cost and removes the load surcharge. |
+| Bicycle | Cart and ore | Travels 50% faster, uses 65% less energy per unit of distance and removes the load surcharge. |
 | Pump | Wood and ore | Doubles food regrowth within 430 pixels of the cottage entrance. Overlapping pumps give the same bonus as one. |
 | Mill | Stone and ore | Every 60 seconds the mill can turn one surplus wheat within 430 pixels into a loaf for anyone to collect at the door. The mill leaves the last unit in the field and waits until its tray is empty. Eating wheat at the cottage also gives the diner a loaf. |
 | Greenhouse | Pump and mill | Irrigates like a pump and produces bread like a mill. |

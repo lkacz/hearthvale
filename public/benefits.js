@@ -2,12 +2,11 @@ import {cottageAt,roomFor} from './map.js'
 import {visible} from './visibility.js'
 import {gear} from './materials.js'
 import {parameter} from './parameters.js'
+import {transport,vehicle,bestRig,bicycleSpeed,cyclingAfter} from './transport.js'
+export {transport,vehicle,availableVehicles,bicycleSpeed} from './transport.js'
 
 // Evaluate the actual pack on each step. Passing equipment to a neighbour
 // transfers its effect immediately, even during a long journey or a shift.
-export const transport={caravan:.3,wagon:.4,cart:.5,hoist:.5,crane:.5,chariot:.6,pavilion:.6}
-const priority=Object.keys(transport).sort((a,b)=>transport[a]-transport[b])
-export const vehicle=a=>priority.find(k=>a.inventory?.[k]>0)
 export const workRate=a=>a.inventory?.crane>0?2:a.inventory?.toolbox>0?gear.toolbox.work:1
 export function clinicAt(w,a){
   if(!w.workshops)return false
@@ -19,19 +18,26 @@ export const inCompany=(w,a,b)=>a.id!==b.id && b.alive && b.health>0 &&
   (b.x-a.x)**2+(b.y-a.y)**2<=85**2 && visible(w,a,b)
 
 // A web slows the first part of the interval by a quarter.
-export function walkDistance(seconds,webSeconds,w){
+export function walkDistance(seconds,webSeconds,w,a){
   const speed=parameter(w,'speed')
-  return speed*seconds-speed*.25*Math.min(seconds,webSeconds)
+  const normal=speed*seconds-speed*.25*Math.min(seconds,webSeconds)
+  return normal+(bicycleSpeed-1)*Math.max(0,normal-cyclingAfter(a))
+}
+export function travelSeconds(length,webSeconds,w,a){
+  const foot=Math.min(length,cyclingAfter(a))
+  const normal=(foot+(length-foot)/bicycleSpeed)/parameter(w,'speed')
+  return normal+.25*Math.min(webSeconds,normal/.75)
 }
 
 // Shared by motion and the trip estimate. Split the exact distance at the
 // end of a sled's life and at the end of hydration, even within a tick.
 export function travelEnergy(w,a,length,wet,load){
-  const sled=Math.min(length,a.sledRemaining||0)
   const rig=vehicle(a)
+  const sled=rig==='sled'?Math.min(length,a.sledRemaining):0
   const loaded=a.inventory?.pendant ? 1-gear.pendant.travel/100 : a.inventory?.staff ? 1-gear.staff.travel/100 : 1+load*(parameter(w,'load')/100)
-  const cost=rig ? transport[rig]*(length-.5*wet) :
-    Math.min(loaded,.75)*(sled-.5*Math.min(sled,wet))+loaded*(length-sled-.5*Math.max(0,wet-sled))
+  const after=rig==='sled'?bestRig(a):rig
+  const cost=Math.min(loaded,.75)*(sled-.5*Math.min(sled,wet))+
+    (transport[after]??loaded)*(length-sled-.5*Math.max(0,wet-sled))
   const company=w.agents?.some(b=>b.inventory?.caravan>0 && inCompany(w,a,b))
   return parameter(w,'travel')/100*cost*(company ? .75 : 1)
 }

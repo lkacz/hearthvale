@@ -5,7 +5,7 @@ export const goods={
   ...polish,
   berries:'jagody',wheat:'pszenica',fish:'ryba',apple:'jabłko',bread:'chleb',mushroom:'grzyb',water:'woda',
   porridge:'owsianka',chowder:'zupa rybna',cordial:'sok',tart:'tarta',sword:'miecz',axe:'topór',shield:'tarcza',
-  sled:'sanie',fiber:'włókno',stone:'kamień',wood:'drewno',crystal:'kryształ',
+  sled:'sanie',bicycle:'rower',fiber:'włókno',stone:'kamień',wood:'drewno',crystal:'kryształ',
   ore:'ruda',amber:'bursztyn',pearl:'perła',mill:'młyn',pump:'pompa',cart:'wózek',
   basket:'kosz',drill:'wiertło',cloak:'płaszcz',balsam:'balsam leczniczy',chariot:'rydwan',wagon:'wóz',
   hoist:'wyciąg',tent:'namiot',ration:'prowiant',feast:'uczta',tonic:'tonik',caravan:'karawana',
@@ -53,7 +53,7 @@ export const messages={
   'Eating wheat at a cottage with a mill also yields one loaf of bread.':'Kto zje pszenicę przy chacie z młynem, otrzyma też bochenek chleba.',
   'Every 60 seconds a mill can turn one wheat from a field within 430 pixels into a public loaf at the door. It waits until the loaf is taken and leaves at least one wheat in the field.':'Co 60 sekund młyn może pobrać porcję pszenicy z pola w promieniu 430 pikseli i wystawić przy drzwiach chleb dla każdego. Z następnym wypiekiem czeka, aż ktoś odbierze bochenek. Na polu zawsze zostawia przynajmniej jedną porcję.',
   'Cart · Wood + fiber':'Wózek · Drewno + włókno',
-  'Carrying a cart halves the energy cost of walking and removes the cost of the load. A sled gives no extra discount.':'Wózek w plecaku zmniejsza o połowę koszt energetyczny marszu i znosi koszt obciążenia. Sanie nie dają wtedy dodatkowej oszczędności.',
+  'An equipped cart halves travel costs and removes the load surcharge. Combine it with ore to make a bicycle.':'Wózek zmniejsza o połowę koszt podróży i znosi dopłatę za obciążenie. Z wózka i rudy powstaje rower.',
   'Travel':'Podróże','Irrigation':'Nawadnianie','Milling':'Mielenie'
 }
 export const patterns=[

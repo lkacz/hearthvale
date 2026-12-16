@@ -82,7 +82,7 @@ export function workshops(w){
     <div class="equipment-counts">${cards(Object.entries(counts))}</div>
     <p class="small">${local('Each completed cottage has room for one device.','W każdej gotowej chacie mieści się jedno urządzenie.')}</p>
     ${sites.join('')}
-    <h4>${local('Transport in use','Transport w użyciu')}</h4>
+    <h4>${local('Vehicles owned','Posiadane pojazdy')}</h4>
     <div class="equipment-counts vehicles">${cards(vehicles.map(k=>[k,carried(k)]))}</div>
     <div class="row split data">Accepted offerings <b>${w.altar?.count||0}</b></div>
   </div>`

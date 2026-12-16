@@ -1,4 +1,4 @@
-import {CAPACITY,feelings,packSize,possessions,put,take,rememberLawMood} from './experience.js'
+import {CAPACITY,feelings,fitsPack,possessions,put,take,rememberLawMood} from './experience.js'
 import {supplies} from './titles.js'
 
 // Only basic goods can be granted. A reward never reveals a recipe.
@@ -93,12 +93,12 @@ export function applyEffect(w,a,effect,positive=false){
   const parts=[]
   for(const [key,n] of Object.entries(deltas))parts.push(signed(n)+' '+labels[key])
   if(positive && effect.item){
-    if(packSize(a)<CAPACITY){
+    if(fitsPack(a,effect.item)){
       put(a,effect.item,'reward',w.time)
       deltas.items={[effect.item]:1}
     }else parts.push('Pack full')
   }else if(!positive && effect.items){
-    if(packSize(a))deltas.items=confiscate(w,a,effect.items)
+    if(Object.keys(a.inventory).length)deltas.items=confiscate(w,a,effect.items)
     else parts.push('Pack empty')
   }
   for(const [item,n] of Object.entries(deltas.items||{}))parts.push(signed(n)+' '+item)

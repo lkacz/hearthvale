@@ -31,7 +31,7 @@ function trialRows(m){
     const change=[r.units?'Gathered '+r.units+' '+r.item:'',r.gained?'Gained '+goods(r.gained):'',r.lost?'Lost '+goods(r.lost):'',
       r.secondConsumed===false?'Kept '+r.want:'',
       r.displacement?r.displacement+' px from start':'',r.newGround?'Distance record extended by '+r.newGround+' px':'',
-      r.sheltered?'Started in shelter':''].filter(Boolean).join(' · ')
+      r.ride?'Transport · '+cap(r.ride):'',r.sheltered?'Started in shelter':''].filter(Boolean).join(' · ')
     return `<article><div class="row split"><b>${what(r)}</b>${note(when(r.time)+' · '+r.seconds+'s')}</div>
       ${r.ok?'':'<div class="error">'+esc(r.reason)+'</div>'}
       ${change?note(change):''}

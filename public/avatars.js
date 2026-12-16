@@ -2,6 +2,7 @@ import {drawVillager,drawPortrait,drawIcon,villagerColors} from './sprites.js'
 import {artist} from './illustration.js'
 import {head} from './illustrated-heads.js'
 import {outfit} from './illustrated-outfits.js'
+import {drawRide} from './rides.js'
 
 import {avatarStyle} from './appearance.js'
 export {avatarStyle,setAvatarStyle} from './appearance.js'
@@ -54,12 +55,12 @@ function detailed(ctx,index,x,y,unit,state,portrait=false){
   const phase=frame*Math.PI/6
   const bob=rest?12:walk?-4*Math.abs(Math.sin(phase)):0
   const blink=!portrait && !back && !rest && !['dying','shocked'].includes(expression) && clock%4.7>4.55
-  const pose={index,style:index%10,colors:villagerColors(index),side,back,phase,walk,rest,carry,bob,expression,blink}
+  const pose={index,style:index%10,colors:villagerColors(index),side,back,phase,walk,rest,carry,bob,expression,blink,seated:state.seated}
   const size=unit*Math.abs(ctx.getTransform().a)
   const res=size<=3.5 || visible>14 ? .5 : size<=7 || visible>6 ? 1 : size<=13 ? 1.5 : 2
   const base=[res,index,back?'rear':side?'side':'front'].join('/')
   const face=layer([base,'head',back?'':expression,rest?'rest':blink].join('/'),pose,res,true)
-  const body=layer([base,'body',walk,frame,rest,carry].join('/'),pose,res,false)
+  const body=layer([base,'body',walk,frame,rest,carry,state.seated].join('/'),pose,res,false)
   const breath=portrait || walk?0:Math.sin(clock*(rest?2:3))*1.65
   ctx.save()
   ctx.translate(x,y)
@@ -89,8 +90,9 @@ function detailed(ctx,index,x,y,unit,state,portrait=false){
 }
 
 export function drawAvatar(ctx,index,x,y,unit=1,pose={},style=avatarStyle()){
-  if(style==='detailed')detailed(ctx,Number(index),x,y,unit,pose)
-  else drawVillager(ctx,index,x,y,unit,pose)
+  const paint=style==='detailed'?detailed:drawVillager
+  if(pose.vehicle)drawRide(ctx,Number(index),x,y,unit,pose,style,paint)
+  else paint(ctx,Number(index),x,y,unit,pose)
 }
 export function avatarPortrait(ctx,index,size,expression){
   if(avatarStyle()==='pixel')return drawPortrait(ctx,index,0,0,size,expression)

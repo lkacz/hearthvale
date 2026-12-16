@@ -1,11 +1,11 @@
 import {parameter} from './parameters.js'
+import {packSize as pack} from './experience.js'
 
 // The journal is separate from conversations and action selection. Descriptions
 // of local choices use no random draws, and never enter a model's observation.
 const place = p => '('+Math.round(p.x)+', '+Math.round(p.y)+')'
 const amount = n => Number(n.toFixed(2))
 const plural = (n,word) => n+' '+word+(n===1?'':'s')
-const pack = a => Object.values(a.inventory).reduce((s,n)=>s+n,0)
 const clip=(text,n)=>typeof text==='string'?Array.from(text.trim()).slice(0,n).join('').replace(/\p{Cs}/gu,''):''
 
 function write(w,a,kind,source,text,model) {
@@ -181,10 +181,10 @@ export function tripInsight(w,a,start) {
   const distance=a.stats.distance-start.distance
   if(distance<40)return
   const energy=amount(start.energy-a.energy)
-  const condition=start.hydrated?'after drinking water':start.sled?'with my sled':start.load?'carrying '+plural(start.load,'item'):'with an empty pack'
+  const condition=start.bicycle?'on my bicycle':start.sled?'with my sled':start.hydrated?'after drinking water':start.load?'carrying '+plural(start.load,'item'):'with an empty pack'
   const cost='I set out '+condition+'. Over '+Math.round(distance)+' px, '+
     (start.energy>0?'my energy fell from '+amount(start.energy)+' to '+amount(a.energy)+'.':'my energy stayed at zero.')
-  if(!a.lastTrip || a.energy<20 || start.hydrated || start.sled || distance>=220) {
+  if(!a.lastTrip || a.energy<20 || start.hydrated || start.sled || start.bicycle || distance>=220) {
     let comparison=''
     if(a.energy>0 && a.lastTrip && Math.abs(energy/distance-a.lastTrip.rate)>.001) {
       comparison=' That’s '+amount(energy/distance*100)+' per 100 px, compared with '+amount(a.lastTrip.rate*100)+' on my last long walk.'

@@ -5,7 +5,8 @@ import {names} from '../public/map.js'
 import {gatherResources} from '../public/gather-rule.js'
 import {FOOD,FORMULAS} from '../public/exchange.js'
 import {fittings} from '../public/industry.js'
-import {model3D} from '../public/buildings3d.js'
+import {transport} from '../public/transport.js'
+import {bicycle,model3D} from '../public/buildings3d.js'
 import {bake,disposeGeometry} from '../public/kit3d.js'
 import {scenery} from '../public/stage3d.js'
 import {villager3D,beast3D,clearPeople3D} from '../public/people3d.js'
@@ -84,6 +85,60 @@ test('villagers can carry an object, rest, collapse and stand back up without lo
     pose()
     assert.ok(hand.visible,label)
     assert.equal(height(),standing,label)
+  }
+})
+
+test('riders keep both feet on opposite pedals, stow cargo and dismount without a second vehicle',t=>{
+  t.after(clearPeople3D)
+  const {root,hand,pose}=villager3D(1)
+  const body=hand.parent
+  const at=name=>root.getObjectByName(name)
+  pose({ride:'bicycle'})
+  inspect(root,'mounted bicycle')
+  const wheel=at('front-wheel'),crank=at('crank')
+  assert.equal(wheel.children[0].geometry,at('rear-wheel').children[0].geometry)
+  const dimensions=new Box3().setFromObject(at('bicycle'),true)
+  assert.ok(Math.abs(dimensions.min.y)<.01)
+  assert.equal(hand.parent,root)
+  assert.ok(hand.position.z<0)
+  for(let i=0;i<24;i++){
+    const phase=i*Math.PI/12
+    const distance=phase*bicycle.radius*bicycle.ratio
+    pose({ride:'bicycle',walking:true,time:i,distance})
+    assert.ok(Math.abs(wheel.rotation.x-distance/bicycle.radius)<1e-8)
+    assert.equal(wheel.rotation.x,at('rear-wheel').rotation.x)
+    assert.ok(Math.abs(crank.rotation.x-phase)<1e-8)
+    for(const s of [-1,1]){
+      const boot=at(s<0?'left-boot':'right-boot')
+      const sole=boot.localToWorld(new Vector3(0,-3.42,2.27))
+      const pedal=crank.localToWorld(new Vector3(s*5.86,s*bicycle.lever,0))
+      assert.ok(Math.hypot(sole.x-pedal.x,sole.z-pedal.z)<.001)
+      assert.ok(Math.abs(sole.y-pedal.y-.66*root.scale.y)<.001)
+    }
+  }
+  pose({ride:'sled'})
+  inspect(root,'mounted sled')
+  assert.ok(at('sled').visible&&!at('bicycle').visible)
+  assert.ok(hand.position.z<0&&hand.position.y<10)
+  for(const dismount of [{resting:true},{collapsed:true},{}]){
+    pose(dismount)
+    assert.ok(!at('sled').visible&&!at('bicycle').visible)
+    assert.equal(hand.parent,body)
+  }
+  pose({ride:'bicycle',distance:30})
+  assert.equal(at('front-wheel'),wheel)
+  assert.ok(at('bicycle').visible&&!at('sled').visible)
+  pose({ride:'bicycle',collapsed:true})
+  assert.ok(!at('bicycle').visible&&!hand.visible)
+  let previous='bicycle'
+  for(const ride of Object.keys(transport)){
+    if(ride==='bicycle')continue
+    pose({ride,walking:true,distance:74})
+    inspect(at(ride),ride)
+    assert.ok(at(ride).visible&&!at('sled').visible)
+    assert.equal(at(previous),undefined)
+    assert.ok(Math.abs(new Box3().setFromObject(at(ride),true).min.y)<.2)
+    previous=ride
   }
 })
 

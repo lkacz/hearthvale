@@ -55,7 +55,7 @@ test('the observer can navigate all recipe tiers without teaching the village',a
     await expect(detail).toContainText('3,000')
     await detail.locator('[data-upgrade=pavilion]').click()
     await expect(detail.locator('h3')).toHaveText('Pavilion')
-    await expect(detail.locator('p')).toContainText('Walking costs 40% less')
+    await expect(detail.locator('p')).toContainText('Travel costs 40% less')
     await expect(detail.locator('p')).toContainText('85 px')
     await expect(detail.locator('p')).toContainText('60% while resting')
     await detail.locator('[data-component=tent]').click()

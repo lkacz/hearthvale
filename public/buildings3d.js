@@ -985,6 +985,160 @@ function meal(g,kind,shape,color){
       break
   }
 }
+// Dimensions shared by the miniature in the world and the articulated ride.
+// Both face +Z. The axle and crank centres are measured from the road.
+export const bicycle={radius:14,span:21,axleY:12.5,axleZ:1.5,lever:5.8,ratio:1.5}
+const enamel=0x21837e,tyre=0x211d22
+export function cycleWheel(g){
+  ring(g,tyre,0,0,0,bicycle.radius-1.6,1.6,32).rotation.y=pi/2
+  ring(g,steel,0,0,0,11.06,.56,28).rotation.y=pi/2
+  for(const s of [-1,1]){
+    ring(g,flax,s*1.17,0,0,11.77,.33,28).rotation.y=pi/2
+    pole(g,gold,s*1.55,0,0,1.62,1.62,1.33).rotation.z=pi/2
+  }
+  pole(g,iron,0,0,0,1,1,6).rotation.z=pi/2
+  for(let i=0;i<14;i++){
+    const a=turn*i/14,s=i%2?1:-1
+    beam(g,steel,[s*1.45,0,0],[0,11*Math.cos(a),11*Math.sin(a)],.36)
+  }
+  // One brass spoke reflector makes rotation legible even when zoomed out.
+  box(g,gold,0,8,0,.92,3.8,1.19)
+}
+export function cycleCrank(g){
+  ring(g,brass,3.23,0,0,4,.65,20).rotation.y=pi/2
+  for(let i=0;i<5;i++){
+    const a=turn*i/5
+    beam(g,gold,[3.23,0,0],[3.23,4*Math.cos(a),4*Math.sin(a)],.83)
+  }
+  pole(g,steel,0,0,0,1.33,1.33,9).rotation.z=pi/2
+  for(const s of [-1,1]){
+    beam(g,iron,[s*4.12,0,0],[s*4.12,s*bicycle.lever,0],1.26)
+    pole(g,honey,s*5.96,s*bicycle.lever,0,.66,.66,4.35).rotation.z=pi/2
+  }
+}
+export function cycleFrame(g){
+  const {span,radius,axleY:y,axleZ:z}=bicycle
+  const joint=[0,31,-4],base=[0,y,z]
+  const head=[0,33,15.2],fork=[0,26,17.4]
+  beam(g,enamel,base,[0,35,-5.22],2.42,true)
+  beam(g,enamel,base,fork,2.52,true)
+  beam(g,enamel,joint,head,2.08,true)
+  beam(g,gold,[0,31.9,5],[0,32.4,9.7],2.26,true)
+  beam(g,enamel,fork,head,3.21,true)
+  beam(g,steel,head,[0,39.8,13.3],1.74,true)
+  beam(g,gold,[0,39.8,13.3],[0,40.8,18.3],1.64,true)
+  beam(g,steel,[-6.3,40.8,18.3],[6.3,40.8,18.3],1.39,true)
+  for(const p of [joint,base,head,fork])oval(g,gold,...p,1.7,1.69,1.7)
+  // Chain stays, fork, rear rack and swept leather grips.
+  for(const s of [-1,1]){
+    const hub=[s*2.48,radius,-span]
+    beam(g,enamel,hub,joint,1.22,true)
+    beam(g,enamel,hub,[s*2,y,z],1.39,true)
+    beam(g,enamel,[s*2.48,radius,span],[s*1.48,26,17.4],1.85,true)
+    beam(g,iron,[s*1.48,26,17.4],[0,29,16.47],1.57,true)
+    for(const k of [-1,1])beam(g,iron,hub,[s*4,29,-span+5.4*k],.82,true)
+    beam(g,brass,[s*4,29,-27],[s*4,29,-14],1.03)
+    beam(g,chestnut,[s*5.38,40.8,18.3],[s*11.88,40.8,16.67],2.18,true)
+    oval(g,gold,s*12,40.8,16.67,1.02,1.22,1.16)
+    oval(g,gold,s*3.23,36,-7.24,.46,.54,.56)
+  }
+  for(let i=-2;i<=2;i++)box(g,honey,0,29.8,-span+2.7*i,10,1.05,2.18)
+  box(g,blood,0,28.77,-28.03,4.7,2.4,.93)
+  oval(g,timber,0,35.9,-5.49,4.07,1.43,5.47)
+  oval(g,chestnut,0,36.64,-5.95,4.16,1.01,4.67)
+  pole(g,iron,3.21,radius,-span,2.65,2.65,.83,14).rotation.z=pi/2
+  for(const s of [-1,1])beam(g,iron,[3.28,radius+s*2.68,-span],[3.28,y+s*4,z],.58)
+  beam(g,iron,head,[0,35,19],1.02)
+  pole(g,brass,0,35,19,2.52,1.51,3.4,12).rotation.x=pi/2
+  oval(g,blanc,0,35,20.78,2.02,2.02,.92)
+}
+function parkedCycle(g){
+  const bike=group(g,0,0,0,pi*.42)
+  cycleFrame(bike)
+  for(const s of [-1,1])cycleWheel(group(bike,0,bicycle.radius,s*bicycle.span))
+  cycleCrank(group(bike,0,bicycle.axleY,bicycle.axleZ))
+  beam(bike,iron,[0,13,-4],[8,0,-8],1.3,true)
+}
+export function sledFrame(g){
+  // Iron shoes under two laminated, upward-curving ash runners.
+  const profile=[[-29,2.22],[-24,1.44],[21,1.44],[27,2.5],[31,5.5],[33.5,10],[33.3,14.4],[31.3,17.5],[28.1,18.8]]
+  for(const s of [-1,1]){
+    const x=10*s
+    for(let i=1;i<profile.length;i++){
+      const [u,h]=profile[i-1],[v,k]=profile[i]
+      beam(g,steel,[x,h-.56,u],[x,k-.56,v],1.77)
+      beam(g,i>6?gold:honey,[x,h+.14,u],[x,k+.14,v],2.57)
+    }
+    for(const z of [-19,0,19]){
+      beam(g,timber,[x,2,z-3],[x,7,z+1],2.39)
+      beam(g,timber,[x,2,z+5],[x,7,z+1],2.39)
+      box(g,brass,x,6.12,z+1,3.33,2.16,3.9)
+      gem(g,gold,s*11.72,6.15,z+1,.49,.79,.78)
+    }
+    beam(g,brass,[x,20,17],[x,18.5,28],1.72,true)
+    oval(g,gold,x,18.5,28,1.63,1.63,1.63)
+  }
+  beam(g,brass,[-10,18.5,28],[10,18.5,28],1.96,true)
+  rideDeck(g,enamel)
+}
+function rideDeck(g,color){
+  for(const x of [-10,10]){
+    box(g,timber,x,7.36,0,2.22,2.24,49)
+    beam(g,color,[x,8,-14],[x,20,-7],2.1)
+    beam(g,color,[x,8,21],[x,20,16],2.1)
+    beam(g,color,[x,20,-7],[x,20,16],2.3)
+    beam(g,timber,[x,20,8],[x,20,16],3.02,true)
+    for(const z of [-7,6,16])oval(g,gold,x,20,z,1.63,1.63,1.63)
+  }
+  for(let i=-2;i<=2;i++)box(g,i%2?chestnut:wood,i*3.49,7.42,0,3.23,1.83,48)
+  for(const z of [-18,0,20])box(g,iron,0,5.7,z,21,1.85,2.64)
+  box(g,timber,0,10.36,-5,18,4,14)
+  oval(g,blood,0,12.79,-5,10.01,2.28,7.72)
+  box(g,chestnut,0,17,-11,18,10,2).rotation.x=-.19
+}
+export const wheelbase={radius:8.25,span:16,lift:4}
+export function wagonAxle(g){
+  pole(g,iron,0,0,0,1.11,1.11,31).rotation.z=pi/2
+  for(const x of [-13.28,13.28]){
+    ring(g,iron,x,0,0,wheelbase.radius-.87,.87,20).rotation.y=pi/2
+    ring(g,chestnut,x,0,0,6.42,1.37,20).rotation.y=pi/2
+    for(let i=0;i<5;i++){
+      const y=6.9*Math.cos(i*pi/5),z=6.9*Math.sin(i*pi/5)
+      beam(g,honey,[x,-y,-z],[x,y,z],.93)
+    }
+    pole(g,brass,x,0,0,2.4,2.4,3.98).rotation.z=pi/2
+    pole(g,gold,x,0,0,1.39,1.39,5.1).rotation.z=pi/2
+  }
+}
+export function wagonFrame(g,kind){
+  const color=kind==='chariot'?blood:kind==='cart'?honey:verdigris
+  rideDeck(group(g,0,wheelbase.lift,0),color)
+  for(const x of [-10,10]){
+    box(g,color,x,15,-3,1.85,5,39)
+    for(const z of [-22,0,16])box(g,brass,x,15,z,2.36,7.1,1.78)
+  }
+  if(kind==='chariot'){
+    box(g,blood,0,20,24,22,17,1.96)
+    box(g,brass,0,29,24,23,2,2.55)
+    gem(g,gold,0,21,25,5.23,7,1.32)
+  }else if(kind==='caravan'||kind==='pavilion'){
+    for(const x of [-10,10])for(const z of [-12,-25])box(g,honey,x,22,z,1.7,22,1.7)
+    if(kind==='caravan')oval(g,flax,0,34,-18.7,12.92,5.42,10.36)
+    else mesh(g,gable,blood,0,30,-18.7,13,12,17)
+    for(const x of [-10,10])box(g,kind==='caravan'?bone:blood,x,27,-18,1.55,11.36,16)
+  }else if(kind==='hoist'||kind==='crane'){
+    const height=kind==='crane'?45:34
+    box(g,timber,-9,10+height/2,-20,3.4,height,3.4)
+    beam(g,honey,[-9,height,-12],[-9,height+10,-34],3)
+    beam(g,iron,[-9,height-12,-20],[-9,height+7,-31],1.93)
+    box(g,brass,-9,height-1,-33,.93,21,.93)
+    gem(g,steel,-9,height-13,-33,3.33,5.38,3)
+    if(kind==='crane')box(g,slate[2],-9,height,-12,6,8,7)
+  }else if(kind==='wagon'){
+    for(const x of [-10,10])for(let i=0;i<2;i++)box(g,chestnut,x,19+i*3,-12,2,2.56,24)
+    box(g,honey,0,17,-24,22,11,2)
+  }
+}
 function wagon(g,kind){
   const cart=['wagon','chariot','caravan','cart'].includes(kind)
   if(kind==='tent'||kind==='pavilion'){
@@ -1113,7 +1267,9 @@ function item(g,kind,carried=false){
     workshop(p,kind)
     if(kind==='mill'||kind==='granary')rotor(group(p,0,39,19))
   }
-  else if(['cart','wagon','sled','chariot','caravan','tent','pavilion','hoist','crane'].includes(kind))wagon(p,kind)
+  else if(kind==='bicycle')parkedCycle(p)
+  else if(kind==='sled')sledFrame(p)
+  else if(['cart','wagon','chariot','caravan','tent','pavilion','hoist','crane'].includes(kind))wagon(p,kind)
   else equipment(p,kind,shape,color)
   const bounds=new T.Box3().setFromObject(p,true)
   const size=bounds.getSize(new T.Vector3())

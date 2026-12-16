@@ -2,6 +2,8 @@ import {roster} from './roster.js'
 import {createWorld,addAgent,removeAgent,step,clock,promptFor} from './sim.js'
 import {setAvatarStyle,is3DStyle} from './appearance.js'
 import {avatarSetting,bindAvatarSetting,avatarStudio} from './avatar-view.js'
+import {transportView} from './transport-view.js'
+import {preferVehicle} from './transport.js'
 import {$,esc,headerSymbol,icon,pixel,stamp,toast} from './ui.js'
 import {totals,sample,showRoster,updateRoster,detail,insights,eventRow} from './panels.js'
 import {createScene} from './scene.js'
@@ -231,6 +233,15 @@ $('content').addEventListener('click',e=>{
     return
   }
   if(e.target.closest('#inspectAvatar'))return avatarStudio(w,selected,options,save,showDialog)
+  if(e.target.closest('#transportSlot')){
+    const a=w.agents[selected]
+    return transportView(w,a,showDialog,id=>{
+      if(!preferVehicle(a,id))return
+      panelDirty=true
+      save()
+      renderPanel()
+    })
+  }
   if(e.target.closest('#removeVillager'))return confirmRemoval(w.agents[selected])
   const recipe=e.target.closest('#inspectRecipes,[data-blueprint]')
   if(recipe)return techCatalog(w,showDialog,recipe.dataset.blueprint)
@@ -549,6 +560,7 @@ function guide(){
     <li>Every villager fears death above all else. Survival in this life takes priority, even with rebirth. Each villager chooses how to stay alive.</li>
     <li>One day lasts eight minutes at normal speed. Passive loss is ${value('drain')} energy/s, multiplied by ${value('night')} at night, ${value('rest')}% at rest and ${value('shelter')}% in shelter.</li>
     <li>Walking ${value('speed')} px/s costs ${value('travel')} energy per 100 px. Each item adds ${value('load')}%. Water halves travel costs for 35 seconds. A wood and stone sled carries a load for 3,000 pixels.</li>
+    <li>One vehicle fits beside the six pack slots. Open Transport on a profile to select a ride. A cart and ore make a bicycle. Cycling is 50% faster and costs 65% less travel energy for the same distance. Sled range only decreases when riding it.</li>
     <li>Sheltered meals add ${value('shelterMeal')}% energy. Stone doubles the value of wheat. Wood can cook food or bake bread.</li>
     <li>Wheat and water make porridge worth ${foodEnergy(w,'porridge')} energy. ${w.discovery?'Villagers start without recipes. They can test pairs, inspect visible buildings, share findings and read the library.':'Each villager starts with a specialty.'} Sharing a recipe leaves the teacher’s knowledge intact.</li>
     <li>The world grows in every direction. North and south trails, two western bridges and an eastern trail lead to other regions. Remote camps provide the same shelter as cottages.</li>
@@ -586,7 +598,7 @@ function guide(){
     <p>Eating wheat at a cottage with a mill also yields one loaf of bread.</p>
     <p>Every 60 seconds a mill can turn one wheat from a field within 430 pixels into a public loaf at the door. It waits until the loaf is taken and leaves at least one wheat in the field.</p>
     <h3 class="row">${pixel('cart',21)}Cart · Wood + fiber</h3>
-    <p>Carrying a cart halves the energy cost of walking and removes the cost of the load. A sled gives no extra discount.</p>
+    <p>An equipped cart halves travel costs and removes the load surcharge. Combine it with ore to make a bicycle.</p>
     <p>${local('Crafted items can become ingredients. Villagers can upgrade an installed device at its cottage by bringing the other ingredient. Explore every combination in the catalogue.',
       'Z gotowych wyrobów można tworzyć kolejne przedmioty. Zamontowane urządzenie da się ulepszyć na miejscu, przynosząc do chaty drugi składnik. W katalogu znajdziesz wszystkie połączenia.')}</p>
     <button id="guideRecipes" class="outline">${icon('book',17)}${local('Recipe catalogue','Katalog receptur')}</button>

@@ -24,9 +24,10 @@ import {travelFactor,mealFactor,deliverGrant,titleTick,titleText} from './titles
 import {STAPLES,FOOD,foodEnergy,foodTable,nutritionEnergy,RECIPES,MINERALS,initKnowledge,knownFormulas,canOffer,canReceive,transfer,exchangeAction,exchangeOptions,exchangePrompt} from './exchange.js'
 import {prepareEconomy,placement,placeItem,millGrain,bakeSurplus,activePumps,deviceAt,fittings,altarReach,installedPart,upgradeWorkshop} from './industry.js'
 import {clinicAt,travelEnergy,serveMeal,walkDistance} from './benefits.js'
+import {vehicle,useSled} from './transport.js'
 import {survivalState,survivalAction,interruption,hasFood} from './survival.js'
 import {distressTick,dyingInSight,recovered,canSee,SIGHT} from './distress.js'
-import {take,put,possessions,feelings,rememberLoss,trust,LOSS_SECONDS,packSize as load,CAPACITY} from './experience.js'
+import {take,put,possessions,feelings,rememberLoss,trust,LOSS_SECONDS,packSize as load,fitsPack,CAPACITY} from './experience.js'
 import {TRAITS,notice,experience,priorities,profileFor,preference,recallTick,relationship,exposed} from './personality.js'
 import {modelPlan,settled,interrupted,checkDeadline,tradeOutcome,planningSnapshot} from './plans.js'
 import {anticipate,futureWeight,reconsider,undertake} from './deliberation.js'
@@ -556,8 +557,7 @@ function prepare(w) {
 }
 function swapPossible(a,b,item,want) {
   if(!canOffer(b,item) || !canOffer(a,want) || !canReceive(a,item) || !canReceive(b,want))return false
-  const change=Number(want.startsWith('recipe:'))-Number(item.startsWith('recipe:'))
-  return load(a)+change<=CAPACITY && load(b)-change<=CAPACITY
+  return fitsPack(a,item,want) && fitsPack(b,want,item)
 }
 const api={event,observerEvent,record,activity,reject,observation,speak,tie,random,pick,other,distance,visible,ruleText,recovered,
   installedPart,upgradeWorkshop,grant:(w,p)=>deliverGrant(w,p,api),
@@ -656,7 +656,6 @@ function perform(w,a,c,arrival,receipt) {
     destination=site
     label=action==='build'?'Heading to build':'Joining construction'
   } else if (action === 'gather') {
-    if (load(a)>=CAPACITY) return fail('Inventory full.')
     node = target ? w.nodes.find(n => n.id===target) :
       nearest(a,w.nodes.filter(n => n.amount && (!item || n.type===item) && (!w.discovery || visible(w,a,n))))
     const remembered=w.discovery && !arrival && target && !visible(w,a,node) &&
@@ -673,6 +672,7 @@ function perform(w,a,c,arrival,receipt) {
       if(!w.discovery)harvestInsight(w,a,node,false)
       return fail((target ?? item ?? 'Resource')+' unavailable.')
     }
+    if (!fitsPack(a,node.type)) return fail('Inventory full.')
     c.target = node.id
     destination = node
     label = 'Gathering '+node.type
@@ -694,7 +694,7 @@ function perform(w,a,c,arrival,receipt) {
     if (!b || w.discovery && !visible(w,a,b) && !(offer && action==='decline')) return fail('Recipient unavailable.')
     if (['accept','decline'].includes(action) && !offer) return fail('No current offer.')
     if (action==='accept' && !swapPossible(a,b,offer.item,offer.want)) return fail('Check goods, knowledge and pack space.')
-    if (action==='give' && (!owns(a,item) || load(b)>=CAPACITY)) return fail('Check goods and capacity.')
+    if (action==='give' && (!owns(a,item) || !fitsPack(b,item))) return fail('Check goods and capacity.')
     if (action==='give' || action==='accept') {
       destination = b
       label = (action==='give' ? 'Bringing '+item+' to ' : 'Trading with ')+b.name
@@ -724,8 +724,9 @@ function perform(w,a,c,arrival,receipt) {
     if (!path) return fail('No path to destination.')
     a.path = path
     a.pending = { command:c, started:w.time, lastPath:w.time, houseCount:w.houses.length,approach }
+    const ride=vehicle(a)
     a.tripJournal={distance:statsFor(w,a).distance,energy:a.energy,load:load(a),extension:a.exploration?.extension||0,
-      hydrated:a.hydratedUntil>w.time,sled:a.sledRemaining>0}
+      hydrated:a.hydratedUntil>w.time,sled:ride==='sled',bicycle:ride==='bicycle'}
     a.moving = true
     a.action = label
     a.ready = false
@@ -815,7 +816,7 @@ function perform(w,a,c,arrival,receipt) {
     }
     case 'steal': {
       if(!b || b.awaitingFirstRun || distance(a,b)>RANGE || !canSee(w,a,b))return fail('No one in clear reach.')
-      if(a.energy<=0 || load(a)>=CAPACITY)return fail('Need energy and room in my pack.')
+      if(a.energy<=0 || !fitsPack(a,item))return fail('Need energy and room in my pack.')
       if(!ALL_ITEMS.includes(item) || !owns(b,item))return fail('Item unavailable.')
       const unit=take(b,item)
       put(a,item,'stolen',w.time,b.id)
@@ -1168,6 +1169,7 @@ function die(w,a,cause) {
   for (const item of Object.keys(a.inventory)) while (owns(a,item)) leave(w,a,item)
   a.alive=false
   a.sledRemaining=0
+  delete a.preferredVehicle
   a.hydratedUntil=0
   a.respawnAt=w.time+parameter(w,'respawn')
   a.speech=''
@@ -1218,7 +1220,7 @@ function move(w,a,dt) {
   const d = Math.hypot(dx,dy)
   const start=w.time-dt
   const slowed=Math.max(0,(a.webbedUntil||0)-start)
-  const travel = Math.min(d,walkDistance(dt,slowed,w))
+  const travel = Math.min(d,walkDistance(dt,slowed,w,a))
   a.facing = Math.abs(dx)>Math.abs(dy) ? (dx<0?'left':'right') : (dy<0?'up':'down')
   const x = d ? a.x + dx*travel/d : next.x
   const y = d ? a.y + dy*travel/d : next.y
@@ -1237,10 +1239,10 @@ function move(w,a,dt) {
     }
   }
   a.stats.distance+=travel
-  const wet=Math.min(travel,walkDistance(Math.max(0,(a.hydratedUntil||0)-start),slowed,w))
+  const wet=Math.min(travel,walkDistance(Math.max(0,(a.hydratedUntil||0)-start),slowed,w,a))
   const cost=travelEnergy(w,a,travel,wet,load(a))
   a.energy = Math.max(0,a.energy-cost*travelFactor(w,a))
-  a.sledRemaining=Math.max(0,a.sledRemaining-travel)
+  useSled(a,travel)
   if (travel>=d) a.path.shift()
   if (!a.path.length) execute(w,a,c,!request.approach)
 }
@@ -1484,7 +1486,8 @@ export function promptFor(w,id,{structuredNight=true,habits=true}={}) {
       return {id:b.id,name:b.name,score,reasons:reasons.slice(0,3)}
     }),
     hydrationSeconds:Math.max(0,Math.ceil(a.hydratedUntil-w.time)),
-    sledRemaining:Math.round(a.sledRemaining), inheritedPercentiles:a.originalTraits||a.traits, tools:a.tools,
+    sledRemaining:Math.round(a.sledRemaining), equippedVehicle:vehicle(a),
+    inheritedPercentiles:a.originalTraits||a.traits, tools:a.tools,
     ...(a.originalTraits?{currentTraits:a.traits}:{}),
     temperament:{
       priorities:mind.priorities,recurringMemory:mind.recall??undefined,

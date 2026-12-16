@@ -78,7 +78,7 @@ const action={
   Nominating:'Zgłasza kandydaturę',Proposing:'Składa wniosek',
 }
 const cause={'died of exhaustion':'umiera z wyczerpania','fell to a wolf':'ginie po ataku wilka','fell to a spider':'ginie po ataku pająka','died of shock':'umiera w wyniku szoku','died from a constitutional penalty':'umiera w wyniku kary za naruszenie konstytucji'}
-const travel={ 'after drinking water':'po wypiciu wody','with my sled':'z saniami','with an empty pack':'z pustym plecakiem'}
+const travel={ 'after drinking water':'po wypiciu wody','with my sled':'na saniach','on my bicycle':'na rowerze','with an empty pack':'z pustym plecakiem'}
 const methods={milling:'mielenie',cooking:'gotowanie',shelter:'schronienie','my title':'mój tytuł'}
 const topics={
   eating:'jedzenie',gathering:'zbieranie',walking:'chodzenie',resting:'odpoczynek',reading:'czytanie',

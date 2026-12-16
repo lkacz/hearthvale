@@ -11,6 +11,8 @@ import {populate} from './hamlet3d.js'
 import {disposeKit} from './kit3d.js'
 import {frameIsometric,mapOffset} from './isometric3d.js'
 import {expressionFor,recentTheft} from './experience.js'
+import {mountedVehicle} from './transport.js'
+import {bicycle,wheelbase} from './buildings3d.js'
 
 const {sin,cos,hypot,PI}=Math
 const facing={down:0,up:PI,left:-PI/2,right:PI/2}
@@ -201,7 +203,8 @@ export function world3D(canvas,view){
         group.add(rig.root)
         actors.set(key,rig)
       }
-      const root=rig.root,y=at(x,z)
+      const root=rig.root
+      let y=at(x,z)
       const dx=x-root.position.x,dz=z-root.position.z
       let angle=beast?(a.left?-1.31:1.31):facing[a.facing]??0
       if(rig.drawn && a.moving && hypot(dx,dz)>.001 && hypot(dx,dz)<80)angle=Math.atan2(dx,dz)
@@ -209,6 +212,25 @@ export function world3D(canvas,view){
       rig.angle=angle
       const turn=angle-root.rotation.y
       root.rotation.y+=Math.atan2(sin(turn),cos(turn))*(rig.drawn&&playing?1-Math.exp(-dt*17):1)
+      const ride=beast?null:mountedVehicle(a)
+      const bike=ride==='bicycle'
+      if(ride){
+        // Fit both axles (or both ends of a runner) to the hillside using
+        // the rendered heading, including the turn between two waypoints.
+        const reach=bike||ride==='sled'?bicycle.span:wheelbase.span
+        const vx=sin(root.rotation.y)*reach,vz=cos(root.rotation.y)*reach
+        const front=at(x+vx,z+vz),rear=at(x-vx,z-vz)
+        root.rotation.x=Math.atan2(rear-front,2*reach)
+        y=(front+rear)*.5
+        const distance=a.stats?.distance||0
+        rig.travel=playing && a.moving && rig.travel!=null && Math.abs(distance-rig.travel)<65?
+          rig.travel+blend*(distance-rig.travel):distance
+        effects.shade(x+vx,front+.45,z+vz,bike?8:17,9)
+        effects.shade(x-vx,rear+.45,z-vz,bike?8:17,9)
+      }else if(!beast){
+        root.rotation.x=0
+        rig.travel=null
+      }
       root.position.set(x,y,z)
       rig.seen=rig.drawn=true
       effects.shade(x,y+.58,z,beast?32:21,beast?24:16)
@@ -217,7 +239,8 @@ export function world3D(canvas,view){
         targets.push({...box(x,y,z,64,a.type==='wolf'?49:32,12),beast:a})
         return
       }
-      const carrying=Object.keys(a.inventory).find(k=>a.inventory[k]>0)
+      let carrying
+      for(const k in a.inventory)if(k!==ride && a.inventory[k]>0){carrying=k;break}
       if(carrying!==rig.item){
         rig.hand.clear()
         if(carrying){
@@ -230,8 +253,8 @@ export function world3D(canvas,view){
       const chosen=a===focus,hot=hover?.a===a,dying=a.energy<=0,shocked=a.shockUntil>t
       const robbed=!dying && !shocked && recentTheft(w,a)?.item,resting=a.action.startsWith('Rest')
       rig.pose({time:t,walking:a.moving,resting,expression:expressionFor(w,a),action:a.action,
-        carrying,collapsed:dying,guard:a.guardUntil>t})
-      const b=box(x,y,z,42,dying?38:resting?53:73,8)
+        carrying,collapsed:dying,guard:a.guardUntil>t,ride,distance:rig.travel??0})
+      const b=box(x,y,z,ride?55:42,dying?38:resting?53:bike?80:ride?62:73,ride?14:8)
       if(b.x<-b.w||b.x>width+b.w||b.y<-10||b.y>height+b.h)return
       targets.push({...b,a})
       labels.push({a,x:b.x,y:b.y-b.h-3,feet:b.y,chosen,hot,dying,shocked,robbed})

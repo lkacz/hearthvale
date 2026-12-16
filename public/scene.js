@@ -3,6 +3,8 @@ import {orbitControls} from './orbit3d.js'
 import {glint,lightWorld} from './illustrated-light.js'
 import {drawIcon} from './sprites.js'
 import {drawAvatar} from './avatars.js'
+import {seatHeight} from './rides.js'
+import {mountedVehicle} from './transport.js'
 import {t as translate,displayName} from './i18n.js'
 import {drawBeast} from './beasts.js'
 import {preview} from './land.js'
@@ -346,7 +348,7 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
     }
     const inView=a=>{
       const x=screenX(a.x),y=screenY(a.y)
-      return x>=-80 && x<=width+80 && y>=-24 && y<=height+220
+      return x>=-96 && x<=width+96 && y>=-24 && y<=height+220
     }
     const villagers=world.agents.filter(a=>a.alive && inView(a))
     const actors=villagers.concat(view.beasts.filter(b=>b.health>0 && inView(b))).sort((a,b)=>a.y-b.y)
@@ -372,23 +374,27 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
         ctx.ellipse(x,y-11*unit,14*unit,16*unit,0,0,Math.PI*2)
         ctx.stroke()
       }
-      ellipse(ctx,x,y-2,10*unit,2.9*unit,'rgba(45,34,19,.35)')
+      const resting=a.action.startsWith('Rest')
+      const ride=mountedVehicle(a)
+      const lift=seatHeight(ride)
+      const span=ride?(a.facing==='up'||a.facing==='down'?12:16):10
+      ellipse(ctx,x,y-2,span*unit,2.9*unit,'rgba(45,34,19,.35)')
       if(chosen || hot) {
         ctx.strokeStyle=chosen?'#ffe293':'#fff'
         ctx.lineWidth=2.5
         ctx.stroke()
       }
-      const carrying=Object.keys(a.inventory).find(k=>a.inventory[k]>0)
+      const carrying=Object.keys(a.inventory).find(k=>a.inventory[k]>0 && k!==ride)
       const expression=expressionFor(world,a)
       const robbed=!dying && !shocked && recentTheft(world,a)?.item
       const recoil=age<.55?3*Math.sin(Math.PI*age/.55):0
       const tremble=dying?Math.round(Math.sin(6*t+a.id)*unit*.48):0
       drawAvatar(ctx,a.id,x+tremble,y-Math.round(unit*recoil),unit,{
-        direction:a.facing,walking:a.moving,time:t,resting:a.action.startsWith('Rest'),carrying,expression,
+        direction:a.facing,walking:a.moving,time:t,resting,carrying,expression,vehicle:ride,distance:a.stats?.distance,
         visible:villagers.length
       })
-      targets.push({a,x,y,w:22*unit,h:27*unit})
-      labels.push({a,x,y:y-28*unit-2,feet:y,chosen,hot,dying,shocked,robbed})
+      targets.push({a,x,y,w:(2*span+2)*unit,h:(27+lift)*unit})
+      labels.push({a,x,y:y-(28+lift)*unit-2,feet:y,chosen,hot,dying,shocked,robbed})
     }
     names(world,labels,unit,playing)
   }
@@ -416,7 +422,7 @@ export function createScene({getWorld,select,getSelected,options,onPan,onHousing
       const origin=clamp(x,w/2+2,width-w/2-2)
       const above=Math.round(y)-h-(shocked?Math.ceil(3*unit):0)
       const side=w/2+unit*10+4
-      const placements=[[origin,above],[origin,y+unit*28+(alert?11:6)],
+      const placements=[[origin,above],[origin,label.feet+(alert?9:4)],
         [origin-side,above+15],[origin+side,above+15],
         [origin-side,y+unit*8],[origin+side,y+unit*8],[origin,above-h-3]]
       const slot=placements.find(([cx,ty])=>cx>w/2 && cx<width-w/2 && ty>=3 && ty<height-h-4 && !blocked(cx,ty,w,h))

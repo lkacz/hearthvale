@@ -8,6 +8,7 @@ import {deviceAt,fittings,installedPart} from './industry.js'
 import {cottagePlan,availablePlots} from './housing.js'
 import {homeAddress,vacancies} from './residence.js'
 import {CAPACITY,packSize} from './experience.js'
+import {vehicle,mountedVehicle} from './transport.js'
 import {chests,counts,storageReceipts} from './storage.js'
 import {opinion} from './affinity.js'
 import {librarySnapshot} from './archive.js'
@@ -141,8 +142,11 @@ function constitution(w,a){
 }
 
 const resource=n=>({id:n.id,type:n.type,...point(n),...(n.dropped?{loose:true}:{})})
-const peer=(w,b)=>({id:b.id,name:b.name,...point(b),
-  ...(b.energy<=0?{[parameter(w,'exhaustion')?'dying':'collapsed']:true}:{})})
+function peer(w,b){
+  const riding=mountedVehicle(b)
+  return {id:b.id,name:b.name,...point(b),...(riding?{riding}:{}),
+    ...(b.energy<=0?{[parameter(w,'exhaustion')?'dying':'collapsed']:true}:{})}
+}
 const threat=(b,a)=>({id:b.id,type:b.type,...point(b),...(b.targetId===a.id?{pursuingMe:true}:{}),...(b.retreat?{fleeing:true}:{})})
 const cottage=(w,h,a)=>({id:h.id,complete:h.complete,...point(h),
   ...(deviceAt(w,h.id)?{device:deviceAt(w,h.id),inReach:!!installedPart(w,a,h.id)}:{})})
@@ -156,8 +160,10 @@ export function perceive(w,a){
   const opinions=roster(w).filter(b=>b!==a && (a.affinities?.[b.id] || a.ties[b.id]))
     .map(b=>({id:b.id,name:b.name,...personalOpinion(w,a,b)}))
   const mountable=fittings.filter(k=>a.inventory[k]>0)
+  const ride=vehicle(a)
   return {
     pack:{slots:CAPACITY,free:Math.max(0,CAPACITY-packSize(a))},cottagePlan,
+    ...(ride?{transport:{equipped:ride,...(a.sledRemaining>0?{sledRemaining:Math.ceil(a.sledRemaining)}:{})}}:{}),
     terrain:terrain(w,a),
     resources:nearby(w.nodes.filter(n=>n.amount>0),16).map(resource),
     peers:nearby(w.agents,12).map(b=>peer(w,b)),

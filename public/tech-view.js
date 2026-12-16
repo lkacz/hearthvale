@@ -5,7 +5,7 @@ import {t} from './i18n.js'
 import {FORMULAS,FOOD,recipeTier,canCraft,foodEnergy,nutritionEnergy} from './exchange.js'
 import {workshopEffects,pumpRadius,installedPart} from './industry.js'
 import {cottageAt} from './map.js'
-import {transport} from './benefits.js'
+import {transport,bicycleSpeed} from './transport.js'
 import {extraEffect} from './materials.js'
 import {technologyTree,discoveries,local,treeMark,treeTitle,catalogueTitle as title} from './tech-tree.js'
 
@@ -68,7 +68,9 @@ function effect(w,item){
     tent:['Reduces passive drain by 40% at night and 60% when resting.','Zmniejsza bierną utratę energii o 40% w nocy i o 60% w trakcie odpoczynku.'],
     pavilion:['For the carrier and visible villagers within 85 px, passive energy loss falls by 40% at night and 60% while resting. Similar gear gives no extra protection.',
       'Obóz chroni osobę, która go przewozi, i widocznych sąsiadów w promieniu 85 px. Zmniejsza bierną utratę energii o 40% w nocy i o 60% podczas odpoczynku. Podobny sprzęt nie zwiększa tej ochrony.'],
-    sled:['Lasts 3,000 px. An active sled can be used as an ingredient.','Wystarcza na 3000 px. Używane sanie można wykorzystać jako składnik.'],
+    sled:['Lasts 3,000 px of sled travel. Can also be used as an ingredient.','Wystarcza na 3000 px jazdy saniami. Sanie można też wykorzystać jako składnik.'],
+    bicycle:[`Ride ${Math.round((bicycleSpeed-1)*100)}% faster than walking. No distance limit.`,
+      `Jazda jest o ${Math.round((bicycleSpeed-1)*100)}% szybsza od marszu. Zasięg bez ograniczeń.`],
     chariot:['Helps in wildlife encounters.','Pomaga w starciach ze zwierzętami.'],
     wagon:['Gather 1 extra food, except water.','Daje 1 dodatkową porcję żywności przy zbiorze. Nie dotyczy wody.'],
     hoist:['Gather 2 extra units of stone or minerals.','Pozwala zebrać o 2 sztuki kamienia lub minerałów więcej.'],
@@ -78,7 +80,7 @@ function effect(w,item){
       'Dwukrotnie przyspiesza budowę i daje 2 dodatkowe sztuki drewna, kamienia lub minerałów przy zbiorze.']
   }[item]
   const saving=item==='sled'?25:Math.round((1-(transport[item]??1))*100)
-  const travel=saving?local(`Walking costs ${saving}% less energy with no load surcharge. `,`Marsz kosztuje o ${saving}% mniej energii, niezależnie od obciążenia. `):''
+  const travel=saving?local(`Travel costs ${saving}% less energy over the same distance, regardless of load. `,`Podróż na tym samym dystansie kosztuje o ${saving}% mniej energii, niezależnie od obciążenia. `):''
   return meal+travel+(benefit?local(...benefit):'')
 }
 

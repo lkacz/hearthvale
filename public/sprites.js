@@ -100,11 +100,11 @@ function colors(index) {
     X: INK, W: '#fff7de', Y: '#ffcb47', O: '#d9792d', L: '#b57248', B: '#743e34', K: '#492b34' }
 }
 
-function outfit({ block, stamp }, side, back, step, rest) {
+function outfit({ block, stamp }, side, back, step, rest, seated) {
   const shift = side ? 1 : 0
   const y = rest ? 1 : 0
   // Boots and cuffs
-  for (const leg of [-1, 1]) {
+  if (!seated) for (const leg of [-1, 1]) {
     const raised = step === leg ? 1 : 0
     const x = 10 + leg * (rest ? 4 : 3 - shift) + (step && side ? leg : 0)
     stamp(x, 24 - raised, rest ? 'XBBX LBBK BKKK' : 'KKKK BLBB BKKK')
@@ -120,7 +120,7 @@ function outfit({ block, stamp }, side, back, step, rest) {
       '.KKK. KLLBK KLLBK KBBKK KLYBK KBLBK .KKK.' :
       '..KKKK.. .KLLLLK. KLLLBBBK KLBYYBBK KBBKKBBK KLLBLBBK .KKKKKK.')
   }
-  for (const hand of [-1, 1]) {
+  if (seated!=='bicycle') for (const hand of [-1, 1]) {
     if (side && hand === 1) continue
     const x = side ? 9 + step : hand === -1 ? 5 : 16
     stamp(x, 20 + y + (step === hand && !back ? -1 : 0),
@@ -324,11 +324,11 @@ function hair(tile, style, side, back, closed) {
   }
 }
 
-function frame(index, direction, step, rest, blink, expression) {
+function frame(index, direction, step, rest, blink, expression, seated) {
   const tile = bitmap(24, 28, colors(index))
   const side = direction === 'left' || direction === 'right'
   const back = direction === 'up'
-  outfit(tile, side, back, step, rest)
+  outfit(tile, side, back, step, rest, seated)
   hair(tile, index % 10, side, back, rest || blink)
   if(expression && !back) {
     const center=side?14:11
@@ -354,15 +354,15 @@ function frame(index, direction, step, rest, blink, expression) {
 
 /** Draw a 24 x 28 villager using bottom-center world coordinates. Time is in seconds. */
 export function drawVillager(ctx, index, x, y, scale = 1, {
-  direction = 'down', walking = false, time = 0, resting = false, carrying = null, expression = '',
+  direction = 'down', walking = false, time = 0, resting = false, carrying = null, expression = '', seated = '',
 } = {}) {
   const clock = time + index * 0.317
   const step = walking && !resting ? [0, 1, 0, -1][Math.floor(clock * 10) % 4] : 0
   const blink = expression!=='dying' && expression!=='shocked' && !resting && clock % 4.7 > 4.55
   const lift = step ? scale : resting ? -scale : 0
   const top = y - 28 * scale - lift
-  const key = [index, direction, step, resting, blink, expression].join('/')
-  blit(ctx, key, () => frame(index, direction, step, resting, blink, expression),
+  const key = [index, direction, step, resting, blink, expression, seated].join('/')
+  blit(ctx, key, () => frame(index, direction, step, resting, blink, expression, seated),
     x - 12 * scale, top, 24 * scale, 28 * scale)
   if (carrying) {
     const offset = direction === 'up' ? -5 : direction === 'left' ? -13 : 3

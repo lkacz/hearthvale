@@ -659,6 +659,20 @@ function paint(ctx,type){
         for(const x of [25,69])wheel(x,78,15)
         break
       }
+      case 'bicycle':
+        for(const x of [22,78]){
+          e(x,65,20,20,'#1637468c',ink,9)
+          e(x,65,20,20,null,vertical(45,40,steel),4)
+          g(x,65,0,()=>line('M-16 0H16M0 -16V16M-12 -12L12 12M-12 12L12 -12','#d1fcff',1.8))
+        }
+        beam('M22 65L40 40L49 66L22 65M40 40H69L49 66M78 65L66 25',vertical(25,40,aqua),5)
+        beam('M40 40L37 29M66 25L71 16H58',steel[1],3)
+        beam('M29 28H42M58 16H63',bronze[1],5)
+        for(const x of [22,78])disc(x,65,4,gold,ink,2)
+        disc(49,66,8,gold,ink,3)
+        beam('M49 66L55 77H60',ivory,2)
+        disc(73,31,5,gold,ink,2)
+        break
       case 'sled':
         beam('M9 81H77Q90 81 91 61',steel[1],7)
         woodBar('M22 56V78M67 56V78M12 54H78M13 54V28H20')

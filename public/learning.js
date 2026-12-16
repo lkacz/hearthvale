@@ -1,5 +1,6 @@
 import {roster} from './roster.js'
-import {feelings} from './experience.js'
+import {feelings,packSize} from './experience.js'
+import {vehicle} from './transport.js'
 import {sheltered} from './map.js'
 import {decisionWait} from './waiting.js'
 import {parameter} from './parameters.js'
@@ -84,7 +85,7 @@ export function openTrial(w,a,c,night){
   for(const key of Object.keys(trial))if(trial[key]==null)delete trial[key]
   m.open={trial,start:w.time,life:a.lives,x:a.x,y:a.y,inside:sheltered(w,a),night,travel:a.stats.distance,
     extension:a.exploration?.extension||0,
-    hydrated:a.hydratedUntil>w.time,sled:a.sledRemaining>0,cart:a.inventory.cart>0,
+    hydrated:a.hydratedUntil>w.time,ride:vehicle(a),load:packSize(a),
     inventory:{...a.inventory},...vitals(w,a)}
 }
 
@@ -102,7 +103,7 @@ function keepExample(m,row){
   const same=r=>r.action===row.action && r.item===row.item && r.want===row.want &&
     r.name===row.name && r.target===row.target && r.ok===row.ok &&
     r.reason===row.reason && Math.floor((r.startEnergy||0)/25)===Math.floor((row.startEnergy||0)/25) &&
-    r.sheltered===row.sheltered && r.hydrated===row.hydrated && r.sled===row.sled &&
+    r.sheltered===row.sheltered && r.hydrated===row.hydrated && r.sled===row.sled && r.ride===row.ride &&
     r.load===row.load && r.carried?.join('|')===row.carried?.join('|') &&
     Math.sign(r.energy)===Math.sign(row.energy) && Math.sign(r.health)===Math.sign(row.health)
   m.examples=[row,...(m.examples||[]).filter(r=>!same(r))].slice(0,24)
@@ -144,8 +145,9 @@ export function closeTrial(w,a,reason){
     const newGround=Math.round((a.exploration?.extension||0)-(p.extension??0))
     if(newGround>0)row.newGround=newGround
     if(p.hydrated)row.hydrated=true
-    if(p.sled)row.sled=true
-    if(p.cart)row.cart=true
+    if(p.ride)row.ride=p.ride
+    if(p.sled || p.ride==='sled')row.sled=true
+    if(p.cart || p.ride==='cart')row.cart=true
   }
   if(p.inside)row.sheltered=true
   // Only record what was actually carried. The villager can compare trials
@@ -158,7 +160,7 @@ export function closeTrial(w,a,reason){
     row.carried=Object.keys(p.inventory).filter(k=>k!==row.item).sort()
     row.startEnergy=round(p.energy)
   }
-  if(row.action==='move' || row.action==='gather')row.load=Object.values(p.inventory).reduce((n,x)=>n+x,0)
+  if(row.action==='move' || row.action==='gather')row.load=p.load??Object.values(p.inventory).reduce((n,x)=>n+x,0)
   m.trials++
   if(m.block){
     m.block.steps++

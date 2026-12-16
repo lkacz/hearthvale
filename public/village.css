@@ -57,6 +57,29 @@ dialog:has(#housing){width:min(555px,95vw)}
 #packSlots [role=list]{display:flex;gap:4px}
 #packSlots [role=listitem]{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:#121925;border:1px dashed #495364}
 #packSlots [data-item]{border:1px solid #736347;background:#363134}
+#transportSlot,#transportPicker button{white-space:normal;text-align:left;border:1px solid #414d60;background:var(--tile);border-radius:10px;color:var(--gold)}
+#transportSlot{width:100%;margin-top:8px;padding:6px 8px;gap:9px}
+#transportSlot i,#transportPicker button i:first-child{width:34px;height:34px;flex:none;color:var(--muted);background:#121925;border-radius:7px;border:1px dashed #495364}
+#transportSlot[data-vehicle] i{border:1px solid #736347;background:#363134}
+#transportSlot>span,#transportPicker button>span{flex:1;min-width:0;overflow-wrap:anywhere;color:var(--cream)}
+#transportSlot>span{font-size:13px;font-weight:550}
+#transportSlot b{font-weight:700}
+#transportSlot small,#transportPicker button small{display:block;color:#bcc8db;font-weight:500;line-height:1.35;margin-top:2px;font-variant-numeric:tabular-nums;text-wrap:balance}
+#transportSlot small{font-size:11.5px}
+#transportSlot[data-vehicle] small{color:var(--mint)}
+#transportPicker [role=group]{display:grid;gap:6px}
+#transportPicker button{padding:8px 11px;gap:10px}
+#transportPicker button i:first-child{width:40px;height:40px;border-style:solid;color:var(--gold)}
+#transportPicker button i:last-child{width:20px;height:20px;border-radius:50%;border:1px solid #637186;background:#121925;flex:none}
+#transportSlot:hover,#transportPicker button:hover{background:#323e52;border-color:#677792}
+#transportPicker [aria-pressed=true]{background:#393225;border-color:#eabb67}
+#transportPicker [aria-pressed=true] i:last-child{background:var(--gold);color:#322619;border-color:transparent}
+#transportPicker h3{margin-bottom:9px;font-size:15px}
+#transportPicker [data-vehicle-recipe]{gap:7px;padding:9px}
+@media(max-width:465px){
+  #transportPicker{padding:14px;gap:12px}
+  #transportPicker .grid{grid-template-columns:1fr}
+}
 #villageLife{display:grid;gap:8px}
 #villageLife button{justify-content:start;padding:0 12px;margin:0}
 #villageLife b{margin-left:auto;color:var(--gold)}

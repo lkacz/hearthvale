@@ -2168,5 +2168,5 @@ test('model actions can discover upgrades from an active sled and a traded produ
   await page.reload()
   await page.locator('#stock').click()
   await expect(page.locator('[data-equipment=caravan] b')).toHaveText('1')
-  await expect(page.locator('#inspectRecipes')).toContainText('4 / 92')
+  await expect(page.locator('#inspectRecipes')).toContainText('4 / 93')
 })

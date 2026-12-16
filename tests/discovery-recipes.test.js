@@ -33,7 +33,7 @@ test('discovery villagers and newcomers begin with no formulas, while legacy vil
 })
 
 test('each real recipe can be discovered in either order and remade only with enough physical goods',()=>{
-  assert.equal(Object.keys(FORMULAS).length,92)
+  assert.equal(Object.keys(FORMULAS).length,93)
   for(const [item,parts] of Object.entries(FORMULAS))for(const [x,y] of [parts,[...parts].reverse()]){
     const w=village(),[a]=w.agents
     a.inventory={[x]:2,[y]:2}

@@ -2,6 +2,7 @@
 // Only the view owns these rigs; they never advance an agent or sample its RNG.
 import * as T from './three.js'
 import {bake} from './kit3d.js'
+import {bicycle,cycleFrame,cycleWheel,cycleCrank,sledFrame,wheelbase,wagonFrame,wagonAxle} from './buildings3d.js'
 
 const {PI,sin,cos,abs,max,min}=Math
 const sides=[-1,1]
@@ -600,11 +601,47 @@ function stepLeg(leg,phase,height,walk,sitting,down,i){
   const lift=walk?max(0,sin(phase)):0
   const forward=sitting?20.5+i*4:down?-6+i*9:walk?-6.71*cos(phase):i*2.95-1.6
   const drop=height-(sitting?4.27:3.42)-4*lift
+  bendLeg(leg,forward,drop,sitting?.57:lift*.24)
+}
+function bendLeg(leg,forward,drop,tilt){
   const bend=Math.acos(max(-1,min(1,(forward*forward+drop*drop)/(2*15.32**2)-1)))
   const angle=Math.atan2(-forward,drop)-bend*.5
   leg.hip.rotation.x=angle
   leg.knee.rotation.x=bend
-  leg.boot.rotation.x=-angle-bend-(sitting?.57:lift*.24)
+  leg.boot.rotation.x=-angle-bend-tilt
+}
+
+// Each mounted actor shares the baked frame, wheels and crank with the other
+// riders. The relative movement of the wheel and crank follows the gear ratio.
+function rollingMount(root,kind){
+  const bike=kind==='bicycle'
+  const frame=part(root,'ride-'+kind,bike?cycleFrame:g=>wagonFrame(g,kind))
+  const {radius,span}=bike?bicycle:wheelbase
+  const draw=bike?cycleWheel:wagonAxle,key=bike?'wheel':'axle'
+  const front=part(frame,key,draw,0,radius,span)
+  const rear=part(frame,key,draw,0,radius,-span)
+  const crank=bike&&part(frame,'crank',cycleCrank,0,bicycle.axleY,bicycle.axleZ)
+  frame.name=kind
+  front.name='front-wheel'
+  rear.name='rear-wheel'
+  if(crank)crank.name='crank'
+  return {frame,front,rear,crank}
+}
+
+function gatherMantle(g,coat,mounted){
+  const mesh=coat.children[0].clone()
+  const geo=mesh.geometry=mesh.geometry.clone(),p=geo.attributes.position
+  for(let i=0;i<p.count;i++){
+    const y=p.getY(i)
+    if(y>=-4)continue
+    // Let the fabric spread on the ground at rest, or tuck its hem over
+    // the saddle so that the rear rack and wheel remain clear.
+    p.setY(i,-4+(y+4)*(mounted?.21:.11)+.19*sin(y*2))
+    const z=p.getZ(i)
+    p.setZ(i,mounted?z*max(.48,1+(y+4)*.024):z+(y+4)*.53)
+  }
+  geo.computeVertexNormals()
+  g.add(mesh)
 }
 
 export function villager3D(id){
@@ -613,7 +650,7 @@ export function villager3D(id){
   const root=group(),pelvis=group(root)
   const body=group(pelvis)
   const coat=part(body,key+'coat',g=>torso(g,c))
-  let folded
+  let folded,tucked,wheels,sled
   const tails=part(pelvis,key+'tails',g=>coattails(g,c))
   const head=part(body,key+'head',g=>{face(g,c);hair(g,c)},0,29.52,.47)
   const eyeset=part(head,'eyes'+c.k,g=>eyes(g,c),0,0)
@@ -624,6 +661,7 @@ export function villager3D(id){
     const hip=part(pelvis,'thigh'+c.base,g=>thigh(g,c),s*3.92)
     const knee=part(hip,'shin'+c.base,g=>shin(g,c),0,-15.32)
     const boot=part(knee,'boot',shoe,0,-15.32)
+    boot.name=s<0?'left-boot':'right-boot'
     legs.push({hip,knee,boot})
     const arm=part(body,key+'sleeve'+s,g=>sleeve(g,c,s),s*(c.slender?7.81:8.51),16.82)
     const elbow=part(arm,key+'hand'+s,g=>forearm(g,c,s),0,-11.21)
@@ -631,42 +669,51 @@ export function villager3D(id){
   }
   root.scale.x=c.slender?.94:1.04
   root.scale.y=c.k===5?1.034:c.k===1?.96:1
-  function pose({time=0,walking=false,resting=false,collapsed=false,carrying,expression,action='',guard=false}={}){
+  root.rotation.order='YXZ'
+  function pose({time=0,walking=false,resting=false,collapsed=false,carrying,expression,action='',guard=false,
+    ride,distance=0}={}){
     const t=time+id*.317,phase=t*PI*1.81
     const shock=expression==='shocked',sad=expression==='sad',happy=expression==='happy'
     const down=collapsed||expression==='dying'
-    const walk=walking&&!down&&!resting
     const sit=resting&&!down
-    const work=!down&&!sit&&!walk&&/^(Gather|Build|Work|Craft|Mak|Bak|Invent)/.test(action)
+    const mounted=!!ride&&!down&&!sit
+    const bike=mounted&&ride==='bicycle',skid=mounted&&ride==='sled'
+    const lift=mounted&&!bike&&!skid?wheelbase.lift:0
+    const walk=walking&&!down&&!resting&&!mounted
+    const work=!down&&!sit&&!walk&&!mounted&&/^(Gather|Build|Work|Craft|Mak|Bak|Invent)/.test(action)
     const social=!down&&!sit&&!walk&&/^(Talk|Speak|Giv|Teach|Negotiat|Trad)/.test(action)
     const meal=!down&&!sit&&!walk&&/^(Eating|Drinking)/.test(action)
     const breath=sin(t*(sit?1.72:2.55)),swing=walk?cos(phase):0
     const beat=work?.5+.5*sin(t*5.26):0
-    const height=down?17.37:sit?5.82:walk?33.59-.71*swing*swing:33.69+.043*breath
-    pelvis.position.y=height
-    body.rotation.set(down?.83:sit?.19:walk?.1:work?.12+.35*beat:(c.aged?.084:.031)+.014*breath,swing*.12,down?.097+.024*sin(t*7):swing*.047)
-    body.scale.y=1+.008*breath
-    if(sit&&!folded){
-      // A seated figure gathers its mantle against the ground. Keep the
-      // resulting pleats in a separate shared mesh for this costume.
-      folded=part(body,key+'seated',g=>{
-        const mesh=coat.children[0].clone()
-        const geo=mesh.geometry=mesh.geometry.clone(),p=geo.attributes.position
-        for(let i=0;i<p.count;i++){
-          const y=p.getY(i)
-          if(y>=-4)continue
-          p.setY(i,-4+(y+4)*.11+.19*sin(y*2))
-          p.setZ(i,p.getZ(i)+(y+4)*.53)
-        }
-        geo.computeVertexNormals()
-        g.add(mesh)
-      })
+    const height=bike?39.5:mounted?16.5+lift:down?17.37:sit?5.82:walk?33.59-.71*swing*swing:33.69+.043*breath
+    const offset=bike?-5.25:mounted?-4.9:0
+    const rotation=distance/(bike?bicycle.radius:wheelbase.radius),pedal=rotation/bicycle.ratio
+    if(mounted&&!skid){
+      if(wheels?.frame.name!==ride){
+        wheels?.frame.removeFromParent()
+        wheels=rollingMount(root,ride)
+      }
+      wheels.front.rotation.x=wheels.rear.rotation.x=rotation
+      if(bike)wheels.crank.rotation.x=pedal
     }
-    coat.visible=!sit
+    if(skid&&!sled){
+      sled=part(root,'sled',sledFrame)
+      sled.name='sled'
+    }
+    if(wheels)wheels.frame.visible=mounted&&!skid
+    if(sled)sled.visible=skid
+    pelvis.position.set(0,height,offset)
+    if(mounted)body.rotation.set((bike?.43:-.08)+breath*.009,0,bike?.017*sin(pedal):0)
+    else body.rotation.set(down?.83:sit?.19:walk?.1:work?.12+.35*beat:(c.aged?.084:.031)+.014*breath,swing*.12,down?.097+.024*sin(t*7):swing*.047)
+    body.scale.y=1+.008*breath
+    if(sit&&!folded)folded=part(body,key+'seated',g=>gatherMantle(g,coat,false))
+    if(mounted&&!tucked)tucked=part(body,key+'riding',g=>gatherMantle(g,coat,true))
+    coat.visible=!sit&&!mounted
     if(folded)folded.visible=sit
-    head.rotation.set(down?.51:sit?.19:work?.04:shock?-.31:sad?.12:walk?-.18:-.155+.023*breath,
+    if(tucked)tucked.visible=mounted
+    head.rotation.set(mounted?-body.rotation.x+(sad?.12:-.07):down?.51:sit?.19:work?.04:shock?-.31:sad?.12:walk?-.18:-.155+.023*breath,
       walk?-.087*swing:.156*sin(t*.71),sad?-.107:walk?.028*swing:.018*cos(t*1.44))
-    tails.scale.y=sit?.26:down?.68:1
+    tails.scale.y=sit||mounted?.26:down?.68:1
     tails.rotation.set(walk?.112+.043*swing:0,-swing*.066,.017*breath)
     const close=sit||down||(!shock&&t%4.83>4.67)
     eyeset.scale.y=close?.078:shock?1.19:happy?.87:1
@@ -674,16 +721,32 @@ export function villager3D(id){
     for(let i=0;i<looks.length;i++)looks[i].visible=i===face
     for(let i=0;i<2;i++){
       const s=sides[i]
-      stepLeg(legs[i],phase+i*PI,height,walk,sit,down,i)
+      const leg=legs[i]
       const {arm,elbow}=arms[i]
+      leg.hip.position.x=s*(bike?5.86:3.92)
+      if(mounted){
+        if(bike){
+          // Aim each ankle a boot sole above and just behind its own pedal.
+          const reach=bicycle.axleZ+s*bicycle.lever*sin(pedal)-offset-2.27
+          const drop=height-bicycle.axleY-s*bicycle.lever*cos(pedal)-4.08
+          bendLeg(leg,reach,drop,0)
+        }else bendLeg(leg,22.64,height-lift-11.78,0)
+        arm.rotation.set(bike?-.826:-.64,0,bike?0:s*.095)
+        elbow.rotation.x=bike?-.82:-.45
+        continue
+      }
+      stepLeg(leg,phase+i*PI,height,walk,sit,down,i)
       const hold=carrying&&s>0&&!down,wave=social&&s<0
       arm.rotation.z=s*(down?.28:wave?.38:hold?.16:guard?.41:.145+.02*breath)
       arm.rotation.x=down?-.84:hold?-.42:sit?-.62:work?-.72+.44*beat:wave?-.58:shock?-.55:guard?-.47:walk?-.31*s*swing:.03+.025*breath
       elbow.rotation.x=down?-.19:hold?-1.33:work?-.68:wave?-.99+.27*sin(t*4.8):meal?-2:guard||shock?-1.27:sit?-.76:-.26
     }
     hand.visible=!down
-    hand.position.set(c.slender?9.28:10.12,10.96+breath*.076,17.42)
-    hand.rotation.x=-body.rotation.x
+    const holder=mounted?root:body
+    if(hand.parent!==holder)holder.add(hand)
+    if(mounted)hand.position.set(0,bike?30.34:8.36+lift,bike?-21:-18.75)
+    else hand.position.set(c.slender?9.28:10.12,10.96+breath*.076,17.42)
+    hand.rotation.x=mounted?0:-body.rotation.x
   }
   pose()
   return {root,hand,pose}

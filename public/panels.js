@@ -13,6 +13,7 @@ import {meaningPreview} from './meaning-view.js'
 import {nightPreview} from './night-view.js'
 import {RECIPES,MEALS,FORMULAS,knownFormulas,MINERALS,recipeTier,foodEnergy} from './exchange.js'
 import {readyToCraft,local} from './tech-view.js'
+import {transportSlot} from './transport-view.js'
 import {regionAt} from './frontier.js'
 import {opinion} from './affinity.js'
 import {titleOf,benefitsText,grantStatus} from './titles.js'
@@ -23,7 +24,7 @@ import {regionalStocks,workshops} from './economy-view.js'
 import {survivalState} from './survival.js'
 import {parameter} from './parameters.js'
 import {decisionWait} from './waiting.js'
-import {CAPACITY,feelings,possessions,expressionFor,recentTheft} from './experience.js'
+import {CAPACITY,feelings,packPossessions,expressionFor,recentTheft} from './experience.js'
 
 export function totals(w) {
   const sums={apple:0,wood:0,stone:0,water:0}
@@ -219,7 +220,7 @@ function recipes(w,a) {
 export function detail(w,a,tracking) {
   const address=homeOf(w,a)
   const wait=decisionWait(a)
-  const bag=possessions(a)
+  const bag=packPossessions(a)
   const office=titleOf(w,a)
   const {fear,threat,low,vulnerable}=survivalState(w,a)
   const state=feelings(w,a)
@@ -252,6 +253,7 @@ export function detail(w,a,tracking) {
       ${office?`<button id="inspectTitle">${icon('crown',19)}<span><b translate="no">${esc(displayName(office.rule.name))}</b>
         <span>${esc(benefitsText(office.rule))}</span>${office.rule.item?`<span>${esc(grantStatus(w,office))}</span>`:''}</span>${icon('right',15)}</button>`:''}
       ${packSlots(bag)}
+      ${transportSlot(a)}
       ${feelingMeters(state)}
       ${mindControls(a)}
       <button id="manageHome" class="outline" data-resident-home="${esc(address?.id)}">

@@ -291,8 +291,10 @@ function tunic(){
 
   g(120,0,0,()=>{
     const first=side?1:stride*(back?-1:1)>0?1:-1
-    leg(first)
-    leg(-first)
+    if(!pose.seated){
+      leg(first)
+      leg(-first)
+    }
     g(0,bob,0,()=>{
       mantle()
       if(side){
@@ -300,7 +302,7 @@ function tunic(){
           ctx.scale(.68,1)
           pack()
         })
-        arm(1)
+        if(pose.seated!=='bicycle')arm(1)
       }
       g(side?5:0,rest?-5:0,0,()=>{
         if(side)ctx.scale(.87,1)
@@ -308,8 +310,10 @@ function tunic(){
         tunic()
         belt()
       })
-      arm(-1)
-      if(!side)arm(1)
+      if(pose.seated!=='bicycle'){
+        arm(-1)
+        if(!side)arm(1)
+      }
       if(back)pack()
       else g(side?11:0,0,0,()=>{
         if(side)ctx.scale(.87,1)

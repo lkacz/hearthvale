@@ -158,7 +158,7 @@ test('walking aids isolate sled wear, load and partial hydration on a measured r
     assert.ok(decide(w,0,{action:'gather',target:n.id}))
     step(w,2.8)
     near(a.stats.distance,46)
-    near(a.sledRemaining,0)
+    near(a.sledRemaining,extra.wagon?sled:0)
     near(energy-a.energy,46*.032*factor+2.8*.32)
     near(energy-a.energy,estimate.cost)
   }

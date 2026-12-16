@@ -3,7 +3,8 @@ import {parameter} from './parameters.js'
 import {HOUSING,shiftTime} from './housing.js'
 import {passiveDrain} from './residence.js'
 import {travelFactor,restBonus} from './titles.js'
-import {workRate,clinicAt,travelEnergy,walkDistance} from './benefits.js'
+import {workRate,clinicAt,travelEnergy,walkDistance,travelSeconds} from './benefits.js'
+import {useSled} from './transport.js'
 
 const precise=n=>Math.round(n*1e9)/1e9
 const display=n=>n>0?Math.max(.01,Math.round(n*100)/100):0
@@ -81,33 +82,32 @@ export function project(w,a,seconds=60) {
 export function tripCost(w,a,path,night,api,actionSeconds=1.8) {
   let length=0,p=a
   for(const q of path){length+=api.distance(p,q);p=q}
-  const speed=parameter(w,'speed'),webSpeed=walkDistance(1,1,w)
-  const slow=Math.min(length,Math.max(0,(a.webbedUntil??0)-w.time)*webSpeed)
-  const seconds=slow/webSpeed+(length-slow)/speed
+  const webSeconds=Math.max(0,(a.webbedUntil??0)-w.time)
+  const seconds=travelSeconds(length,webSeconds,w,a)
   const wetSeconds=Math.max(0,(a.hydratedUntil||0)-w.time)
-  const wet=Math.min(length,walkDistance(wetSeconds,slow/webSpeed,w))
+  const wet=Math.min(length,walkDistance(wetSeconds,webSeconds,w,a))
   const load=api.load(a),factor=travelFactor(w,a)
   if(!w.agents?.some(b=>b!==a && b.alive && (b.inventory?.caravan || night && b.inventory?.pavilion))){
     const cost=travelEnergy(w,a,length,wet,load)
     return {seconds,cost:cost*factor+passiveDrain(w,a,night,false,false)*(seconds+actionSeconds)}
   }
   const walker={...a}
-  let spent=0,walked=0
+  let spent=0,walked=0,elapsed=0
   for(const q of path){
     const leg=api.distance(walker,q),x=walker.x,y=walker.y
     let progress=0
     while(progress+1e-8<leg){
-      const remaining=Math.max(0,slow-walked)
-      const step=Math.min(leg-progress,walkDistance(.1,remaining/webSpeed,w))
-      const slowed=Math.min(step,remaining)
-      const dt=slowed/webSpeed+(step-slowed)/speed
+      const remaining=Math.max(0,webSeconds-elapsed)
+      const step=Math.min(leg-progress,walkDistance(.1,remaining,w,walker))
+      const dt=travelSeconds(step,remaining,w,walker)
+      elapsed+=dt
       spent+=passiveDrain(w,walker,night,false,false)*dt
       progress+=step
       walker.x=x+(q.x-x)*progress/leg
       walker.y=y+(q.y-y)*progress/leg
       const hydrated=Math.max(0,Math.min(step,wet-walked))
       spent+=travelEnergy(w,walker,step,hydrated,load)*factor
-      walker.sledRemaining=Math.max(0,(walker.sledRemaining||0)-step)
+      useSled(walker,step)
       walked+=step
     }
   }

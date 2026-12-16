@@ -27,6 +27,7 @@ export const RECIPES = {
   ration:['bread','berries'], feast:['tart','chowder'], tonic:['balsam','cordial'],
   greenhouse:['pump','mill'], bakery:['mill','basket'], clinic:['pump','balsam'],
   caravan:['wagon','chariot'], crane:['hoist','axe'], granary:['greenhouse','bakery'], pavilion:['tent','sled'],
+  bicycle:['cart','ore'],
   ...materialPairs
 }
 // In older villages two basic crafts are already common knowledge and
@@ -194,7 +195,10 @@ export function exchangeAction(w,a,c,api) {
   if(installed && !api.upgradeWorkshop(w,a,c.target,installed,item))return fail('I need to reach a fitted workshop.')
   for (const k of book[item]){
     if(k===installed)continue
-    if(k==='sled' && !owns(a,k))a.sledRemaining=0
+    if(k==='sled' && !owns(a,k)){
+      a.sledRemaining=0
+      if(a.preferredVehicle==='sled')delete a.preferredVehicle
+    }
     else take(a,k)
   }
   if (discover) learnFormula(a,item,'discovered',w.time)

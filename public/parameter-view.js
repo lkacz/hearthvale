@@ -5,6 +5,8 @@ import {decisionParameters,actionParameters} from './decision-parameters.js'
 import {moodParameters} from './mood-parameters.js'
 import {descriptions} from './decision-reference.js'
 import {localized,sourcesPanel,paintSources,showRules} from './parameter-observer.js'
+import {activePreset,applyPreset,restoreBeforePreset,standardPreset} from './world-presets.js'
+import {presetTitle,showPresets} from './preset-view.js'
 
 const local=(en,pl)=>language()==='pl'?pl:en
 const number=value=>String(Number(value.toFixed(2))).replace('.',local('.',','))
@@ -82,6 +84,7 @@ export function parameterButton(){
 export function parameterPanel(getWorld,save,changed){
   const box=$('parameters'),toggle=$('tune')
   let tab=0,previous=null,pending=false,reading=false,query='',person,stamp
+  let presets=false,selection
   const get=key=>parameter(getWorld(),key)
   function badge(){
     toggle.classList.toggle('adjusted',!!getWorld().parameters)
@@ -106,7 +109,9 @@ export function parameterPanel(getWorld,save,changed){
     const count=Object.keys(getWorld().parameters||{}).length
     $('parameterReset').disabled=!count && !previous
     $('parameterReset').textContent=previous?local('Undo reset','Cofnij reset'):local('Restore defaults','Przywróć domyślne')
-    $('parameterStatus').textContent=count?local('Changed','Zmieniono')+' · '+count:local('Default values','Domyślne')
+    const active=activePreset(getWorld())
+    $('parameterStatus').textContent=active===standardPreset?local('Default values','Domyślne'):
+      active?localized(active.name):local('Custom','Własne')+' · '+count
     for(const [i,section] of sections.entries()){
       box.querySelector('[data-section="'+i+'"]').classList.toggle('adjusted',
         section[3].some(key=>get(key)!==parameters[key].base))
@@ -135,7 +140,7 @@ export function parameterPanel(getWorld,save,changed){
     if(finish)flush()
   }
   function refresh(){
-    if(box.hidden || reading || tab!==3 || stamp===getWorld().time)return
+    if(box.hidden || reading || presets || tab!==3 || stamp===getWorld().time)return
     stamp=getWorld().time
     paintSources(getWorld())
   }
@@ -148,14 +153,34 @@ export function parameterPanel(getWorld,save,changed){
     slider.focus({preventScroll:true})
     slider.closest('.parameter-row').scrollIntoView({block:'center'})
   }
+  function choose(id){
+    const world=getWorld()
+    if(!(id?applyPreset(world,id):restoreBeforePreset(world)))return
+    selection=activePreset(world)?.id
+    previous=null
+    pending=true
+    flush()
+    list()
+    const selected=box.querySelector('[data-preset][aria-pressed=true]')
+    selected?.focus({preventScroll:true})
+  }
   function list(){
     const body=$('parameterList')
-    box.dataset.page=reading?'rules':sections[tab][0]
+    box.dataset.page=reading?'rules':presets?'presets':sections[tab][0]
+    $('parameterTitle').innerHTML=icon('tune',19)+(presets?presetTitle():title())
+    $('openPresets').setAttribute('aria-pressed',String(presets))
+    $('openPresets').innerHTML=icon(presets?'left':'map',17)+
+      (presets?local('Back to controls','Wróć do ustawień'):presetTitle())
     $('openRules').setAttribute('aria-pressed',String(reading))
     $('openRules').innerHTML=icon(reading?'left':'book',17)+
       (reading?local('Back to controls','Wróć do ustawień'):local('Rules and formulas','Reguły i wzory'))
     if(reading){
       showRules(getWorld(),sections,labels,descriptions,jump,query)
+      return
+    }
+    if(presets){
+      summary()
+      showPresets(getWorld(),sections,labels,selection,id=>{selection=id},choose,()=>choose())
       return
     }
     for(const button of box.querySelectorAll('[data-section]'))
@@ -211,6 +236,8 @@ export function parameterPanel(getWorld,save,changed){
     if(matchMedia('(max-width:800px)').matches)$('panel').classList.remove('open')
     previous=null
     reading=false
+    presets=false
+    selection=undefined
     query=''
     box.innerHTML=`<div class="tune-title row split">
       <h2 id="parameterTitle" class="row">${icon('tune',19)}${title()}</h2>
@@ -222,16 +249,28 @@ export function parameterPanel(getWorld,save,changed){
       <div class="tune-tabs" role="group" aria-label="${title()}">
         ${sections.map(([key,en,pl],i)=>`<button data-section="${i}">${local(en,pl)}</button>`).join('')}
       </div>
-      <button id="openRules" class="outline"></button>
+      <div class="tune-tools">
+        <button id="openPresets" class="outline"></button>
+        <button id="openRules" class="outline"></button>
+      </div>
+      <div id="presetCurrent" role="status"></div>
       <div id="parameterList"></div>
       <div class="tune-bottom">
         <span id="parameterStatus" class="fine" role="status"></span>
         <button id="parameterReset" class="mini"></button>
+        <button id="presetRestore" class="mini">${local('Restore mine','Przywróć moje')}</button>
+        <button id="presetApply" class="gold"></button>
         <p id="parameterError" role="alert" hidden>${local('Save failed. Changes apply to this session only.', 'Zapis nie powiódł się. Zmiany działają tylko w tej sesji.')}</p>
       </div>`
     box.hidden=false
     toggle.setAttribute('aria-expanded','true')
     $('closeParameters').onclick=()=>close(true)
+    $('openPresets').onclick=()=>{
+      flush()
+      presets=!presets
+      if(!presets)selection=undefined
+      list()
+    }
     $('openRules').onclick=()=>{
       flush()
       if(reading)query=$('findRule').value
@@ -262,10 +301,14 @@ export function parameterPanel(getWorld,save,changed){
   badge()
   return {open,close,badge,refresh,localize(){
     if(!box.hidden){
-      const restore=reading
+      const restore=reading,restorePresets=presets,selected=selection,undo=previous
       close()
       open()
-      if(restore){reading=true;list()}
+      reading=restore
+      presets=restorePresets
+      selection=selected
+      previous=undo
+      list()
     }
   }}
 }

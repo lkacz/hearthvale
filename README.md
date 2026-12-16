@@ -24,6 +24,28 @@ W menu **Ustawienia świata → Wygląd świata** wybierz [**2D – pikselowa**]
 
 **3D – Północ** · Przeciągaj z prawym przyciskiem myszy lub z klawiszem Shift, żeby obracać i pochylać kamerę. Przybliżaj kółkiem myszy. Na ekranie dotykowym użyj dwóch palców. Wybierz mieszkańca i włącz śledzenie. Klawisze **Q / E** obracają kamerę, **H** ukrywa lub przywraca interfejs, a **0** przenosi do wioski. Pod przyciskiem **3D** nad przyciskami powiększenia znajdziesz ustawienia ujęcia, powolny obrót, głębię ostrości, zapis zdjęcia PNG i trzy poziomy jakości. Deszcz i śnieg to efekty wizualne. Jeśli przeglądarka nie obsługuje WebGL 2, gra przełączy się na szczegółowe 2D. Atlas pozostaje ilustrowany.
 
+## World presets / Warianty świata
+
+Select a starting preset in **New village** or press **P → World presets** during play. Pick a tile to preview the scenario. **All changes** compares your current controls with the proposed ones, including any that return to their defaults. **Apply** replaces the entire slider set. **Restore mine** brings back the settings saved before your first switch, even after comparing several worlds or reloading. The simulation keeps its clock, memories, laws and past events. You can fine-tune any preset with the sliders.
+
+Wybierz wariant przy tworzeniu wioski albo naciśnij **P → Warianty świata** podczas gry. Kliknięcie kafelka pokazuje podgląd. **Wszystkie zmiany** porównują bieżące wartości z proponowanymi, również z tymi, które wrócą do ustawień domyślnych. **Zastosuj** zastępuje cały zestaw suwaków. **Przywróć moje** odtwarza ustawienia sprzed pierwszego przełączenia, także po kilku zmianach i odświeżeniu strony. Czas, pamięć, prawa i dotychczasowe wydarzenia pozostają w wiosce. Każdy wariant możesz dalej dostosować.
+
+| English | Polski | Main difference / Główna różnica |
+|---|---|---|
+| Heaven | Niebo | Abundance and little pain / Dostatek i niewielki ból |
+| Common table | Wspólny stół | Help and exchange are rewarding / Więcej przyjemności z pomocy i wymiany |
+| Scriptorium | Skryptorium | Reading can restore more energy / Więcej energii z lektury |
+| Far horizons | Horyzont | Cheap travel and strained village resources / Tanie wyprawy i wyjałowienie źródeł we wsi |
+| Equilibrium | Równowaga | Original defaults / Ustawienia domyślne |
+| Hermitage | Pustelnia | Comfort at home and weak social rewards / Komfort domu i słabe nagrody społeczne |
+| Bitter nights | Mroźne noce | Night drains reserves and stops regrowth / Nocą zapasy topnieją, a zasoby nie odrastają |
+| Glass hearts | Szklane serca | Strong social reactions in ordinary material conditions / Silne reakcje społeczne w zwyczajnych warunkach materialnych |
+| Hell | Piekło | Scarcity, slow healing and high distress / Niedobór, powolne gojenie i silne cierpienie |
+
+Presets leave personalities intact. None gives a fixed score bonus to a specific action. Physical and emotional conditions apply in all modes. Demo decision weights apply only to local discovery. To compare independent runs with the same starting cohort, run `node tools/preset-trials.js 77 10 480`.
+
+Warianty zachowują osobowości. Żaden nie premiuje bezpośrednio wyboru konkretnej czynności. Warunki fizyczne i emocjonalne działają we wszystkich trybach. Wagi decyzji dema dotyczą tylko lokalnego odkrywania. Polecenie `node tools/preset-trials.js 77 10 480` porównuje osobne przebiegi dla tej samej grupy początkowej.
+
 ## Live world parameters / Parametry świata
 
 Press **P**, click the sliders above zoom, or go to **World settings → World parameters**. The simulation keeps its current speed or pause state. Drag a slider for an immediate change, or type a value and confirm with Enter. The preview shows the total cost of walking 100 pixels outdoors by day with an empty pack, and how long 100 HP lasts at zero energy. Seconds follow the simulation clock.

@@ -3,6 +3,7 @@ import {makeServer} from '../server.js'
 import {createWorld} from '../public/sim.js'
 import {startDemo} from '../public/control.js'
 import {parameters} from '../public/parameters.js'
+import {worldPresets,presetById} from '../public/world-presets.js'
 
 let server,base
 const errors=[]
@@ -154,6 +155,78 @@ test('rules and active stimuli are observer-only, localized, searchable and link
   await page.locator('#openRules').click()
   await page.locator('#parameterReset').click()
   expect((await saved(page)).world.parameters).toBeUndefined()
+})
+
+test('presets preview all changes, support switching languages and keep the original controls after reload',async({page},info)=>{
+  await page.keyboard.press('p')
+  await page.locator('#slider-travel').fill('0')
+  await section(page,5).click()
+  await page.locator('#slider-bias_read').fill('-2')
+  const initial=await saved(page)
+  await page.locator('#openPresets').click()
+  await expect(page.locator('#presetCurrent')).toContainText('Własne')
+  const card=id=>page.locator('[data-preset="'+id+'"]')
+  await expect(page.locator('[data-preset]')).toHaveCount(worldPresets.length)
+  await card('glass').click()
+  await expect(page.locator('#presetInfo h3')).toHaveText('Szklane serca')
+  await page.locator('#presetDiff summary').click()
+  await expect(page.locator('#presetDiff .preset-value')).toHaveCount(Object.keys(presetById('glass').values).length+2)
+  await expect(page.locator('#presetDiff')).toContainText('Koszt marszu')
+  expect((await saved(page)).world).toEqual(initial.world)
+  await page.locator('#languageToggle').click()
+  await expect(page.locator('#presetInfo h3')).toHaveText('Glass hearts')
+  await page.locator('#presetApply').click()
+  await expect(card('glass')).toHaveAttribute('aria-current','true')
+  await expect(page.locator('#presetApply')).toBeDisabled()
+  await card('hell').click()
+  await page.locator('#parameters').screenshot({path:info.outputPath('presets-en.png')})
+  expect((await saved(page)).world.parameters).toEqual(presetById('glass').values)
+  await page.locator('#presetApply').click()
+  const changed=await saved(page)
+  expect(changed.world).toEqual({...initial.world,parameters:presetById('hell').values,beforePreset:initial.world.parameters})
+  await page.reload()
+  await page.locator('#tune').click()
+  await expect(page.locator('#parameterStatus')).toHaveText('Hell')
+  await page.locator('#openPresets').click()
+  await page.locator('#presetRestore').click()
+  await expect(page.locator('#presetCurrent')).toContainText('Custom')
+  await expect(page.locator('#presetRestore')).toBeHidden()
+  expect((await saved(page)).world).toEqual(initial.world)
+  await page.locator('#openPresets').click()
+  await expect(page.locator('#value-travel')).toHaveValue('0')
+})
+
+test('a new village has an explicit initial preset and mobile previews preserve the running clock',async({page},info)=>{
+  await page.locator('#settings').click()
+  await page.locator('#new').click()
+  await expect(page.locator('#newVillagePreset')).toHaveValue('valley')
+  await page.locator('#newVillagePreset').selectOption('winter')
+  await expect(page.locator('#newPresetInfo')).toContainText('Nocą')
+  await page.locator('#startPaused').uncheck()
+  await page.locator('#create').click()
+  await expect(page.locator('#modal')).toBeHidden()
+  expect((await saved(page)).world.parameters).toEqual(presetById('winter').values)
+  await page.locator('[data-speed="5"]').click()
+  await page.locator('#tune').click()
+  await page.locator('#openPresets').click()
+  await expect(page.locator('#presetCurrent')).toContainText('Mroźne noce')
+  await expect(page.locator('#presetRestore')).toBeHidden()
+  const time=await page.locator('#time').innerText()
+  for(const viewport of [{width:320,height:680},{width:740,height:360}]){
+    await page.setViewportSize(viewport)
+    await page.locator('[data-preset="library"]').click()
+    await page.locator('#parameters').screenshot({path:info.outputPath('presets-'+viewport.width+'.png')})
+    const list=page.locator('#parameterList')
+    expect(await list.evaluate(el=>el.clientHeight>45 && el.scrollWidth<=el.clientWidth)).toBe(true)
+    await expect(page.locator('#presetApply')).toBeInViewport()
+    await page.locator('[data-preset="heaven"]').click()
+    await page.locator('#presetDiff summary').click()
+    expect(await list.evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0)
+  }
+  await page.locator('#presetApply').click()
+  expect((await saved(page)).world.parameters).toEqual(presetById('heaven').values)
+  await expect(page.locator('#time')).not.toHaveText(time)
+  await expect(page.locator('[data-speed="5"]')).toHaveClass(/active/)
 })
 
 test('the complete set of controls fits a compact phone and a short landscape viewport',async({page})=>{

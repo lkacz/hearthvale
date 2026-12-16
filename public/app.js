@@ -24,6 +24,8 @@ import {SIGHT} from './distress.js'
 import {foodEnergy} from './exchange.js'
 import {parameter,setParameters} from './parameters.js'
 import {parameterPanel,parameterButton} from './parameter-view.js'
+import {newVillagePreset,bindVillagePreset} from './preset-view.js'
+import {presetById} from './world-presets.js'
 import {LOSS_SECONDS} from './experience.js'
 import {assembly} from './assembly.js'
 import {PENALTY,VOTING_SECONDS} from './constitution.js'
@@ -579,6 +581,7 @@ function newVillage(){
     'This replaces your current village and stops any active Codex run. Export first to keep a record of this world.'}</p>
     <label class="split">Initial villagers<input required type="number" id="population" min="1" max="100" value="10"></label>
     <label class="split">Random seed<input required type="number" id="seed" min="0" max="4294967295" value="${seed}"></label>
+    ${newVillagePreset()}
     <label class="split">Learn from experience<input type="checkbox" id="discovery" checked></label>
     <div class="fine">Start with local senses and no recipes. Uncheck to compare with the same seed, full rules and starter knowledge.</div>
     ${browserDemo?'<label class="split">Start paused<input type="checkbox" id="startPaused"></label>':`
@@ -586,12 +589,14 @@ function newVillage(){
     <div class="fine">The village waits for you to start a model run. Uncheck to start the local demo without Codex.</div>`}
     <div class="button-row"><button id="cancel" class="outline">Cancel</button><button id="create" class="gold">Start village</button></div>
     </div>`)
+  bindVillagePreset()
   $('cancel').onclick=settings
   $('create').onclick=()=>{
     if(!$('population').reportValidity() || !$('seed').reportValidity())return
     brain?.stop()
     const count=Number($('population').value)
-    w=createWorld({seed:Number($('seed').value),count,discovery:$('discovery').checked})
+    w=createWorld({seed:Number($('seed').value),count,discovery:$('discovery').checked,
+      parameters:presetById($('newVillagePreset').value).values})
     tuning.badge()
     restoreUsage(w)
     w.initialCount=count

@@ -15,8 +15,6 @@
 @media(min-width:1580px) and (max-width:1630px){
   header nav{gap:3px}
 }
-html[lang=pl] .tabs button:not(.icon){gap:5px;font-size:13px}
-html[lang=pl] #villagers i{display:none}
 html[lang=pl] #dialog .row.split{gap:8px}
 html[lang=pl] #dialog :is(label,.fine,p,small,summary,.law-effect){overflow-wrap:anywhere}
 html[lang=pl] #dialog button:not(.icon),html[lang=pl] #content :is(.outline,.mini){white-space:normal}
@@ -38,10 +36,6 @@ html[lang=pl] #readyGate .row{flex-wrap:wrap}
   :is(#codex,#source){padding:0 10px}
   nav .icon{width:33px}
   #clock{padding-left:9px}
-}
-@media(max-width:1140px){
-  html[lang=pl] .tabs button:not(.icon){font-size:12px;gap:4px}
-  html[lang=pl] .tabs i{display:none}
 }
 @media(min-width:801px) and (max-width:900px){
   header{gap:6px;padding:0 8px}

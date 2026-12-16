@@ -117,6 +117,12 @@ Język możesz zmienić podczas gry. W kolejnych zapytaniach Codex dostaje proś
 
 Use **PL** or **EN** in the toolbar, or open **World settings → Language**. The first visit follows the browser’s primary language, with English as the fallback. The preference is stored separately from your village. Switching languages keeps the current session, clock and selected villager. Future Codex turns use the new language for original prose. Already submitted turns, authored text and the raw model and export formats retain their original content.
 
+## Science / Nauka
+
+Open [**Science**](https://mindsettlers.lukaszkaczmarek.com/#science) to read [Aggression in five worlds](https://mindsettlers.lukaszkaczmarek.com/agresja.html?lang=en). Astra 6.3 conducted this internal AI study without human supervision. The report compares 192 demo simulations on revision `555e240`. It includes interactive charts, CSV data, a downloadable bilingual HTML copy and scripts to reproduce the runs. Its findings describe the demo algorithm.
+
+W zakładce [**Nauka**](https://mindsettlers.lukaszkaczmarek.com/#science) znajdziesz raport [Agresja w pięciu światach](https://mindsettlers.lukaszkaczmarek.com/agresja.html?lang=pl). Astra 6.3 przeprowadziła to wewnętrzne badanie AI bez nadzoru człowieka. Raport porównuje 192 symulacje w trybie demo w wersji `555e240`. Zawiera interaktywne wykresy, dane CSV, dwujęzyczną kopię HTML do pobrania i skrypty do powtórzenia eksperymentu. Wnioski dotyczą algorytmu demo.
+
 ## Observe a village
 
 - Drag to pan, scroll or press **+** and **−** to zoom, and press **0** to recenter. Space toggles pause. One full day takes eight minutes at normal speed.

@@ -14,6 +14,7 @@ import {housingView} from './housing-view.js'
 import {storageView} from './storage-view.js'
 import {techCatalog,local} from './tech-view.js'
 import {compare,network} from './research.js'
+import {scienceView} from './science.js'
 import {socialMonitor} from './social-view.js'
 import {personalityView} from './personality-view.js'
 import {plansView} from './plans-view.js'
@@ -156,7 +157,7 @@ function switchTab(name,keep=false,person=null) {
     scene.follow(false)
   }
   $('panel').classList.add('open')
-  for(const key of ['villagers','thoughts','insights']) $(key).classList.toggle('active',tab===key)
+  for(const key of ['villagers','thoughts','insights','science']) $(key).classList.toggle('active',tab===key)
   $('content').scrollTop=0
   updateThoughts=tab==='thoughts'?createThoughts(w,$('content'),person):null
   panelDirty=true
@@ -168,7 +169,13 @@ function renderPanel() {
   $('villagers').querySelector('span').textContent=roster(w).length
   const listing=tab==='villagers' && selected===null
   document.querySelector('footer').hidden=!listing
-  if(tab==='thoughts') {
+  if(tab==='science') {
+    // Keep the published study independent of live village refreshes.
+    if(pane.firstElementChild?.id!=='study' || pane.firstElementChild.lang!==language()){
+      pane.className=''
+      pane.innerHTML=scienceView()
+    }
+  } else if(tab==='thoughts') {
     updateThoughts()
   } else if(listing) {
     if(panelDirty) showRoster(w)
@@ -287,6 +294,7 @@ document.addEventListener('click',e=>{
 $('villagers').onclick=$('mobilePanel').onclick=()=>switchTab('villagers')
 $('thoughts').onclick=()=>switchTab('thoughts',false,selected)
 $('insights').onclick=$('stock').onclick=()=>switchTab('insights')
+$('science').onclick=()=>switchTab('science')
 $('hide').onclick=()=>$('panel').classList.remove('open')
 $('add').onclick=()=>{
   const a=addAgent(w)
@@ -701,5 +709,6 @@ const changeLanguage=localizePage(()=>{
 usage.paint()
 timing()
 collapse()
+if(location.hash==='#science')switchTab('science')
 refresh()
 requestAnimationFrame(frame)

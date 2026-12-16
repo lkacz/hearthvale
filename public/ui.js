@@ -11,6 +11,7 @@ export const stamp = time => {
   return [c.hour,c.minute].map(t=>String(t).padStart(2,'0')).join(':')
 }
 const paths = {
+  external:'M14 4h6v6M20 4 10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5',
   code:'M7 6l-5 6 5 6M17 6l5 6-5 6M14 3l-4 18',
   speech:'M9 18H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 4 1-4Z M8 11h.3m3.55 0h.3m3.55 0h.3',
   chest:'M3 11V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v3M3 11h7m4 0h7v9H3v-9M10 9h4v5h-4zM7 4v16M17 4v16',
@@ -27,6 +28,7 @@ const paths = {
   terminal:'M7 3h10l5 9-5 9H7l-5-9z M8 9l3 3-3 3m5 0h3',
   people:'M13.5 7.5a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM2 20v-1a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v1M17 4q6 3.5 0 7m2 3q3 1 3 6',
   chart:'M4 20V10m8 10V4m8 16v-7',
+  flask:'M8 3h8M10 3v6L3.8 18.5A1.7 1.7 0 0 0 5.2 21h13.6a1.7 1.7 0 0 0 1.4-2.5L14 9V3M7 14c3-2 7 2 10 0',
   thought:'M6 14a4 4 0 0 1-1-7.9A5 5 0 0 1 13 4a4.5 4.5 0 0 1 7 4 4 4 0 0 1-2 7.5h-3A5 5 0 0 1 6 14ZM6 18a1 1 0 1 1-2 0 1 1 0 0 1 2 0M2.5 21.5h.2',
   scroll:'M6 17V5a2 2 0 0 0-4 0v3h4M4 3h13a2 2 0 0 1 2 2v12M6 17h16v1a3 3 0 0 1-3 3H8a2 2 0 0 1-2-2zM10 8h5m-5 4h3',
   expand:'M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7',

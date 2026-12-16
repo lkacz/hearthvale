@@ -2,6 +2,7 @@
 import {goods} from './pl-economy.js'
 
 export const messages={
+  Science:'Nauka',
   'World parameters':'Parametry świata','World parameters (P)':'Parametry świata (P)',
   'World art style':'Wygląd świata','Art style for the entire world':'Styl graficzny całego świata',
   '3D – North':'3D – Północ','3D – Isometric':'3D – izometryczna',

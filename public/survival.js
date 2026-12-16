@@ -5,6 +5,7 @@ import {tripCost} from './foresight.js'
 import {mealFactor} from './titles.js'
 import {storedMeal} from './storage.js'
 import {visible} from './visibility.js'
+import {parameter} from './parameters.js'
 
 // Fear is situational. Personality changes the safety margin, never the
 // priority of staying alive. Neither the journal nor the UI drives decisions.
@@ -66,7 +67,7 @@ function findFood(w,a,night,api) {
     if(penalties && a.health<=healthRisk(w,a,gather,night,inside,n)+healthRisk(w,a,eat,night,inside))continue
     const unsafe=exposed(w,n)
     const race=w.agents.filter(b=>b!==a && b.pending?.command.target===n.id && api.distance(b,n)<d).length
-    const gain=foodEnergy(w,n.type)*(n.type==='wheat' && a.inventory.stone?2:1)*(inside?1.25:1)*mealFactor(w,a,n.type)
+    const gain=foodEnergy(w,n.type)*(n.type==='wheat' && a.inventory.stone?2:1)*(inside?1+parameter(w,'shelterMeal')/100:1)*mealFactor(w,a,n.type)
     // At zero energy movement stops. A bigger meal beyond walking range
     // cannot compensate for missing one we can still reach.
     const shortfall=Math.max(0,cost-a.energy)

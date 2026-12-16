@@ -1,6 +1,8 @@
 # Mindsettlers discovery audit
 
-**Verdict** — Discovery gives a new villager local senses, a small set of explicit starting facts and 34 actions. The model chooses what to attempt. A villager can learn without the engine deciding what a good life, a good law or a useful discovery should be. The world still has authored physics, a fixed action language and a separate, scripted local demo. A pretrained language model also brings prior knowledge.
+Discovery gives a new villager local senses, a small set of explicit starting facts and 34 actions. In Codex mode a pretrained model chooses what to attempt. It can bring prior knowledge. The browser demo uses a separate scoring algorithm, personal measurements, bounded memory, social evidence and seeded exploration. Physics, available actions, initial motives and language templates are designed by the authors.
+
+**Current demo**. Press **P → Rules and formulas** for the observer catalogue. **Stimuli** breaks down live pleasure and suffering for one resident. **Learning & attention → Local choice** shows ranked alternatives, numeric contributions and sensitivity to individual adjustments. The comparison holds the options and random draw fixed. It cannot remove the role of experience in generating those options. The observer catalogue, local episode history and choice scores stay out of the model input. The [recent comparison](DISCOVERY.md) covers the new local controller. The experiments below describe earlier revisions.
 
 The audit used the default **Learn from experience** setting. It covered the initial prompt, later evidence, real action execution, memory across lives, private and public records, and the asynchronous request path. It used no paid model decisions. Browser tests supplied controlled replies through the local server. Results about spontaneous behavior below describe the **offline demo**.
 
@@ -79,6 +81,7 @@ Run these commands from the project directory with the dependencies installed. T
 npm test
 npm run test:browser
 node tools/discovery-trials.js 11 71 216
+node tools/emergence.js 11 71 216
 node tools/agency-audit.js 11 71 216
 ```
 

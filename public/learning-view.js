@@ -43,7 +43,44 @@ function trialRows(m){
 const sight=r=>note(when(r.time)+' · '+r.name+' · '+r.action+(r.item?' '+r.item:''))
 const place=p=>note(when(p.seen)+' · '+p.type+' · '+p.id+' · '+p.x+', '+p.y)
 const inspection=o=>`<details><summary>${esc(cap(o.kind))} ${esc(o.id)} · ${when(o.seen)}</summary><pre>${esc(JSON.stringify(o,null,2))}</pre></details>`
-const average=r=>`<article><b>${what(r)}</b>${note(r.successes+' of '+r.count+' completed · mean energy '+delta(r.meanEnergy)+' · health '+delta(r.meanHealth))}</article>`
+const average=r=>`<article><b>${what(r)}</b>${note(r.successes+' of '+r.count+' completed · mean energy '+delta(r.meanEnergy)+' · health '+delta(r.meanHealth))}
+  ${r.moodCount?note('mean pleasure '+delta(r.meanPleasure)+' · mean suffering '+delta(r.meanSuffering)+' · '+r.moodCount+' trials'):''}</article>`
+
+function localChoice(choice){
+  if(!choice?.ranked?.length)return ''
+  const keys={base:'Starting score',memory:'Own experience',future:'Later effects',social:'Examples and reports',
+    terms:'Constraints',draw:'Exploration draw'}
+  const name=c=>esc(cap(t(c.action)))
+  const terms=s=>s.split(/( → | · )/).map(part=>{
+    const translated=t(part)
+    if(translated!==part)return esc(translated)
+    return part.split(/(\s+)/).map(k=>esc(k.startsWith('recipe:')?
+      t('Recipe')+' '+t(k.slice(7)):t(k))).join('')
+  }).join('')
+  const score=n=>n.toLocaleString(language(),{maximumFractionDigits:2,signDisplay:'exceptZero'})
+  const label=c=>`<span translate="no">${name(c)}${c.label?' · '+terms(c.label):''}</span>`
+  const comparisons=Object.entries(choice.without||{})
+  return `<section class="choiceReview">
+    <div class="row split"><h3>Local choice</h3>${note(when(choice.time))}</div>
+    <div class="row split"><span>Options considered</span><b>${choice.count}</b></div>
+    ${choice.ranked.map((c,i)=>`<details ${i?'':'open'}>
+      <summary>${label(c)}
+        <b translate="no">${score(c.score)}</b></summary>
+      <div class="choiceValues">
+        ${Object.entries(c.bias?{...keys,bias:'Observer adjustment'}:keys).map(([k,label])=>`<div><span>${label}</span>
+          <strong class="${c[k]>0?'positive':c[k]<0?'negative':''}" translate="no">${score(c[k])}</strong></div>`).join('')}
+      </div>
+      <small><span>Similar trials</span> · ${c.n}</small>
+    </details>`).join('')}
+    ${comparisons.length?`<aside>${comparisons.map(([key,c])=>
+      `<small><span>${key==='social'?'Without points for examples and reports':'Without points for own experience and later effects'}</span> → <strong>${label(c)}</strong></small>`).join('')}
+      ${note('Same options and draw. Only the indicated points are removed.')}</aside>`:''}
+    ${note('Scores compare options for this decision only. Higher scores win.')}
+    <details class="choiceHelp"><summary>Compare alternatives</summary>
+      ${note('Starting scores include needs, traits and the situation. Similar trials and later outcomes adjust them. Reports and examples can influence a choice without becoming personal evidence.')}
+      ${note('Constraints include recent repeats, danger and laws. The draw varies choices and balances groups of similar actions. Values are rounded.')}
+    </details></section>`
+}
 
 function memorySearch(w,a){
   const field=$('recallText'),panel=$('recallResults'),regular=$('recallOverview')
@@ -119,8 +156,9 @@ export function learningView(w,id,showDialog){
         <details><summary>Action instructions</summary><pre>${esc(rules)}</pre></details>
         <pre id="learningInput">${esc(JSON.stringify(JSON.parse(data),null,2))}</pre>`
     }else content=`<div class="attentionNote"><b>${esc(doing)}</b>
-        ${note(a.controlled?'Codex chooses the actions. Execution follows those orders until completion, failure or interruption.':'Local demo · A trial policy chooses experiments using observations and earlier results. No model calls.')}
+        ${note(a.controlled?'Codex chooses the actions. Execution follows those orders until completion, failure or interruption.':'Local simulation · Choices are scored in your browser. The comments use sentence patterns and measured results. No AI tokens are used.')}
         ${note('Traits affect which changes interrupt a plan. Urgent danger can stop movement immediately.')}</div>
+      ${!a.controlled && w.discovery?localChoice(m.localChoice):''}
       <h3>What prompted a decision</h3>${callRows({...m,calls:m.calls.slice(0,3)})}
       ${m.calls.length>3?'<details><summary>Earlier decisions</summary>'+callRows({...m,calls:m.calls.slice(3)})+'</details>':''}
       <h3>Recent trials</h3>${note('Net changes include travel, time and other events. They do not establish cause.')}${trialRows(m)}`

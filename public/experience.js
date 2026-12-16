@@ -1,7 +1,7 @@
 import {parameter} from './parameters.js'
 import {reactions} from './personality.js'
 import {comfort} from './comfort.js'
-import {homeOf,HOME_PLEASURE} from './residence.js'
+import {homeOf} from './residence.js'
 
 export const CAPACITY=6
 export const packSize=a=>Object.values(a.inventory).reduce((sum,qty)=>sum+qty,0)
@@ -66,29 +66,34 @@ export function rememberLawMood(w,a,pleasure,suffering){
 
 // No hidden clock or random draws. Viewing a profile, loading a save and
 // requesting a decision all evaluate exactly the same experience.
-export function feelings(w,a) {
+export function feelings(w,a,record) {
   const dying=!a.alive || a.health<=0 || a.energy<=0
   const reasons=[]
+  const threshold=parameter(w,'painThreshold')
   if(dying)reasons.push(!a.alive || a.health<=0?'Death':parameter(w,'exhaustion')?'Dying of exhaustion':'Collapsed')
   else {
     reasons.push(a.health>=100?'Full health':'Injured')
-    if(a.energy<35)reasons.push('Low energy')
+    if(a.energy<threshold)reasons.push('Low energy')
   }
   const shocked=a.shockUntil>w.time
   if(shocked)reasons.push('Shock')
   const {neuroticism:n,agreeableness:g,conscientiousness:c}=a.traits
+  const theftWeight=parameter(w,'theftPain')/100
   let lossPain=0,lossCount=0
   for(const loss of a.losses||[]){
     const remaining=weight(w,loss)
     if(!remaining)continue
     // Keep saved impacts intact. A preview only varies the trait contribution.
     lossPain+=remaining*(loss.impact+Math.round(.1*n)-Math.round(.1*(loss.neuroticismAtLoss??n)))
-    if(++lossCount<=2)reasons.push(w.agents[loss.thief].name+' stole my '+loss.item)
+    if(theftWeight && ++lossCount<=2)reasons.push(w.agents[loss.thief].name+' stole my '+loss.item)
   }
   if(lossCount>2)reasons.push((lossCount-2)+' more recent thefts')
-  if(dying)return {pleasure:0,suffering:100,reasons}
+  if(dying){
+    record?.('collapse',0,100)
+    return {pleasure:0,suffering:100,reasons}
+  }
 
-  const current=reactions(w,a)
+  const current=reactions(w,a,!!record)
   let reward=0,distress=0
   for(const event of current){
     reward+=event.pleasure
@@ -98,12 +103,28 @@ export function feelings(w,a) {
   if(reward)reasons.push(current.find(r=>r.pleasure).text)
   // Physical comfort and social pain can coexist. Only dying reaches 100
   // suffering, even after several losses and a severe injury.
-  const depleted=limit((35-a.energy)/35,1)
-  const strain=limit(lossPain+(shocked?8+.1*n+.06*g:0)+limit(distress,40))
-  const physical=a.health*(1-.5*depleted)*(1-strain/100)
-  const bonus=limit(reward,25)*Math.min(1,(100-physical)/30)*(1-strain/160)
+  const depleted=threshold?limit((threshold-a.energy)/threshold,1):0
+  lossPain*=theftWeight
+  const shockPain=shocked?(8+.1*n+.06*g)*(parameter(w,'shockPain')/100):0
+  const strain=limit(lossPain+shockPain+limit(distress,40))
+  const comfortLevel=a.health*(1-parameter(w,'energyComfortLoss')/100*depleted)
+  const physical=comfortLevel*(1-strain/100)
+  const room=Math.min(1,(100-physical)/30)
+  const bonus=limit(reward,25)*room*(1-strain/160)
+  const injuryPain=(100-a.health)*(.58+.0028*n)*(parameter(w,'injuryPain')/100)
+  const energyPain=depleted*(17+.12*c+.06*n)*(parameter(w,'energyPain')/100)
   let pleasure=Math.floor(limit(physical+bonus)+1e-9)
-  let suffering=Math.ceil(limit((100-a.health)*(.58+.0028*n)+depleted*(17+.12*c+.06*n)+strain,99)-1e-9) || 0
+  let suffering=Math.ceil(limit(injuryPain+energyPain+strain,99)-1e-9) || 0
+  if(record){
+    record('health',a.health,0)
+    record('injuryPain',0,injuryPain)
+    record('energyPain',comfortLevel-a.health,energyPain)
+    record('theftPain',-comfortLevel*lossPain/100,lossPain)
+    record('shockPain',-comfortLevel*shockPain/100,shockPain)
+    for(const event of current){
+      record(event.key,event.pleasure*room*(1-strain/160)-comfortLevel*event.suffering/100,event.suffering)
+    }
+  }
   if(a.lawMood?.length){
     let joy=0,pain=0
     for(const effect of a.lawMood){
@@ -111,6 +132,8 @@ export function feelings(w,a) {
       if(!remaining)continue
       joy+=remaining*effect.pleasure
       pain+=remaining*effect.suffering
+      record?.('lawReward',remaining*Math.max(0,effect.pleasure),remaining*Math.min(0,effect.suffering))
+      record?.('lawPenalty',remaining*Math.min(0,effect.pleasure),remaining*Math.max(0,effect.suffering))
     }
     if(joy>0 || pain<0)reasons.push('Constitutional reward')
     if(joy<0 || pain>0)reasons.push('Constitutional penalty')
@@ -123,12 +146,37 @@ export function feelings(w,a) {
     if(exploring || relief)reasons.push('Exploring beyond my previous reach · +'+exploring+' pleasure, −'+relief+' suffering')
     pleasure=limit(pleasure+reading+exploring)
     suffering=limit(suffering-relief,99)
+    record?.('bookPleasure',reading,0)
+    record?.('explorePleasure',exploring,-relief)
   }
   if(homeOf(w,a)){
-    pleasure=limit(pleasure+HOME_PLEASURE)
-    reasons.push('Having a home · +'+HOME_PLEASURE+' pleasure')
+    const home=parameter(w,'homePleasure')
+    pleasure=limit(pleasure+home)
+    if(home)reasons.push('Having a home · +'+home+' pleasure')
+    record?.('homePleasure',home,0)
   }
   return {pleasure,suffering,reasons}
+}
+
+// Only the observer asks for this breakdown. Each row reflects the current
+// decay and trait weights. Record caps and rounding as one balancing entry
+// instead of attributing the overflow to whichever source came last.
+export function feelingSources(w,a){
+  const rows=new Map()
+  function record(key,pleasure,suffering){
+    if(!pleasure && !suffering)return
+    const row=rows.get(key)||{key,pleasure:0,suffering:0}
+    row.pleasure+=pleasure
+    row.suffering+=suffering
+    rows.set(key,row)
+  }
+  let {pleasure,suffering}=feelings(w,a,record)
+  for(const row of rows.values()){
+    pleasure-=row.pleasure
+    suffering-=row.suffering
+  }
+  record('limits',Math.abs(pleasure)<1e-9?0:pleasure,Math.abs(suffering)<1e-9?0:suffering)
+  return [...rows.values()]
 }
 
 export function expressionFor(w,a,mood=feelings(w,a)) {
@@ -153,8 +201,9 @@ export function rememberLoss(w,owner,thief,unit,lastFood) {
   owner.losses=[loss,...(owner.losses||[])].slice(0,24)
   const why=worked?'I '+(source==='crafted'?'made':'gathered')+' it myself. ':
     source==='gift'?'It was a gift. ':''
-  return thief.name+' stole my '+item+'. '+why+'It hurts to lose it.'+
-    (lastFood?' I have nothing left to eat or drink.':'')
+  const pain=parameter(w,'theftPain')?'It hurts to lose it. ':''
+  return (thief.name+' stole my '+item+'. '+why+pain+
+    (lastFood?'I have nothing left to eat or drink.':'')).trimEnd()
 }
 
 // A loss can change willingness to interact without permanently ruling

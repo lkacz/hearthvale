@@ -1,4 +1,5 @@
 import {roster} from './roster.js'
+import {parameter} from './parameters.js'
 import {walkable,houseAt,crossesHouse,atDoor,crossesDoor,fullCottages} from './map.js'
 import {chunk,wildernessWalkable} from './frontier.js'
 import {spawnBeast} from './wildlife.js'
@@ -11,7 +12,8 @@ export const passable=(w,x,y)=>!houseAt(w,x,y) && terrain(w,x,y)
 const address=(i,j)=>i+','+j
 const ground=(w,key)=>chunk(w.seed,...key.split(',').map(Number),!w.legacyRegions?.[key])
 const materials=new Set(['crystal','fiber','stone','wood','ore','amber','pearl'])
-const regrowth=type=>type==='water'?11:materials.has(type)?53:34
+export const regrowth=type=>type==='water'?11:materials.has(type)?53:34
+export const strainStep=(w,type)=>(materials.has(type)?.32:.09)*(parameter(w,'strain')/100)
 
 // Only residents activate terrain. Sleeping chunks need a small delta until
 // their stock has grown back. Neither panning nor atlas previews change it.
@@ -33,7 +35,7 @@ function contents(w,key,activate=false) {
   })
   return {nodes,beasts,camps:tile.camps.map(c=>({...c,zone:key}))}
 }
-export function grow(n,delta,pumps=[]) {
+export function grow(n,delta,pumps=[],w) {
   if(n.dropped)return
   if(n.amount>=n.max){
     if(n.strain){
@@ -51,7 +53,8 @@ export function grow(n,delta,pumps=[]) {
     if(site)recordService(site.pump,'irrigated')
     if(!n.zone && n.type!=='water'){
       const material=materials.has(n.type)
-      n.strain=Math.min(material ? 1.6 : .45,(n.strain||0)+(material ? .32 : .09))
+      const added=strainStep(w,n.type)
+      if(added)n.strain=Math.min(material ? 1.6 : .45,(n.strain||0)+added)
     }
   }
 }

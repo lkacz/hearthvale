@@ -7,7 +7,7 @@ import {withinNotice} from './wildlife.js'
 import {workRate} from './benefits.js'
 import {parameter} from './parameters.js'
 import {visible,knownPlace} from './visibility.js'
-import {vacancies,HOME_PLEASURE,HOME_NIGHT_SAVING} from './residence.js'
+import {vacancies} from './residence.js'
 
 export const HOUSING=Object.freeze({
   wood:2,stone:1,seconds:18,shift:6,cost:1,reach:68,width:120,height:100
@@ -250,7 +250,7 @@ export function housingSnapshot(w,a) {
     plots:availablePlots(w,a).map(p=>[p.x,p.y])}
 }
 
-export const housingRules=w=>'Each finished cottage, including s1, shelters up to '+COTTAGE_CAPACITY+' living villagers within '+SHELTER_RADIUS+'px of its door. Places go to arrivals, never reserved. Leaving or dying frees a place. A full cottage blocks new entry and gives outsiders no protection. housing shows occupant IDs and free places. Camps are uncapped. Separately, each completed cottage has '+COTTAGE_CAPACITY+' resident slots. Use standalone rest target=cottage ID want=home to settle or move in on arrival if there is a vacancy. Standalone rest want=leave without a target releases your home. A home gives +'+HOME_PLEASURE+' pleasure and '+HOME_NIGHT_SAVING+'% less passive energy loss at night even away. Your residence persists through rebirth. build: integer x,y for the entrance within '+survey+'px. Use a spare '+width+'×'+height+' plot extending north, clear of people, roads, supplies, stores and obstacles. housing.plots suggests open [x,y]. Walk there automatically. On arrival spend '+wood+' wood and '+stone+' stone, then work for up to '+shift+'s. work: target=unfinished house ID, walk there for another shift. Each worker spends '+parameter(w,'work')+' extra energy/s. Progress persists. Shelter begins at '+seconds+' worker-seconds.'
+export const housingRules=w=>'Each finished cottage, including s1, shelters up to '+COTTAGE_CAPACITY+' living villagers within '+SHELTER_RADIUS+'px of its door. Places go to arrivals, never reserved. Leaving or dying frees a place. A full cottage blocks new entry and gives outsiders no protection. housing shows occupant IDs and free places. Camps are uncapped. Separately, each completed cottage has '+COTTAGE_CAPACITY+' resident slots. Use standalone rest target=cottage ID want=home to settle or move in on arrival if there is a vacancy. Standalone rest want=leave without a target releases your home. A home gives +'+parameter(w,'homePleasure')+' pleasure and '+parameter(w,'homeSaving')+'% less passive energy loss at night even away. Your residence persists through rebirth. build: integer x,y for the entrance within '+survey+'px. Use a spare '+width+'×'+height+' plot extending north, clear of people, roads, supplies, stores and obstacles. housing.plots suggests open [x,y]. Walk there automatically. On arrival spend '+wood+' wood and '+stone+' stone, then work for up to '+shift+'s. work: target=unfinished house ID, walk there for another shift. Each worker spends '+parameter(w,'work')+' extra energy/s. Progress persists. Shelter begins at '+seconds+' worker-seconds.'
 
 // Offline choices remain optional. A villager weighs the value of additional
 // shelter against travel, current needs, and how much work is already nearby.

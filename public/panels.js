@@ -16,7 +16,7 @@ import {regionAt} from './frontier.js'
 import {opinion} from './affinity.js'
 import {titleOf,benefitsText,grantStatus} from './titles.js'
 import {HOUSING} from './housing.js'
-import {homeOf,homeLabel,HOME_PLEASURE,HOME_NIGHT_SAVING} from './residence.js'
+import {homeOf,homeLabel} from './residence.js'
 import {home} from './land.js'
 import {regionalStocks,workshops} from './economy-view.js'
 import {survivalState} from './survival.js'
@@ -255,7 +255,7 @@ export function detail(w,a,tracking) {
       ${mindControls(a)}
       <button id="manageHome" class="outline" data-resident-home="${esc(address?.id)}">
         ${icon('home',17)}<span>${address?`<b>${esc(homeLabel(address.id))}</b>
-          <small>+${HOME_PLEASURE} pleasure · −${HOME_NIGHT_SAVING}% night drain</small>`:'<b>No home</b>'}</span>
+          <small>+${parameter(w,'homePleasure')} pleasure · −${parameter(w,'homeSaving')}% night drain</small>`:'<b>No home</b>'}</span>
         ${address?'Manage':'Assign home'}${icon('right',14)}
       </button>
       ${penalty?`<button class="penalty${penalty.positive?' law-reward':''}">${pixel(penalty.positive?'coin':'heart',16)}${penalty.positive?'Last reward':penalty.deferred||penalty.summary==='No penalty'?'Last violation':'Last penalty'} · ${esc(penalty.summary||'−'+Number(penalty.loss.toFixed(2))+' HP')} · ${esc(penalty.rules.join(', '))}${icon('right',14)}</button>`:''}

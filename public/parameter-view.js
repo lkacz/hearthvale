@@ -1,16 +1,24 @@
 import {$,esc,icon,pixel} from './ui.js'
 import {language} from './language.js'
 import {parameter,parameters,overrides,normalizeValue,setParameters} from './parameters.js'
+import {decisionParameters,actionParameters} from './decision-parameters.js'
+import {moodParameters} from './mood-parameters.js'
+import {descriptions} from './decision-reference.js'
+import {localized,sourcesPanel,paintSources,showRules} from './parameter-observer.js'
 
 const local=(en,pl)=>language()==='pl'?pl:en
 const number=value=>String(Number(value.toFixed(2))).replace('.',local('.',','))
 const title=()=>local('World parameters','Parametry świata')
 const sections=[
   ['energy','Energy','Energia',['travel','drain','speed','load','night','rest','shelter','work']],
-  ['heart','Health','Zdrowie',['exhaustion','healing','restHealing','threshold','shock','shockSeconds','respawn','rebirth']],
-  ['apple','World','Świat',['nutrition','growth','nightGrowth','wildlife','web']]
+  ['heart','Health','Zdrowie',['exhaustion','healing','restHealing','threshold','shock','shockSeconds','respawn','rebirth','rebirthHealth']],
+  ['apple','World','Świat',['nutrition','shelterMeal','growth','nightGrowth','strain','looseLifetime','wildlife','web','webSeconds','retreatCount']],
+  ['mood','Stimuli','Bodźce',Object.keys(moodParameters)],
+  ['policy','Decisions','Decyzje',Object.keys(decisionParameters)],
+  ['actions','Actions','Czynności',Object.keys(actionParameters)]
 ]
 const labels={
+  ...Object.fromEntries(Object.entries(parameters).filter(([,v])=>v.label).map(([k,v])=>[k,v.label])),
   travel:['Walking cost','Koszt marszu','/ 100 px'],
   drain:['Passive energy loss','Stałe zużycie energii','/ s'],
   speed:['Walking speed','Prędkość marszu','px/s'],
@@ -39,12 +47,19 @@ const help=()=>[
   local('At zero energy villagers collapse even if HP loss is off. Natural healing starts above the threshold. New durations apply to the next shock or death.',
     'Przy braku energii mieszkaniec pada nawet bez utraty PZ. Zdrowie wraca powyżej progu energii. Nowe czasy dotyczą kolejnego szoku lub zgonu.'),
   local('100% keeps the base value. Night regrowth is a fraction of the adjusted daytime rate. At 0% damage animals can still give chase.',
-    '100% oznacza wartość bazową. Nocne odnawianie zależy od ustawionego tempa dziennego. Przy 0% obrażeń zwierzęta nadal mogą ścigać mieszkańców.')
+    'Nocne odnawianie zależy od ustawionego tempa dziennego. Przy 0% obrażeń zwierzęta nadal mogą ścigać mieszkańców.'),
+  local('These settings affect the simulated body and feelings in all modes. Inspect a resident above or open Rules for the formulas.',
+    'Ustawienia zmieniają odczucia i stan ciała we wszystkich trybach. Wybierz osobę powyżej albo zobacz wzory w Regułach.'),
+  local('Attention applies to discovery. All other settings here change the next local discovery decision. They do not direct Codex.',
+    'Próg uwagi działa w trybie odkrywania. Pozostałe wartości zmienią następną decyzję dema z odkrywaniem. Nie sterują modelem Codex.'),
+  local('Local discovery only. Add or subtract points for any available choice. Zero is neutral. This neither forces an action nor changes its consequences. A plan uses the plan adjustment once.',
+    'Tylko demo z odkrywaniem. Dodaj lub odejmij punkty za dostępną możliwość. Zero jest neutralne. Korekta nie wymusza działania ani nie zmienia jego skutków. Plan otrzymuje korektę za plan jeden raz.')
 ]
 function row(key){
   const [en,pl,u,up=u]=labels[key]
   const label=local(en,pl),unit=local(u,up)
   const {min,max,step,base}=parameters[key]
+  const info=parameters[key].help||descriptions[key]
   const reset=esc(local('Reset','Przywróć')+' · '+label+' · '+number(base)+' '+unit)
   return `<div class="parameter-row" data-control="${key}">
     <label for="slider-${key}">${label}</label>
@@ -54,6 +69,7 @@ function row(key){
     </div>
     <button class="parameter-revert" title="${reset}" aria-label="${reset}">${icon('rotate',15)}</button>
     <input id="slider-${key}" type="range" min="${min}" max="${max}" step="${step}">
+    ${info?`<div class="tune-hint">${esc(localized(info))}</div>`:''}
   </div>`
 }
 export function parameterButton(){
@@ -65,7 +81,7 @@ export function parameterButton(){
 // a journey, rewinds a consequence or requests a model turn.
 export function parameterPanel(getWorld,save,changed){
   const box=$('parameters'),toggle=$('tune')
-  let tab=0,previous=null,pending=false
+  let tab=0,previous=null,pending=false,reading=false,query='',person,stamp
   const get=key=>parameter(getWorld(),key)
   function badge(){
     toggle.classList.toggle('adjusted',!!getWorld().parameters)
@@ -115,14 +131,46 @@ export function parameterPanel(getWorld,save,changed){
       summary()
     }
     updateRow(key)
+    if(tab===3)paintSources(getWorld())
     if(finish)flush()
   }
+  function refresh(){
+    if(box.hidden || reading || tab!==3 || stamp===getWorld().time)return
+    stamp=getWorld().time
+    paintSources(getWorld())
+  }
+  function jump(key,search){
+    query=search
+    tab=sections.findIndex(s=>s[3].includes(key))
+    reading=false
+    list()
+    const slider=$('slider-'+key)
+    slider.focus({preventScroll:true})
+    slider.closest('.parameter-row').scrollIntoView({block:'center'})
+  }
   function list(){
+    const body=$('parameterList')
+    box.dataset.page=reading?'rules':sections[tab][0]
+    $('openRules').setAttribute('aria-pressed',String(reading))
+    $('openRules').innerHTML=icon(reading?'left':'book',17)+
+      (reading?local('Back to controls','Wróć do ustawień'):local('Rules and formulas','Reguły i wzory'))
+    if(reading){
+      showRules(getWorld(),sections,labels,descriptions,jump,query)
+      return
+    }
     for(const button of box.querySelectorAll('[data-section]'))
       button.setAttribute('aria-pressed',String(+button.dataset.section===tab))
     const keys=sections[tab][3]
-    const body=$('parameterList')
-    body.innerHTML=keys.map(row).join('')+'<p class="fine">'+help()[tab]+'</p>'
+    const description='<p class="fine">'+help()[tab]+'</p>'
+    body.innerHTML=(tab===3?sourcesPanel(getWorld(),person):'')+
+      (tab>=3?description:'')+keys.map(row).join('')+(tab<3?description:'')
+    if(tab===3 && $('stimulusPerson')){
+      $('stimulusPerson').onchange=()=>{
+        person=Number($('stimulusPerson').value)
+        paintSources(getWorld())
+      }
+      paintSources(getWorld())
+    }
     for(const key of keys){
       updateRow(key)
       const slider=$('slider-'+key),field=$('value-'+key)
@@ -162,6 +210,8 @@ export function parameterPanel(getWorld,save,changed){
     if($('modal').open)$('modal').close()
     if(matchMedia('(max-width:800px)').matches)$('panel').classList.remove('open')
     previous=null
+    reading=false
+    query=''
     box.innerHTML=`<div class="tune-title row split">
       <h2 id="parameterTitle" class="row">${icon('tune',19)}${title()}</h2>
       <button id="closeParameters" class="icon" aria-label="${local('Close','Zamknij')}">${icon('close')}</button></div>
@@ -172,6 +222,7 @@ export function parameterPanel(getWorld,save,changed){
       <div class="tune-tabs" role="group" aria-label="${title()}">
         ${sections.map(([key,en,pl],i)=>`<button data-section="${i}">${local(en,pl)}</button>`).join('')}
       </div>
+      <button id="openRules" class="outline"></button>
       <div id="parameterList"></div>
       <div class="tune-bottom">
         <span id="parameterStatus" class="fine" role="status"></span>
@@ -181,6 +232,12 @@ export function parameterPanel(getWorld,save,changed){
     box.hidden=false
     toggle.setAttribute('aria-expanded','true')
     $('closeParameters').onclick=()=>close(true)
+    $('openRules').onclick=()=>{
+      flush()
+      if(reading)query=$('findRule').value
+      reading=!reading
+      list()
+    }
     for(const button of box.querySelectorAll('[data-section]'))button.onclick=()=>{
       flush()
       tab=+button.dataset.section
@@ -194,6 +251,7 @@ export function parameterPanel(getWorld,save,changed){
       previous=reset?old:null
       pending=true
       for(const key of sections[tab][3])updateRow(key)
+      if(tab===3)paintSources(world)
       summary()
       flush()
     }
@@ -202,7 +260,12 @@ export function parameterPanel(getWorld,save,changed){
   }
   toggle.onclick=open
   badge()
-  return {open,close,badge,localize(){
-    if(!box.hidden){close();open()}
+  return {open,close,badge,refresh,localize(){
+    if(!box.hidden){
+      const restore=reading
+      close()
+      open()
+      if(restore){reading=true;list()}
+    }
   }}
 }

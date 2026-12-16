@@ -150,6 +150,7 @@ function share(w,a,{item,target},api) {
     }
     api.observation(w,b,'From '+a.name+' · '+report)
   }
+  if(peer && teaching && a.learning?.open)a.learning.open.finding='listener'
   if (!heard) return fail('Already known to everyone listening.')
   api.speak(w,a,report)
   api.event(w,a,'share',text,peer)
@@ -180,6 +181,7 @@ export function exchangeAction(w,a,c,api) {
   if (!Object.hasOwn(book,item)) {
     if(learning){
       const evidence='I tried '+c.item+' + '+c.want+'. Nothing combined. I kept both items.'
+      if(a.learning?.open)a.learning.open.finding='pair'
       experience(w,a,'blocked',evidence)
       return fail(evidence)
     }

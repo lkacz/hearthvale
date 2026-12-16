@@ -4,6 +4,7 @@ import {experience} from './personality.js'
 import {MEALS,STAPLES,FORMULAS,formula,learnFormula,foodEnergy,nutritionEnergy} from './exchange.js'
 import {ruleText,tally} from './constitution.js'
 import {roster} from './roster.js'
+import {publishedSample} from './local-culture.js'
 
 // The diary and posts live in separate stores. The library snapshot is the
 // only archive data a model can request.
@@ -179,6 +180,7 @@ export function archiveAction(w,a,c,api) {
         .filter(p=>!requested(p) && (p.id!==a.reading.id || p.page!==a.reading.page))].slice(0,8)
     }
     a.reading={id,author,text,time,replyTo,item,readAt:w.time,readLife:a.lives,...(title?{title}:{}),
+      ...(parent.sample?{sample:parent.sample}:{}),
       ...(pages>1?{page,pages,...(page+1<pages?{nextPage:page+1}:{})}:{})}
     const writer=libraryAuthor(w,author)
     const learned=item && learnFormula(a,item,'library',w.time,author,id)
@@ -213,6 +215,10 @@ export function archiveAction(w,a,c,api) {
   const id='l'+w.library.nextId++
   const post={id,time:w.time,life:a.lives,author:a.id,text,...(title?{title}:{}),readers:[],thread:parent?.thread||id,
     replyTo:parent?.id??null,recipient:parent?.author??null,item:c.item||null}
+  if(w.discovery && !a.controlled){
+    const sample=publishedSample(a,post,parent)
+    if(sample)post.sample=sample
+  }
   shelve(posts,post)
   const recipient=parent && parent.author!==a.id && !w.agents[parent.author]?.departed?w.agents[parent.author]:undefined
   const subject=parent?' replied to '+parent.id+' in the library':title?' published “'+title+'”':' wrote in the library'

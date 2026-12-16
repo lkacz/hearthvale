@@ -1,6 +1,7 @@
 import {t} from './i18n.js'
 import {goods,accusative} from './pl-economy.js'
 import {genitive} from './materials.js'
+import {activityNames} from './local-council.js'
 
 // Public law, vote and archive wording. Match complete game labels and
 // known report formats only. Free-form writing is rendered verbatim.
@@ -289,7 +290,15 @@ const lastPattern=/^Leave the last (?:([a-z]+) )?unit at each source$/
 const last=(_,item)=>'W każdym miejscu zbioru zostaw ostatnią sztukę'+(item?' ('+good(item)+')':'')
 const principlePattern=/^Followed · (.+?)\. Broken · (.+?)\.$/
 const principle=(_,obey,breach)=>'Przestrzeganie · '+action(obey)+'. Naruszenie · '+action(breach)+'.'
+const topics=Object.fromEntries(Object.entries(activityNames).map(([k,name])=>[name,k]))
+function topic(name){
+  if(!Object.hasOwn(topics,name))return name
+  const key=topics[name]
+  return key==='move'?'podróże':key==='rest'?'odpoczynek':action(key)
+}
+const voluntary=(s,label)=>Object.hasOwn(topics,label)?'Premia ('+topic(label)+')':s
 const rulename=text=>text.replace(banPattern,restriction).replace(dutyPattern,duty)
+  .replace(/^Reward ([a-z ]+)$/,voluntary)
   .replace(lastPattern,last).replace(principlePattern,principle).replace(/^charter clause (p\d+)$/,'zasada $1')
 const who=person=>person==='Observer'?'Obserwator':person
 const vote=v=>v==='yes'?'za':'przeciw'
@@ -314,6 +323,7 @@ const occupations={
   'Miller':'Młynarz','Forester':'Leśnik','Mason':'Kamieniarz','Well Keeper':'Opiekun studni','Forager':'Zbieracz'
 }
 export const job=text=>Object.hasOwn(occupations,text)?occupations[text]:text.replace(/^Keeper of ([a-z]+)$/,(_,k)=>'Opiekun '+ofGood(k))
+  .replace(/^Delegate for ([a-z ]+)$/,(s,label)=>Object.hasOwn(topics,label)?'Przedstawiciel ('+topic(label)+')':s)
 function publicRule(text){
   return text.split(' · ').map(s=>{
     const office=s.match(/^(Elect )?(\w+(?: \d+)?) as (.+)$/)
@@ -371,6 +381,7 @@ function plMood(s){
 // The offline villagers share short practical notes with these templates.
 // Never treat arbitrary observer prose as a request to translate it.
 function bookTitle(s){
+  if(s.startsWith('Field notes on '))return t(s)
   return s.replace(/^A caution about (\w+)$/,(_,k)=>'Uwaga na '+subject(k))
     .replace(/^Mixed results with (\w+)$/,(_,k)=>'Różne wyniki · '+good(k))
     .replace(/^Is (\w+) worth the trip\?$/,(_,k)=>'Czy warto iść po '+subject(k)+'?')
@@ -412,6 +423,7 @@ function bookAdvice(s){
 }
 
 function excerpt(s){
+  if(s.startsWith('Measure '))return t(s)
   if(!s.endsWith('…'))return t(s)
   // The log clips library cards at 80 characters. Render the complete
   // facts available in the preview without inventing the missing end.
@@ -432,6 +444,11 @@ function excerpt(s){
 // Local decision templates. Unrecognised explanations (including authored
 // text from prior model runs) retain their original wording.
 const argumentsPL={
+  'I have little evidence either way.':'Mam niewiele danych za lub przeciw.',
+  'I would receive the benefit.':'To mnie przypadnie ten przywilej.',
+  'I also gain energy from eating what I gather.':'Zyskuję też energię ze spożywania tego, co zbieram.',
+  'The reward matters to me.':'Zależy mi na nagrodzie.',
+  'I risk a penalty.':'Grozi mi kara.',
   'A harvest limit could spare supplies for others.':'Ograniczenie zbiorów pozwoliłoby zachować część zapasów dla innych.',
   'I need to gather my own supplies when I run short.':'Muszę móc uzupełnić zapasy, gdy zaczyna ich brakować.',
   'I want to save provisions for lean times.':'Chcę zachować żywność na gorsze czasy.',
@@ -549,8 +566,31 @@ const argumentsPL={
   'I’d like to know how rules are made here.':'Chcę wiedzieć, jak powstają tu reguły.'
 }
 Object.assign(messages,occupations,argumentsPL)
+function evidenceLine(s){
+  if(Object.hasOwn(argumentsPL,s))return argumentsPL[s]
+  const avg=s.match(/^My averages \((\d+) × ([a-z ]+)(?: \/ ([a-z]+))?\) were ([+\-\d., a-z]+)\.$/)
+  if(avg && Object.hasOwn(topics,avg[2])){
+    const [,count,label,item,values]=avg
+    const figures=values.replace(/([+\-][\d.]+) (energy|health|pleasure|suffering)/g,(_,n,k)=>number(n)+' '+gauges[k])
+    return cap(topic(label))+(item?' ('+good(item)+')':'')+' ×'+count+' · moje średnie zmiany wyniosły '+figures+'.'
+  }
+  return s.replace(/^My trust in the (proposer|nominee) is ([+\-\d.]+)\/100\.$/,(_,role,n)=>
+      'Moje zaufanie do '+(role==='proposer'?'wnioskodawcy':'osoby zgłoszonej do wyboru')+' wynosi '+number(n)+'/100.')
+    .replace(/^My contacts \((\d+) × ([a-z ]+)\) average ([+\-\d.]+)\/100 in trust\.$/,(_,n,label,k)=>
+      cap(topic(label))+' · liczba osób w moich kontaktach '+n+', średnie zaufanie '+number(k)+'/100.')
+    .replace(/^Other reports show gains ×(\d+) and losses ×(\d+)\.$/,'Relacje innych osób wskazują na korzyści ×$1 i straty ×$2.')
+    .replace(/^I saw the nominee (\w+)\.$/,(_,k)=>'Moja obserwacja tej osoby w działaniu · '+topic(activityNames[k]||k)+'.')
+    .replace(/^I have ([\d.]+) energy and ([\d.]+) health\.$/,(_,e,h)=>'Mam '+number(e)+' energii i '+number(h)+' punktów zdrowia.')
+    .replace(/^I received a reward under (p\d+)\.$/,'Mam za sobą nagrodę za przestrzeganie $1.')
+    .replace(/^I was penalized under (p\d+)\.$/,'Dotknęła mnie kara za naruszenie $1.')
+}
 function argument(s){
   if(Object.hasOwn(argumentsPL,s))return argumentsPL[s]
+  if(/^(My averages |My contacts |My trust |I saw the nominee |Other reports show |I have [\d.]+ energy |I received a reward |I was penalized |I would receive |I risk a penalty|I also gain energy |The reward matters )/.test(s)){
+    const parts=s.split(/(?<=\.) /)
+    const translated=parts.map(evidenceLine)
+    if(translated.every((part,i)=>part!==parts[i]))return translated.join(' ')
+  }
   const opinion=s.match(/^(.+)\. I (value|am wary of) (.+)’s judgment\.$/)
   if(opinion)return argument(opinion[1]+'.')+(opinion[2]==='value'?' Cenię osąd tej osoby':' Podchodzę ostrożnie do osądu tej osoby')+' ('+opinion[3]+').'
   const context=s.match(/^(I received a reward under p\d+|I was penalized under p\d+|I have [\d.]+ energy and [\d.]+ health|On \d+ \w+ attempts my energy changed by [+\-\d.]+ on average)\. (.+)$/)
@@ -582,6 +622,9 @@ function argument(s){
 
 export const patterns=[
   [/^Keeper of \w+$/,job],
+  [/^Delegate for [a-z ]+$/,job],
+  [/^Reward ([a-z ]+)$/,voluntary],
+  [/^(?:Other reports show |The reward matters ).+$/,argument],
   [/^“(.*)”$/, (s,reason)=>{const a=argument(reason);return a===reason?s:'„'+a+'”'}],
   [/^([\w ]+) voted (yes|no)\. (.*)$/,(_,n,v,text)=>n+' głosuje '+vote(v)+'. '+(text.startsWith('No explanation was recorded')?messages[text]:argument(text))],
   [/^I voted (yes|no) on (p\d+)\. (.*)$/,(_,v,id,text)=>'Mój głos w sprawie '+id+' · '+vote(v)+'. '+argument(text)],

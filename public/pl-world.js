@@ -2,6 +2,10 @@
 import {accusative} from './pl-economy.js'
 
 export const messages={
+  'Someone replied to me. I can check their account.':'Mam odpowiedź. Mogę sprawdzić, co zaobserwowała druga osoba.',
+  'I found a lead in the library index.':'W katalogu biblioteki jest coś, co warto sprawdzić.',
+  'I can compare these results with mine.':'Mogę porównać te wyniki ze swoimi.',
+  'I have measurements others could check.':'Mam wyniki, które inni mogą sprawdzić.',
   'collapsed at zero energy.':'pada z braku energii.', 'regained energy.':'odzyskuje energię.',
   'No clear encounter within 86 px.':'W promieniu 86 px nie widać celu.','No such creature nearby.':'Nie ma takiego zwierzęcia w pobliżu.',
   'Choose two different items in my pack.':'Wybierz dwa różne przedmioty z plecaka.','Recipe unknown.':'Nie znam tego przepisu.','Recipe already known.':'Znam już ten przepis.','Missing ingredients.':'Brak składników.','No such combination.':'Takie połączenie nie działa.',
@@ -66,7 +70,32 @@ const action={
 const cause={'died of exhaustion':'umiera z wyczerpania','fell to a wolf':'ginie po ataku wilka','fell to a spider':'ginie po ataku pająka','died of shock':'umiera w wyniku szoku','died from a constitutional penalty':'umiera w wyniku kary za naruszenie konstytucji'}
 const travel={ 'after drinking water':'po wypiciu wody','with my sled':'z saniami','with an empty pack':'z pustym plecakiem'}
 const methods={milling:'mielenie',cooking:'gotowanie',shelter:'schronienie','my title':'mój tytuł'}
+const topics={
+  eating:'jedzenie',gathering:'zbieranie',walking:'chodzenie',resting:'odpoczynek',reading:'czytanie',
+  writing:'pisanie',giving:'obdarowywanie',stealing:'kradzież','offering trades':'składanie ofert',
+  'accepting trades':'przyjmowanie ofert','declining trades':'odrzucanie ofert',talking:'rozmowa',sharing:'dzielenie się wiedzą',
+  'inventing tools':'tworzenie narzędzi',teaching:'nauczanie','using tools':'korzystanie z narzędzi',
+  'standing guard':'pełnienie warty',fleeing:'ucieczka',fighting:'walka',crafting:'wytwarzanie',mixing:'łączenie składników',
+  'dropping items':'odkładanie przedmiotów','storing goods':'przechowywanie zapasów',
+  'withdrawing goods':'odbieranie zapasów',building:'rozpoczęcie budowy','construction work':'praca przy budowie',
+  observing:'obserwacja',voting:'głosowanie','proposing rules':'proponowanie praw','proposing duties':'proponowanie obowiązków',
+  nominating:'zgłaszanie kandydatów','seeking repeal':'wnioskowanie o uchylenie prawa'
+}
+const noteTopic=s=>s.replace(/^([a-z ]+?)(?: \(([\w-]+)(?: \+ ([\w-]+))?\))?$/,(_,key,item,want)=>
+  (topics[key]||key)+(item?' ('+t(item)+(want?' + '+t(want):'')+')':''))
+function fieldReport(s,key,subject,body){
+  const metric={energy:'energię',health:'zdrowie',suffering:'cierpienie',pleasure:'przyjemność'}[key]
+  const first='Porównaj '+metric+' przed próbą i po niej. Temat próby – '+noteTopic(subject)+'.'
+  if(body.endsWith('…'))return first+'…'
+  return first+body.replace(/^ My averages over (\d+) attempts were ([-+.\d]+) energy, ([-+.\d]+) health, ([-+.\d]+) pleasure and ([-+.\d]+) suffering\./,
+    (_,n,e,h,p,u)=>' Średnie zmiany (liczba prób – '+n+') to energia '+dec(e)+', zdrowie '+dec(h)+', przyjemność '+dec(p)+' i cierpienie '+dec(u)+'.')
+    .replace(/ For (\w+) I recorded ([-+.\d]+) compared with your ([-+.\d]+)\./,(_,k,mine,yours)=>
+      ' Porównanie ('+t(k)+') – u mnie '+dec(mine)+', u Ciebie '+dec(yours)+'.')
+}
 export const patterns=[
+  [/^Has anyone else studied ([\w-]+)\?$/,(_,item)=>'Czy ktoś jeszcze sprawdzał, jak działa „'+t(item)+'”?'],
+  [/^Field notes on (.+)$/,(_,subject)=>'Notatki z prób – '+noteTopic(subject)],
+  [/^Measure (energy|health|pleasure|suffering) before and after ([^.]+)\.(.*)$/,fieldReport],
   [/^(Gathering|Dropping|Drinking|Eating|Giving|Storing|Retrieving|Withdrawing|Making|Discovering|Sharing|Reporting|Building|Guarding|Visiting|Teaching|Talking to|Negotiating with|Trading with|Inventing|Using|Voting on|Proposing repeal of|Proposing recall of|Nominating|Proposing) ([^·]+)$/,(_,v,x)=>action[v]+' '+object(x)],
   [/^Taking (.+) from (.+)$/,(_,x,p)=>'Zabiera '+object(x)+' od '+p],
   [/^Bringing (.+) to (.+)$/,(_,x,p)=>'Niesie '+object(x)+' do '+p],

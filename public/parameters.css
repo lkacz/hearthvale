@@ -18,7 +18,7 @@
 .parameter-preview>div+div{background:linear-gradient(100deg,#ff888814,#ff888805);border-color:#ff9b9038;color:#ffaba2}
 .parameter-preview b{font-size:16px;line-height:1.3}
 .parameter-preview span{display:block;color:#e3e5e9;font-size:11.5px;line-height:1.2}
-.tune-tabs{display:flex;margin:0 14px 5px;padding:3px;border-radius:10px;background:#101721;gap:2px}
+.tune-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 14px 5px;padding:3px;border-radius:10px;background:#101721;gap:2px}
 .tune-tabs button{flex:1;padding:7px 4px;gap:6px;border-radius:7px;font-size:13px;color:var(--muted)}
 .tune-tabs [aria-pressed=true]{color:var(--cream);background:#344356;box-shadow:0 1px 3px #0003}
 #parameterList{flex:1;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;padding:0 16px 13px}
@@ -44,8 +44,38 @@
   padding:10px 15px;border-top:1px solid var(--line);background:#12192755}
 #parameterReset{color:var(--gold);padding:8px 10px}
 #parameterError{color:var(--red);font-size:12px}
+#openRules{width:auto;min-height:33px;padding:5px 10px;margin:2px 14px 4px;gap:7px;font-size:13px;color:var(--gold);border-color:#ffcf7838}
+#parameters[data-page="rules"]{width:min(540px,100% - 30px)}
+#parameters[data-page="rules"] :is(.parameter-preview,.tune-bottom,.tune-tabs),
+#parameters:is([data-page="actions"],[data-page="policy"],[data-page="mood"]) .parameter-preview{display:none}
+.tune-hint{font-size:12px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+.parameter-row .tune-hint{grid-column:1/-1;margin-bottom:8px}
+.tune-sources,#ruleGroups details{font-size:13px;background:var(--tile);border-radius:9px;border:1px solid var(--line);margin-top:7px;padding:0 11px}
+.tune-sources[open]{padding-bottom:10px}
+.tune-sources select{width:100%;margin:1px 0 6px;padding:7px 10px;font-size:14px;border:1px solid var(--line);border-radius:7px;color:var(--cream);background:#111925}
+.tune-sources table{table-layout:fixed;width:100%;margin:0 0 7px;font-size:12px;line-height:1.32;border-collapse:collapse}
+.tune-sources th,.tune-sources td{font-weight:500;overflow-wrap:anywhere;color:var(--cream);padding:4px 0;text-align:right}
+.tune-sources :is(td,th):first-child{width:38%;text-align:left}
+.tune-sources :is(td,th):nth-child(2){width:34%;color:var(--mint)}
+.tune-sources :is(td,th):nth-child(3){color:var(--red)}
+.tune-sources tfoot td{font-weight:700;border-top:1px solid var(--line)}
+.tune-sources summary,#ruleGroups summary{display:flex;align-items:center;cursor:pointer;padding:11px 0;gap:7px;font-weight:600;line-height:1.3}
+.tune-sources summary::before,#ruleGroups summary::before{content:'›';font-size:17px;line-height:1;color:var(--gold)}
+.tune-sources[open] summary::before,#ruleGroups details[open] summary::before{transform:rotate(90deg)}
+#ruleGroups summary b{margin-left:auto;color:var(--muted);font-size:12px}
+#ruleGroups article{padding:9px 0 11px;border-top:1px solid var(--line)}
+#ruleGroups article>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px}
+#ruleGroups article strong{overflow-wrap:anywhere}
+#ruleGroups button{font-size:12px;flex-shrink:0;color:var(--gold);background:#ffcf7812;padding:6px;border-radius:7px}
+.rule-search{position:sticky;top:0;padding:7px 0;display:flex;align-items:center;gap:8px;background:var(--panel);z-index:1}
+.rule-search input{flex:1;min-width:0;font:inherit;font-size:14px;border:1px solid #546071;border-radius:8px;padding:9px 11px;background:#101824;color:var(--cream)}
+.rule-search output{font-size:13px;color:var(--gold)}
+.rule-guide{padding:4px 0}
 @media(max-width:550px){
   #parameters{left:7px;top:7px;bottom:7px;width:calc(100% - 14px)}
+  #parameters[data-page="rules"]{width:calc(100% - 14px)}
+  .tune-tabs button{font-size:12px;padding:7px 2px;gap:3px}
+  .tune-sources table{font-size:11px}
   .parameter-value input{font-size:16px}
   .parameter-preview{margin:0 10px 8px;gap:5px}
   .parameter-preview>div{padding:7px;gap:5px}
@@ -57,6 +87,8 @@
   .parameter-row input[type=range]{height:30px}
 }
 @media(max-height:500px){
+  .tune-tabs button{padding-block:3px}
+  #openRules{min-height:25px;padding:3px}
   .parameter-preview{display:none}
   .tune-title{padding-block:2px}
   .tune-bottom{padding-block:3px}

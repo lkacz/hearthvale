@@ -1,4 +1,5 @@
 import {project} from './foresight.js'
+import {parameter} from './parameters.js'
 import {intention} from './journal.js'
 import {FOOD,RECIPES,foodEnergy} from './exchange.js'
 import {sheltered} from './map.js'
@@ -58,7 +59,7 @@ function expected(w,a) {
   if(task.action==='eat' && !a.inventory[g.item])return 'I no longer have '+g.item+' in my pack.'
   if(!FOOD[g.item])return 'I can keep the finished '+g.item+' for later.'
   const raw=foodEnergy(w,g.item)*(g.item==='wheat' && a.inventory.stone?2:1)*
-    (sheltered(w,a)?1.25:1)*mealFactor(w,a,g.item)
+    (sheltered(w,a)?1+parameter(w,'shelterMeal')/100:1)*mealFactor(w,a,g.item)
   const gain=rounded(Math.min(100-a.energy,raw))
   const prefix=task.action==='craft'?'If I make it now, ':''
   return prefix+'I could gain '+gain+' energy from '+g.item+' here.'+

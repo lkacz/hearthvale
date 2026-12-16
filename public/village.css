@@ -376,6 +376,22 @@ button.recipe b svg{color:var(--muted)}
 #learningDetail h3:first-child{margin-top:0}
 #learningDetail article{padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.55}
 #learningDetail details{margin-top:9px}
+.choiceReview{margin-top:16px;font-size:13px;color:var(--muted)}
+.choiceReview>details{border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:var(--tile)}
+.choiceReview>details:first-of-type{border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+.choiceReview summary{cursor:pointer;gap:8px;color:var(--cream);overflow-wrap:anywhere;line-height:1.55}
+.choiceReview>details:first-of-type summary{color:var(--gold)}
+.choiceReview summary b{margin-left:auto;white-space:nowrap}
+.choiceReview small{display:block;margin-top:7px;line-height:1.45}
+.choiceReview .choiceHelp{padding:0;background:none;border:none}
+.choiceReview .choiceHelp summary{color:var(--muted)}
+.choiceReview aside{margin-top:10px;padding:2px 10px 9px;border-left:2px solid var(--mint);overflow-wrap:anywhere}
+.choiceReview aside strong{color:var(--cream)}
+.choiceValues{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(192px,100%),1fr));gap:4px 16px;padding:9px 0 2px}
+.choiceValues div{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.choiceValues strong{font-weight:600}
+.choiceValues .positive{color:var(--mint)}
+.choiceValues .negative{color:var(--red)}
 #recallBar{margin:14px 0 6px}
 #recallText{min-width:0;flex:1;background:var(--bg);border:1px solid #475162;border-radius:7px;padding:8px 10px;font-size:14px}
 #recallBar .mini{padding:10px 14px}

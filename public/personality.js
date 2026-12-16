@@ -1,4 +1,5 @@
 import {parameter} from './parameters.js'
+import {reactionsByKind as effects,replaySeconds as replay,reactionKey} from './mood-parameters.js'
 import {sheltered} from './map.js'
 import {withinNotice} from './wildlife.js'
 
@@ -25,25 +26,6 @@ export function priorities(w,a) {
 
 // Only events the villager personally experienced can recur. These records
 // are independent of journal text, player inspection and model responses.
-const effects={
-  harvest:['extraversion',2,12,16],
-  company:['extraversion',2,16,24],
-  novelty:['openness',2,15,28],
-  insight:['openness',4,19,32],
-  progress:['conscientiousness',2,15,24],
-  help:['agreeableness',2,18,30],
-  support:['agreeableness',4,10,26],
-  safety:['neuroticism',2,12,18],
-  missed:['extraversion',-1,-7,14],
-  blocked:['openness',-1,-9,16],
-  setback:['conscientiousness',-1,-9,16],
-  conflict:['agreeableness',-1,-11,28],
-  wary:['neuroticism',-1,-9,15],
-  alarm:['neuroticism',-2,-14,22],
-  refusal:['neuroticism',-1,-9,15],
-  recalled:['neuroticism',-1,-10,12]
-}
-const replay={alarm:85,refusal:50,loss:90,death:220,shock:80,violation:70,setback:45}
 const interval=a=>Math.round(59-.49*recollection(a))
 
 // Keep the inherited scores only while an edit is active. This also handles
@@ -100,19 +82,23 @@ export function recallTick(w,a,observe) {
   observe(w,a,line)
 }
 
-function reaction(a,moment,now) {
+function reaction(w,a,moment,identify) {
+  const now=w.time
   const [trait,base,scale,duration]=effects[moment.kind]
   const remaining=1-(now-moment.time)/duration
   if(remaining<=0 || (moment.kind==='recalled' && !activeRecall(now,a)))return null
-  const amount=Math.round((base+scale*a.traits[trait]/100)*remaining)
+  const key=reactionKey(moment.kind)
+  const amount=Math.round((base+scale*a.traits[trait]/100)*remaining*(parameter(w,key)/100))
   if(!amount)return null
   const {time,life,text}=moment
-  return {time,life,text,trait,pleasure:Math.max(0,amount),suffering:Math.max(0,-amount)}
+  const result={time,life,text,trait,pleasure:Math.max(0,amount),suffering:Math.max(0,-amount)}
+  if(identify)result.key=key
+  return result
 }
 
-export function reactions(w,a) {
+export function reactions(w,a,identify=false) {
   if(!a.psyche)return []
-  return a.psyche.recent.map(m=>reaction(a,m,w.time)).filter(Boolean)
+  return a.psyche.recent.map(m=>reaction(w,a,m,identify)).filter(Boolean)
 }
 
 export function profileFor(w,a) {

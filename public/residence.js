@@ -3,8 +3,8 @@ import {inCompany} from './benefits.js'
 import {gear} from './materials.js'
 import {parameter} from './parameters.js'
 
-export const HOME_PLEASURE=10
-export const HOME_NIGHT_SAVING=25
+export const HOME_PLEASURE=parameter(null,'homePleasure')
+export const HOME_NIGHT_SAVING=parameter(null,'homeSaving')
 const starter=Object.freeze({id:'s1',...shelters[0],complete:true})
 
 // The starter cottage is shared map geometry. Store an address on each
@@ -88,5 +88,5 @@ export function passiveDrain(w,a,night,rest,inside){
       bag?.hammock ? gear.hammock.rest : 0,bag?.warmer ? gear.warmer.rest : 0)
     base*=1-saving/100
   }
-  return night && homeOf(w,a)?base*(1-HOME_NIGHT_SAVING/100):base
+  return night && homeOf(w,a)?base*(1-parameter(w,'homeSaving')/100):base
 }

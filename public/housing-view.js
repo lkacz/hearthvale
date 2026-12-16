@@ -7,7 +7,7 @@ import {shelters,COTTAGE_CAPACITY,SHELTER_RADIUS,occupants} from './map.js'
 import {HOUSING} from './housing.js'
 import {parameter} from './parameters.js'
 import {deviceAt} from './industry.js'
-import {homeLabel,residents,observerHome,HOME_PLEASURE,HOME_NIGHT_SAVING} from './residence.js'
+import {homeLabel,residents,observerHome} from './residence.js'
 import {clock} from './sim.js'
 
 const {seconds,shift,wood,stone,width,height}=HOUSING
@@ -278,12 +278,12 @@ export function housingView(w,scene,showDialog,selected,person,save){
   }).join('')
   showDialog('Village housing',`<div id="housing" class="body">
     <div class="home-benefits">
-      <span>${pixel('heart',18)}+${HOME_PLEASURE} pleasure</span>
-      <span>${pixel('energy',18)}${HOME_NIGHT_SAVING}% less night drain</span>
+      <span>${pixel('heart',18)}+${parameter(w,'homePleasure')} pleasure</span>
+      <span>${pixel('energy',18)}${parameter(w,'homeSaving')}% less night drain</span>
     </div>
     <p>Each villager can have one home. Residents keep these benefits while away and after rebirth. Visitors use temporary shelter. Moving to a new home frees the old resident slot.</p>
     <details><summary>Visiting and building cottages</summary>
-      <p>Up to ${COTTAGE_CAPACITY} villagers can take shelter within ${SHELTER_RADIUS} pixels of a door, whoever lives there. Passive drain is ${parameter(w,'shelter')}% of normal and meals give 25% more energy. Leaving or dying frees shelter. Camps have no limit.</p>
+      <p>Up to ${COTTAGE_CAPACITY} villagers can take shelter within ${SHELTER_RADIUS} pixels of a door, whoever lives there. Passive drain is ${parameter(w,'shelter')}% of normal and meals give ${parameter(w,'shelterMeal')}% more energy. Leaving or dying frees shelter. Camps have no limit.</p>
       <p>A new cottage needs clear ground, ${wood} wood, ${stone} stone and ${seconds}s of work. Anyone can help in shifts of up to ${shift}s. Each second of work costs ${parameter(w,'work')} extra energy.</p>
     </details>
     ${cards}</div>`)

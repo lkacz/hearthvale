@@ -37,9 +37,9 @@ const pixels=n=>Math.round(n).toLocaleString('en-US')+' px'
 
 // Compare the same two experiences for both profiles. No page is read,
 // record set or reward applied by moving a slider.
-function showBenefits(traits,draft){
-  const book=bookBenefits(traits),draftBook=bookBenefits(draft)
-  const travel=travelBenefits(traits,exampleDistance),draftTravel=travelBenefits(draft,exampleDistance)
+function showBenefits(w,traits,draft){
+  const book=bookBenefits(traits,w),draftBook=bookBenefits(draft,w)
+  const travel=travelBenefits(traits,exampleDistance,w),draftTravel=travelBenefits(draft,exampleDistance,w)
   $('traitBooks').innerHTML=`
     <div data-benefit="book-energy">Energy gained ${score(book.energy,draftBook.energy)}</div>
     <div data-benefit="book-pleasure">Pleasure gained ${score(book.pleasure,draftBook.pleasure)}</div>`
@@ -160,7 +160,7 @@ export function personalityView(w,a,showDialog,onApply) {
     const profile=changed?profileFor(w,copy):baseline
     const state=changed?feelings(w,copy):mood
     $('traitPriorities').innerHTML=priorityRows(baseline.priorities,profile.priorities)
-    showBenefits(current.traits,draft)
+    showBenefits(w,current.traits,draft)
     $('traitFeelings').innerHTML=['pleasure','suffering'].map(key=>
       `<div data-feeling="${key}">${cap(key)}${score(mood[key],state[key])}</div>`).join('')
     $('traitReasons').textContent=state.reasons.join(' · ')

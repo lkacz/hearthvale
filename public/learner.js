@@ -1,4 +1,10 @@
 import {noteNightOption} from './night-local.js'
+import {consequences,summarizeChoice,comparison,measuredReflection} from './local-experience.js'
+import {civicChoices} from './local-council.js'
+import {relationships} from './local-relations.js'
+import {readReports,reportWeight,cultureChoices,report} from './local-culture.js'
+import {routineChoices} from './local-routines.js'
+import {setting,scale} from './decision-parameters.js'
 
 // The offline discovery policy sees exactly one villager's observation.
 // No world, map, recipe book, item values or state transition functions.
@@ -53,14 +59,6 @@ function evidence(learning){
   const travel=trips.reduce((s,t)=>s+Math.max(0,-t.energy),0)/
     Math.max(1,trips.reduce((s,t)=>s+t.displacement,0))
   return {trial,benefit,recent,travel,desired,records:[...records.values()]}
-}
-
-// Express a real observation rather than copying the text of another actor.
-function report(t){
-  if(!t)return ''
-  const what=t.action==='discover'?t.item+' with '+t.want:t.item||t.target||''
-  return ('I tried '+t.action+(what?' ('+what+')':'')+'. My energy changed by '+signed(t.energy)+
-    ' and my health by '+signed(t.health)+'.')
 }
 
 // Turn observations into advice for a reader. A trial measures a whole
@@ -191,9 +189,12 @@ function gathering(view,book,trial){
   return {score,toolRisk,deposits}
 }
 
-export function learnChoice(view,alternatives){
+export function learnChoice(view,alternatives,receipt){
+  const factor=key=>scale(view,key)
+  const trust=factor('demoTrust')
+  if(trust!==1 && view.opinions)view={...view,opinions:view.opinions.map(p=>({...p,score:clamp(p.score*trust,-100,100)}))}
   const {energy:E,health:H,inventory:bag={},traits={},feelings={},learning={},constitution:book={},
-    resources=[],peers=[],threats=[],knownRecipes:recipes=[],observations=[],tools=[],xy=[0,0]}=view
+    resources=[],peers=[],threats=[],knownRecipes:recipes=[],observations=[],xy=[0,0]}=view
   const {trial,benefit,recent,travel,desired,records}=evidence(learning)
   const latest=recent.slice(0,4)
   const draw=sampler(view)
@@ -203,8 +204,9 @@ export function learnChoice(view,alternatives){
   const kindness=trait('agreeableness'),worry=trait('neuroticism')
   const suffering=(feelings.suffering||0)/100,pleasure=(feelings.pleasure||0)/100
   const losses=Math.min(3,Math.max(0,(view.life||1)-1))
-  const hunger=clamp((75-E)/65)
-  const alarm=clamp(hunger+.2*(1-H/100)+.18*suffering+.04*losses+.08*worry-.07*pleasure)
+  const hunger=clamp((setting(view,'demoHunger')-E)/65)
+  const alarm=clamp(hunger+factor('demoInjury')*(1-H/100)+factor('demoPain')*suffering+
+    factor('demoLives')*losses+factor('demoWorry')*worry-factor('demoRelief')*pleasure)
   const energyRoom=Math.max(0,100-E)
   const items=names(bag),load=items.reduce((sum,k)=>sum+bag[k],0)
   const partsOnHand=new Set(items)
@@ -215,25 +217,48 @@ export function learnChoice(view,alternatives){
   const opinion=id=>(view.opinions||[]).find(p=>p.id===id)?.score/100||0
   const threat=threats.find(p=>p.pursuingMe)
   const curiosityWeight=(.55+curiosity)*(1-.68*alarm)
+  const failures=new Set(learning.findings?.pair)
+  const triedPair=(a,b)=>failures.has(pair(a,b)) || trial('discover',a,b)
+  const listeners=new Set(learning.findings?.listener)
+  for(const r of recipes)if(r.by!=null)listeners.add(r.by+'|'+r.item)
+  for(const p of view.library?.latest||[])if(p.recipe)listeners.add(p.author+'|'+p.recipe)
+  for(const w of view.witnessed||[])if(['discover','craft'].includes(w.action) && w.item)
+    listeners.add(w.who+'|'+w.item)
   const candidates=[]
+  const offered=new Map()
   const sizes=new Map()
   const harvest=gathering(view,book,trial)
+  const memoryModel=consequences(view)
+  const rumors=readReports(view)
 
   function option(weight,command,thought,item=triedItem(command)){
-    const {action,target,want}=command.action==='plan'?command.steps[0]:command
+    const first=command.action==='plan'?command.steps[0]:command
+    const {action,target,want}=first
+    if(!item && action==='gather')item=first.item||resources.find(n=>String(n.id)===target)?.type
+    if(action==='eat' && learning.findings?.taste?.includes(item))return
     const t=trial(action,item,want,target)
     const conf=count(t)/(count(t)+1)
     const novelty=curiosityWeight/Math.sqrt(1+count(t))
-    const mood=((t?.pleasure||0)-(t?.suffering||0))/45
+    const mood=((t?.meanPleasure??t?.pleasure??0)-(t?.meanSuffering??t?.suffering??0))/45
     const reward=clamp(energy(t)/24+health(t)/9+mood,-2,2)
     const failures=t?1-success(t):0
-    let score=weight+novelty+conf*reward-failures*(1.9+worry)
+    const local=memoryModel.evaluate(first,item)
+    // Priors matter most before any trial. Similar personal experience
+    // progressively replaces them. Keep immediate needs and posted terms.
+    const attenuation=(1-alarm)*.6*local.confidence
+    const base=weight*(1-attenuation)*factor('demoPriors')+novelty*factor('demoNovelty')
+    const memory=((1-local.confidence)*(conf*reward-failures*(1.9+worry))+local.confidence*local.direct-
+      local.caution*factor('demoCaution'))*factor('demoMemory')
+    const social=local.example*factor('demoExamples')+reportWeight(rumors,item?{...first,item}:first,t)*factor('demoReports')
+    const future=local.future*factor('demoFuture')
+    const bias=view.preferences?.['bias_'+command.action]??0
+    let score=base+memory+future+social+bias
     // A failed destination need not discredit another source of the same
     // item. Likewise, a single failed offer says little about another peer.
     const repeat=latest.findIndex(r=>r.action===action &&
       (!target || String(r.target)===String(target)) && (!item || triedItem(r)===item || target && !r.ok) &&
       (!want || r.want===want))
-    if(repeat>=0)score-=(recent[repeat].ok===false?5:1.35)/(repeat+1)
+    if(repeat>=0)score-=(recent[repeat].ok===false?5:1.35)/(repeat+1)*factor('demoRepeat')
     for(const law of book.active||[]){
       if(law.action==='charter'){
         const {obey,break:breach}=law.criteria||{}
@@ -261,10 +286,24 @@ export function learnChoice(view,alternatives){
         score-=(law.when && law.when!=='always'?.55:1)*(1+care+2*worry+costs+cost+gain)
       }
     }
-    if(threat && !['guard','flee','fight','eat'].includes(action))score-=2.3+worry
+    if(threat && !['guard','flee','fight','eat'].includes(action))score-=(2.3+worry)*factor('demoThreat')
     if(!Number.isFinite(score))return
+    const candidate={action,command,item,score,thought,base,memory,future,social,bias,n:local.n,
+      terms:score-base-memory-future-social-bias}
+    // An unsolicited offer and a trade responding to a sighting may name
+    // the very same terms. Give the deal one draw, using its best motive.
+    if(command.action==='offer'){
+      if(command.item?.startsWith('recipe:') && listeners.has(target+'|'+command.item.slice(7)))return
+      const k=[target,command.item,want].join('|')
+      const previous=offered.get(k)
+      if(previous){
+        if(previous.score<score)Object.assign(previous,candidate)
+        return
+      }
+      offered.set(k,candidate)
+    }
     sizes.set(action,(sizes.get(action)||0)+1)
-    candidates.push({action,command,score,thought})
+    candidates.push(candidate)
   }
 
   // All held items are candidates for a first taste, including things that
@@ -291,7 +330,7 @@ export function learnChoice(view,alternatives){
   for(const [product,parts] of products){
     if(partsOnHand.has(product))continue
     if(parts.some(k=>partsOnHand.has(k) && products.has(k)))seek(product)
-    else if(active.some(k=>!knownPairs.has(pair(k,product)) && !trial('discover',k,product)) &&
+    else if(active.some(k=>!knownPairs.has(pair(k,product)) && !triedPair(k,product)) &&
       parts.some(k=>partsOnHand.has(k)))seek(product)
   }
   // Try a more ambitious experiment by first making the other half. Use
@@ -300,7 +339,7 @@ export function learnChoice(view,alternatives){
   if(active.length && alarm<.55 && !threat && !workshop){
     for(const sample of active)for(const [other,parts] of products){
       const result=knownPairs.get(pair(sample,other))
-      if(partsOnHand.has(other) || parts.includes(sample) || !result && trial('discover',sample,other))continue
+      if(partsOnHand.has(other) || parts.includes(sample) || !result && triedPair(sample,other))continue
       const steps=[],reserved={...bag}
       const making=new Set()
       let free=view.pack?.free??0,cost=0
@@ -340,11 +379,6 @@ export function learnChoice(view,alternatives){
   const started=buildingParts.some(item=>bag[item])
   if(parts && (site || started || workshop))for(const [item,quantity] of Object.entries(parts))
     if((bag[item]||0)<quantity)needed.add(item)
-  // An inspection only tells us about the places seen at the time. After
-  // moving or a failed attempt, looking for another site is an option.
-  if(started && E>0 && (!survey || distance(survey)>90 || latest[0]?.action==='build' && !latest[0].ok))
-    option(.3+care+curiosity-2*alarm,{action:'observe',target:'plot'},
-      'I have some building supplies. Is there room for a cottage nearby?')
   for(const r of recipes){
     if(view.sled && r.item==='sled')continue
     const ingredients=r.ingredients
@@ -413,7 +447,7 @@ export function learnChoice(view,alternatives){
     for(const item of items){
       if(item===h.device)continue
       const product=knownPairs.get(pair(item,h.device))
-      if(!product && trial('discover',item,h.device))continue
+      if(!product && triedPair(item,h.device))continue
       const weight=(product?4:1.2+curiosity+(products.has(item)?1.5:0))-alarm*2
       const thought=product?'I can try the combination I learned for '+product+'.':
         'I want to see what happens if I combine '+h.device+' and '+item+'.'
@@ -425,7 +459,7 @@ export function learnChoice(view,alternatives){
   }
   for(let i=0;i<experiments.length;i++)for(const other of experiments.slice(i+1)){
     const item=experiments[i]
-    if(knownPairs.has(pair(item,other)) || trial('discover',item,other))continue
+    if(knownPairs.has(pair(item,other)) || triedPair(item,other))continue
     const novel=(Number(products.has(item))+Number(products.has(other))+
       (composite(item) || composite(other)?1:0))*curiosityWeight
     option(1.5+2*curiosity-2*alarm+novel,{action:'discover',item,want:other},
@@ -445,17 +479,10 @@ export function learnChoice(view,alternatives){
       const stock=load*.34+(bag[item]||0)*.82+(recent[0]?.action==='gather' && !recent[0].ok?1:0)
       const weight=1.6+outgoing+interest-cost-stock+(!provision?alarm:0)
       const gather={action:'gather',target}
-      const practiced=known && success(trial('gather',item))
-      const repeat=practiced && !bag[item] && alarm>.52 && care>draw()
-      const steps=[gather,{action:'eat',item}]
-      option(weight+harvest.score(n,repeat),repeat?{action:'plan',steps}:gather,
+      option(weight+harvest.score(n),gather,
         needed.has(item)?'I still need '+item+' for a combination I learned.':
         known?'I remember getting something out of eating '+item+'. I can see a source nearby.':
           'I can see '+item+'. I want to find out what I could do with it.',item)
-      const name=('Collect '+item).slice(0,32)
-      if(practiced && !tools.some(t=>t.name===name) && count(trial('eat',item))>1)
-        option(.1+care+curiosity-2*alarm,{action:'invent',name,steps:[{action:'gather',item},{action:'eat',item}]},
-          'I want to save two things I’ve tried together as a routine.')
     }
     // A remembered place is a hypothesis. If a once-seen source is closer
     // than other things in view but absent, it may be gone. Reconsider after
@@ -486,8 +513,7 @@ export function learnChoice(view,alternatives){
         {action:'move',x,y},'I wonder what I’ll see from a different spot.')
     }
     for(const h of view.cottages||[]){
-      if(!h.complete)option(.5+care-alarm,{action:'work',target:String(h.id)},'I’d like to see what a little work here changes.')
-      else{
+      if(h.complete){
         const weight=.25+worry+Math.max(0,1-H/100)-distance(h)*.004
         option(weight,{action:'rest',target:String(h.id)},'I want to know how I feel after resting by this cottage.')
         const survey=observations.find(o=>o.kind==='cottage' && o.id===h.id)
@@ -538,10 +564,6 @@ export function learnChoice(view,alternatives){
     const item=pick(items.filter(k=>bag[k]>1 && !harvest.deposits.has(k)))
     if(item)option(.1+care+.28*load-alarm,{action:'store',item,target},'I want to see if I can keep some '+item+' here for later.')
   }
-  if(site && Object.entries(site.materials).every(([k,n])=>bag[k]>=n)){
-    const [x,y]=pick(site.plots)
-    option(2+care+curiosity-alarm+(workshop?1:0),{action:'build',x,y},'I have the supplies and saw a clear spot. I want to try building.')
-  }
 
   const experience=recent.find(t=>t.ok && (t.item || t.gained) && !['say','publish'].includes(t.action))
   const fact=report(experience)
@@ -549,8 +571,12 @@ export function learnChoice(view,alternatives){
   for(const p of peers){
     const target=String(p.id),trust=opinion(p.id)*(1+kindness+worry)
     const weight=social+trust
-    const text=E<=0?'I’ve run out of energy. Can anyone help?':fact || 'What have you noticed here?'
-    option(weight+(E<=0?2:0),{action:'say',text,target},'I want to hear what '+p.name+' thinks.')
+    const heard=view.heard?.find(r=>r.author===p.id && view.seconds-r.time<=90)
+    const response=heard && recent.find(r=>r.ok && r.action===heard.sample.action &&
+      r.item===heard.sample.item && !r.want)
+    const text=E<=0?'I’ve run out of energy. Can anyone help?':report(response) || fact || 'What have you noticed here?'
+    option(weight+(E<=0?2:response?curiosity:0),{action:'say',text,target},response && E>0?
+      'I can compare my result with what '+p.name+' told me.':'I want to hear what '+p.name+' thinks.')
     const needsHelp=p.dying || p.collapsed
     const item=pick(items.filter(k=>bag[k]>1 || needsHelp && benefit(k) || items.length>1 && !benefit(k)))
     if(item){
@@ -569,22 +595,12 @@ export function learnChoice(view,alternatives){
           gathered?'I saw '+p.name+' gather '+want+'. They might still have some.':
           'I wonder whether '+p.name+' would trade for '+item+'.')
     }
-    const r=pick(recipes)
+    const r=pick(recipes.filter(r=>!listeners.has(target+'|'+r.item)))
     if(r)option(weight+.4,{action:'share',item:r.item,target},'I can tell '+p.name+' about '+r.item+'.')
     else if(resources.length)option(weight,{action:'share',item:String(pick(resources).id),target},
       'I could tell '+p.name+' what I saw nearby.')
-    if(tools.length)option(weight,{action:'teach',name:pick(tools).name,target},
-      'I wonder what '+p.name+' would do with one of my routines.')
   }
-  for(const o of view.offers||[]){
-    const advantage=useful(o.item)-useful(o.want)+(needed.has(o.item)?.5:0)
-    const canPay=o.want.startsWith('recipe:')?recipes.some(r=>r.item===o.want.slice(7)):bag[o.want]
-    const knows=o.item.startsWith('recipe:') && recipes.some(r=>r.item===o.item.slice(7))
-    const take=canPay && !knows && advantage*(1+alarm)+opinion(o.from)*(kindness+.5)+draw()-.5>0
-    option(2+outgoing,{action:take?'accept':'decline',target:String(o.from)},
-      take?'I think this exchange is worth trying.':!canPay?'I don’t have '+o.want+' to trade.':
-        'I don’t want to part with '+o.want+' on these terms.')
-  }
+  relationships(view,option,{opinion,useful,needed,items,alarm,curiosity,kindness,outgoing,worry,worth:memoryModel.itemValue})
   const shelf=view.library||{}
   const volumes=[...(shelf.books?.latest||[]),...(shelf.books?.observer||[])]
   if(shelf.reading?.nextPage!=null){
@@ -619,22 +635,9 @@ export function learnChoice(view,alternatives){
     option(social+.35,{action:'publish',...account,...(reply?{target:reading.id}:{}),...(r?{item:r.item}:{})},
       reply?'I can compare my own result with what I read.':advice?'What I learned about '+experience.item+' might help someone else.':'I want to leave a record of what I tried.')
   }
-  // A copied routine can name an old source, or a kind of resource. Checking
-  // the current view prevents a successful 'use' acknowledgement from masking
-  // repeated failures of the actual steps.
-  for(const tool of tools){
-    if(!tool.steps?.length || tool.steps.some(step=>step.action==='gather' &&
-      (E<=0 || !resources.some(p=>step.target?String(p.id)===String(step.target):p.type===step.item))))continue
-    const first=tool.steps[0]
-    if(full && ['gather','withdraw'].includes(first.action))continue
-    if(first.action==='eat' && !bag[first.item])continue
-    if(latest.some(r=>r.action===first.action && !r.ok))continue
-    const meal=tool.steps.find(s=>s.action==='eat')
-    option(.7+care+(meal?alarm*useful(meal.item)*2:0)-harvest.toolRisk(tool.steps),{action:'use',name:tool.name},
-      'I want to try my saved routine again.')
-  }
-
-  civicChoices(view,records,opinion,book,option,draw,{kindness,care,alarm})
+  cultureChoices(view,records,rumors,option,draw)
+  routineChoices(view,records,option,draw,harvest.toolRisk)
+  civicChoices(view,records,opinion,book,option,draw,{kindness,care,alarm,incentive,costOf,rumors})
   if(!recent.some(t=>t.action==='observe' && t.target==='here')){
     option(.25+curiosity-alarm,{action:'observe',target:'here'},'I’m curious about my surroundings.')
   }
@@ -646,12 +649,19 @@ export function learnChoice(view,alternatives){
   const temperature=(.58+.42*curiosity)*(1-.46*alarm)
   for(const c of candidates){
     const noise=-Math.log(-Math.log(draw()))
-    const score=c.score+temperature*(noise-.8*Math.log(sizes.get(c.action)))
+    const score=c.score+temperature*(noise*factor('demoDraw')-factor('demoBalance')*Math.log(sizes.get(c.action)))
+    if(receipt)c.final=score
     if(alternatives)noteNightOption(alternatives,c.command,score)
     if(score>best){best=score;choice=c}
   }
   if(!choice)return {action:'rest',reflection:'I need a moment to think.'}
-  return {...choice.command,reflection:choice.thought.slice(0,200)}
+  if(receipt){
+    receipt.count=candidates.length
+    receipt.ranked=summarizeChoice(candidates,view)
+    receipt.without=comparison(candidates,choice,view)
+  }
+  const reflection=measuredReflection(choice,trial(choice.action,choice.item,choice.command.want,choice.command.target))
+  return {...choice.command,reflection:(reflection||choice.thought).slice(0,200)}
 }
 
 // A sanction is an observed outcome. Its weight saturates, leaving room
@@ -668,80 +678,4 @@ function costOf(book,id,positive=false){
     total+=amount/p.rules.length
   }
   return 3*total/(total+24)
-}
-
-function civicChoices(view,records,opinion,book,option,draw,{kindness,care,alarm}){
-  const open=(book.pending||[]).find(p=>p.myVote==='open')
-  if(open){
-    const holder=open.nomination?.holder
-    const nominee=.5*opinion(holder)
-    const liking=opinion(open.author)+(open.repeal?-nominee:nominee)
-    // Match the public subject, never words in a proposal or its argument.
-    // Include the measured value of what I collected as well as the trip.
-    const gather=open.criteria?.gather
-    const action=gather?'gather':open.action,item=gather?.item||open.item
-    const trials=records.filter(t=>t.action===action && (!item || triedItem(t)===item))
-    const n=trials.reduce((sum,t)=>sum+count(t),0)
-    const effect=t=>{
-      const source=t.action==='gather' && records.find(e=>e.action==='eat' && !e.want && e.item===triedItem(t))
-      return energy(t)+2*health(t)+(source?Math.max(0,energy(source))*success(t):0)
-    }
-    const value=n?clamp(trials.reduce((sum,t)=>sum+count(t)*effect(t),0)/n/20,-1,1):0
-    const encouraged=open.required || gather && open.criteria.obey==='gather'
-    const personal=holder===view.id?.75:holder!=null?0:encouraged?value:-value
-    const {gain,cost}=incentive(view,open)
-    const keep=(open.repeal?-1:1)*(personal+.2*(gain-cost))
-    const burden=costOf(book,open.repeal)
-    const benefit=costOf(book,open.repeal,true)
-    const support=keep+(burden-benefit)*.5+liking*(kindness+.3)+(care-.5)*.4+(draw()-.5)*.55
-    const yes=support>=0
-    const context=benefit>burden?'I received a reward under '+open.repeal+'. ':
-      burden?'I was penalized under '+open.repeal+'. ':n?'On '+n+' '+action+' attempts my energy changed by '+
-      signed(trials.reduce((sum,t)=>sum+count(t)*energy(t),0)/n)+' on average. ':
-      'I have '+view.energy+' energy and '+view.health+' health. '
-    const reason=open.repeal && nominee>.2 && !yes?'I trust the holder of this office.':
-      open.repeal && nominee<-.2 && yes?'Past dealings make me wary of the holder of this office.':
-      liking>.2 && yes?'I trust the people behind this proposal.':
-      liking<-.2 && !yes?'Past dealings make me wary of supporting this.':
-      yes?'I think this gives me a better chance here.':'I don’t want to take this risk.'
-    const text=context+reason
-    option(2.8+care-2*alarm,{action:'vote',target:open.id,want:yes?'yes':'no',text},text)
-    return
-  }
-  if((book.pending||[]).some(p=>p.author===view.id))return
-  const item=records.find(t=>t.action==='eat' && success(t) && energy(t)>0 &&
-    records.some(g=>g.action==='gather' && triedItem(g)===t.item))
-  if(item && !book.titles?.some(t=>t.holder===view.id)){
-    const text='I’ve gained energy from '+item.item+'. I would value a regular supply.'
-    option(-1.7+care-alarm,{action:'nominate',target:String(view.id),name:'Keeper of '+item.item,item:item.item,text},text)
-  }
-  const procedures=view.observations?.find(o=>o.kind==='council')?.procedures
-  if(!procedures && records.length>2)
-    option(-.5+care-alarm,{action:'observe',target:'council'},'I’d like to know how rules are made here.')
-  if(procedures){
-    const allows=(method,action)=>procedures[method]?.split(/\W+/).includes(action) &&
-      !book.active?.some(l=>l.action===action) && !book.pending?.some(p=>p.action===action)
-    const costly=records.find(r=>count(r)>=2 && health(r)<-1 && allows('propose',r.action))
-    if(costly){
-      const text='My health fell by '+signed(-health(costly)).slice(1)+' on average during my '+costly.action+
-        ' attempts. I want to try a limit.'
-      option(.25+care-alarm,{action:'propose',target:costly.action,text},text)
-    }
-    const valued=records.find(r=>count(r)>=2 && success(r) && r.pleasure>0 && allows('require',r.action))
-    if(valued){
-      const text='I felt better after '+valued.action+'. I’d like to see what regular participation would change.'
-      option(.15+kindness-alarm,{action:'require',target:valued.action,text},text)
-    }
-  }
-  const costly=book.active?.filter(l=>!l.divine && costOf(book,l.id)>0 && !book.pending?.some(p=>p.repeal===l.id))
-    .sort((a,b)=>costOf(book,b.id)-costOf(book,a.id))[0]
-  if(costly){
-    const text='I was penalized under '+costly.id+'. I want to try living without this rule.'
-    option(-.5+costOf(book,costly.id)+alarm,{action:'repeal',target:costly.id,text},text)
-  }
-  const law=book.active?.find(l=>!l.divine && l!==costly && records.some(t=>t.action===l.action && energy(t)>0))
-  if(law && !law.required){
-    const text='I remember gaining energy from '+law.action+'. I want the freedom to try it again.'
-    option(.2+alarm,{action:'repeal',target:law.id,text},text)
-  }
 }

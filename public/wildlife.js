@@ -3,11 +3,11 @@ import {parameter} from './parameters.js'
 
 // All timers use simulated seconds. Wild creatures have their own deterministic
 // patrol phase, so the camera never consumes a villager's random stream.
-const kinds={
+export const kinds={
   wolf:{notice:155,pace:27,power:12,interval:3.5,loot:'crystal'},
   spider:{notice:120,pace:21,power:8,interval:4,loot:'fiber'},
 }
-const reach=86, contact=51, range=118, escapeRange=230
+export const reach=86, contact=51, range=118, escapeRange=230
 const turns=[0,.68,-.68,1.3,-1.3]
 const escapeTurns=[...turns,1.65,-1.65,2.1,-2.1]
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
@@ -62,10 +62,11 @@ function encounter(w,b,a,api) {
   const baseline=Math.ceil(kinds[b.type].power*protection*(owns(a,'shield') ? .5 : 1))
   const hit=baseline*parameter(w,'wildlife')/100
   a.health=Math.max(0,Math.round((a.health-hit)*1e9)/1e9)
-  const firstWeb=b.type==='spider' && !(a.webbedUntil>w.time)
+  const duration=parameter(w,'webSeconds')
+  const firstWeb=duration>0 && b.type==='spider' && !(a.webbedUntil>w.time)
   const drain=parameter(w,'web')
   if(b.type==='spider'){
-    a.webbedUntil=w.time+5
+    if(duration)a.webbedUntil=Math.max(a.webbedUntil||0,w.time+duration)
     energy(a,drain)
   }
   if(guard && guard!==a)energy(guard,1)
@@ -93,7 +94,7 @@ function betterTarget(b,a,current){
 // Steer away from the group, with more weight on close encounters. Keep
 // running briefly after losing sight of the third person at the edge.
 function retreat(w,b,group,dt,api){
-  if(group.length>=3){
+  if(group.length>=parameter(w,'retreatCount')){
     let dx=0,dy=0
     for(const a of group){
       const x=b.x-a.x,y=b.y-a.y,d2=Math.max(1,x*x+y*y)
@@ -260,7 +261,8 @@ export function wildlifePrompt(w,a) {
     '. Guards [id,protecting,seconds] '+JSON.stringify(guards)+
     (a.webbedUntil>w.time?'. Webbed for '+Math.ceil(a.webbedUntil-w.time)+'s (25% slower)':'')+
     (parameter(w,'wildlife')?'. Wildlife can cost health.':'. Wildlife costs no health.')+
-    (parameter(w,'web')?' Spiders also drain energy and slow travel.':' Spiders slow travel.')+
+    (parameter(w,'webSeconds')?(parameter(w,'web')?' Spiders also drain energy and slow travel.':' Spiders slow travel.'):
+      parameter(w,'web')?' Spiders also drain energy.':'')+
     ' Shelters are safe.'+
     ' fight: target creature ID within '+reach+' px, costs 3 energy. flee: creature ID within '+escapeRange+' px.'+
     ' guard: optional villager ID within '+range+' px, lasts 11s, costs 2 energy.'+

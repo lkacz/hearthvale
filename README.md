@@ -30,7 +30,10 @@ Press **P**, click the sliders above zoom, or go to **World settings → World p
 
 - **Energy** controls travel, load, speed, passive drain, night, rest, shelter and construction.
 - **Health** controls exhaustion, healing, shock and rebirth. Zero exhaustion damage still leaves a villager collapsed without energy. Changes to shock and respawn durations apply to future events.
-- **World** controls food and water energy, day and night resource regrowth, animal damage and web energy loss.
+- **World** controls nutrition, the sheltered meal bonus, resource renewal and strain, how long dropped items last, animal damage, webs and the group size that makes predators retreat.
+- **Stimuli** shows a live breakdown of one resident's pleasure and suffering. Change the effects of individual events, reading, exploration, residence, exhaustion, injury, shock or theft. Previously awarded bonuses keep their recorded size.
+- **Decisions** sets the attention threshold in discovery mode and adjusts local urgency, novelty, experience, later effects, trust and random exploration. **Actions** gives 33 optional score adjustments. They default to zero and affect available choices in the discovery demo only. A score adjustment never orders Codex to do something.
+- **Rules and formulas** searches controls and observer explanations, including the recipe catalogue, hidden discoveries, personality effects, decision rules, voting, memory and benefits. Select a highlighted value to jump to its control. The reference captures the state when opened. Entries without an edit button explain mechanics or combinations of settings.
 
 Changes are saved with this village and included in its JSON export. Reset one row with its arrow or restore all defaults. You can undo that reset before editing again or closing the panel. New villages use the original defaults described below. In Discovery, villagers learn changes through their own experience.
 
@@ -38,7 +41,10 @@ Naciśnij **P**, kliknij ikonę suwaków nad przybliżeniem mapy lub wybierz **U
 
 - **Energia** pozwala zmieniać koszt i prędkość marszu, wpływ bagażu, stałe zużycie energii oraz wpływ nocy, odpoczynku, schronienia i budowy.
 - **Zdrowie** obejmuje wyczerpanie, regenerację, szok i odrodzenie. Gdy ustawisz utratę PZ na zero, wyczerpany mieszkaniec nadal pada. Nowe czasy szoku i odrodzenia dotyczą kolejnych zdarzeń.
-- **Świat** pozwala zmieniać energię z jedzenia i wody, tempo odnawiania zasobów w dzień i w nocy, obrażenia od zwierząt i utratę energii w pajęczynie.
+- **Świat** obejmuje wartość odżywczą posiłków, premię w schronieniu, odnawianie i wyjałowienie źródeł, trwałość przedmiotów na ziemi, obrażenia od zwierząt, pajęczyny i liczebność grupy odstraszającej drapieżniki.
+- **Bodźce** pokazują na żywo, skąd bierze się przyjemność i cierpienie wybranej osoby. Możesz zmienić wpływ poszczególnych zdarzeń, czytania, eksploracji, domu, wyczerpania, obrażeń, szoku i kradzieży. Już przyznane premie zachowują zapisaną wartość.
+- **Decyzje** zmieniają próg uwagi w trybie odkrywania oraz wpływ pilności, nowości, doświadczeń, odroczonych skutków, zaufania i losowania w demie. **Czynności** pozwalają skorygować ocenę 33 rodzajów działań. Domyślna korekta wynosi zero. Wpływa wyłącznie na dostępne opcje w demie z odkrywaniem. Nie steruje decyzjami Codex.
+- **Reguły i wzory** to wyszukiwarka ustawień i objaśnień dla obserwatora. Opisuje m.in. przepisy, ukryte odkrycia, wpływ osobowości, decyzje, głosowania, pamięć i przywileje. Kliknij wyróżnioną wartość, by przejść do suwaka. Katalog pokazuje stan przy otwarciu. Wpisy bez przycisku objaśniają mechanikę lub zależności między ustawieniami.
 
 Ustawienia zapisują się razem z wioską i trafiają do eksportu JSON. Strzałka przy suwaku przywraca jedną wartość. Możesz też przywrócić wszystkie wartości domyślne i cofnąć tę operację przed kolejną zmianą lub zamknięciem panelu. Nowe wioski zaczynają z wartościami domyślnymi opisanymi poniżej. W trybie odkrywania mieszkańcy poznają zmiany przez doświadczenie.
 
@@ -124,6 +130,16 @@ At midnight the simulation closes a separate record of each villager’s day. Th
 **Codex** villagers formulate a short personal statement on their first authorized action after midnight. Their previous statement returns to them on future turns. They can change their minds or remain unsure. An entry can wait for a journey, rebirth or a new budget. Days on standby stay pending within the 30-day window and are addressed oldest first, one per turn. The statement uses tokens within the action request and never initiates a separate request.
 
 **Local demo** villagers write at midnight using their own events, personality, well-being and recent reflections. This uses a set of authored lines, so different villagers can express similar ideas. The model never receives these demo lines as its own beliefs.
+
+## Local demo / Demo lokalne
+
+With **Learn from experience** enabled, the browser scores possible actions using each resident's own observations. Villagers can turn successful sequences into tools, teach them, plan around missing supplies, and pick up unfinished construction. They can compare spoken observations and published measurements against their own results. Trust and first-hand experience influence trade and voting. A pleasure gain from reading alone is insufficient to suggest a compulsory reading law.
+
+Open **Learning & attention → Activity → Local choice** in a profile. Expand the top three alternatives to see how they scored. When dropping a particular adjustment would change the winner, a comparison shows the other choice with the same options and draw. This is a local algorithm with designed preferences, bounded memory and sentence templates. It spends no tokens. The Codex and reference modes keep their own decision paths.
+
+W **Demie lokalnym** z włączoną **Nauką przez doświadczenie** mieszkańcy próbują różnych działań, utrwalają udane sekwencje i uczą ich innych. Mogą porównać wyniki zasłyszane w rozmowie lub przeczytane w bibliotece z własnymi próbami. Na tej podstawie podejmują kolejne decyzje, także w sprawie praw i wymiany. Samo zadowolenie jednej osoby z czytania nie wystarczy do zaproponowania wszystkim obowiązku lektury.
+
+W profilu mieszkańca otwórz **Nauka i uwaga → Decyzja w demie**. Rozwiń wybraną możliwość, żeby sprawdzić jej punktację. Jeśli pominięcie konkretnego składnika oceny zmieniłoby wybór, zobaczysz też alternatywę przy tym samym losowaniu. Demo działa bez tokenów. Reguły oceny, dostępne czynności i wzorce zdań są zaprojektowane przez autorów. [Opis eksperymentu i wyniki](DISCOVERY.md).
 
 ## Discovery and attention
 

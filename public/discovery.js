@@ -3,6 +3,7 @@ import {knownFormulas} from './exchange.js'
 import {feelings,possessions} from './experience.js'
 import {meaningSnapshot,meaningRules} from './meaning.js'
 import {nightInstructions} from './night.js'
+import {preferences} from './decision-parameters.js'
 import {recentSequence,habitRules} from './sequences.js'
 import {ruleText,consequenceView} from './constitution.js'
 import {libraryAuthor,discoveryArchiveRules} from './archive.js'
@@ -38,7 +39,16 @@ export function discoveryView(w,a,compact=true){
   if(m.rewards?.length)view.constitution.myRewards=m.rewards.slice(0,compact?4:12)
   if(m.witnessed.length)view.witnessed=m.witnessed.slice(0,4)
   if(a.sledRemaining>0)view.sled=true
-  if(!compact)return view
+  if(!compact){
+    const prefs=preferences(w)
+    if(prefs)view.preferences=prefs
+    if(m.heard?.length)view.heard=m.heard
+    if(a.affinities)view.exchanges=a.affinities
+    view.readings=[a.reading,...(a.earlierReadings||[])].filter(Boolean)
+      .map(({id,author,sample})=>({id,author,sample}))
+    if(a.tips?.length)view.reports=a.tips
+    return view
+  }
   // Keep the live ballot, current duties and nearby connections in focus.
   // Older rulings, detailed inspections and personal history are searchable.
   const book=view.constitution

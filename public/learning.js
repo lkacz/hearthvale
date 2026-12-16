@@ -2,6 +2,7 @@ import {roster} from './roster.js'
 import {feelings} from './experience.js'
 import {sheltered} from './map.js'
 import {decisionWait} from './waiting.js'
+import {parameter} from './parameters.js'
 
 // One record spans an actual action, including walking, resting and working.
 // Deltas are simultaneous changes. They do not prove which event caused them.
@@ -49,7 +50,7 @@ export function signal(w,a,kind,reason){
   const m=prepareLearning(a)
   const requested=a.sequence?.watch===kind
   const score=requested?99:salience(a.traits,kind,a.controlled)
-  if(score<55 || m.cue?.score>=score)return
+  if(score<parameter(w,'attention') || m.cue?.score>=score)return
   m.cue={kind,reason:requested?'My stop condition · '+reason:reason,score,time:w.time}
 }
 
@@ -75,13 +76,13 @@ export function startDecision(w,a,source,command,context){
   m.since=w.time
 }
 
-export function openTrial(w,a,c){
+export function openTrial(w,a,c,night){
   if(!w.discovery)return
   const m=prepareLearning(a)
   const {action,item,target,want,name}=c
   const trial={action,item,target,want,name,x:c.x,y:c.y}
   for(const key of Object.keys(trial))if(trial[key]==null)delete trial[key]
-  m.open={trial,start:w.time,life:a.lives,x:a.x,y:a.y,inside:sheltered(w,a),travel:a.stats.distance,
+  m.open={trial,start:w.time,life:a.lives,x:a.x,y:a.y,inside:sheltered(w,a),night,travel:a.stats.distance,
     extension:a.exploration?.extension||0,
     hydrated:a.hydratedUntil>w.time,sled:a.sledRemaining>0,cart:a.inventory.cart>0,
     inventory:{...a.inventory},...vitals(w,a)}
@@ -105,6 +106,19 @@ function keepExample(m,row){
     r.load===row.load && r.carried?.join('|')===row.carried?.join('|') &&
     Math.sign(r.energy)===Math.sign(row.energy) && Math.sign(r.health)===Math.sign(row.health)
   m.examples=[row,...(m.examples||[]).filter(r=>!same(r))].slice(0,24)
+}
+
+// Separate unambiguous findings from a transient refusal (missing supplies,
+// interrupted travel, etc.). No lookup against a list of possible recipes.
+// The pair is unordered. Lessons have a specific listener, not a global flag.
+function retainFinding(m,p,row){
+  const {item,want,target}=row
+  const kind=p.finding
+  if(!kind)return
+  const value=kind==='pair'?[item,want].sort().join('|'):kind==='listener'?target+'|'+item:item
+  const facts=m.findings??={}
+  const limit=kind==='taste'?128:kind==='listener'?512:768
+  facts[kind]=[value,...(facts[kind]||[]).filter(s=>s!==value)].slice(0,limit)
 }
 
 export function closeTrial(w,a,reason){
@@ -168,16 +182,41 @@ export function closeTrial(w,a,reason){
   const prior=m.results.find(matching)
   const count=1+(prior?.count||0)
   const record={...row,count,successes:(prior?.successes||0)+Number(row.ok)}
-  for(const k of ['Energy','Health']){
+  // Old saves only contain the last mood change, not the entire history.
+  // Start with at most that one observation rather than multiplying it by n.
+  const moodCount=prior?.moodCount??Number(Number.isFinite(prior?.pleasure))
+  record.moodCount=moodCount+1
+  for(const k of ['Energy','Health','Pleasure','Suffering']){
     // Rounding the mean again on every step can make it stop changing.
     // Add measured hundredths and round only the displayed mean. A legacy
     // record can recover a starting total from its last available mean.
     const field='mean'+k,total='total'+k
-    const before=prior?.[total]??(prior?.[field]||0)*(count-1)
-    record[total]=round(before+row[k.toLowerCase()])
-    record[field]=round(record[total]/count)
+    const mood=k==='Pleasure' || k==='Suffering'
+    const n=mood?record.moodCount:count
+    const key=k.toLowerCase()
+    const before=prior?.[total]??(prior?.[field]??(mood?prior?.[key]:0)??0)*(n-1)
+    record[total]=round(before+row[key])
+    record[field]=round(record[total]/n)
   }
   m.results=[record,...m.results.filter(r=>r!==prior)].slice(0,48)
+  // A bounded, chronological trail is private to the local decision maker.
+  // Keep the actual circumstances before each attempt. Don't reconstruct
+  // them from today's map, from another person's pack or from a new life.
+  if(!a.controlled && w.decisionMode!=='codex'){
+    retainFinding(m,p,row)
+    if(row.action==='teach' && row.name && row.target!=null){
+      // Rejection does not reveal the other kit. A listener may be able
+      // to accept the lesson later, so remember just this conversation.
+      const {name,target,time,ok}=row
+      m.lessons=[{name,target,time,ok},...(m.lessons||[])
+        .filter(l=>l.name!==name || l.target!==target)].slice(0,96)
+    }
+    const entry={...row,startEnergy:round(p.energy),startHealth:round(p.health),night:p.night,
+      from:[Math.round(p.x),Math.round(p.y)],to:[Math.round(a.x),Math.round(a.y)]}
+    if(!m.episodes)m.episodes=[]
+    m.episodes.unshift(entry)
+    if(m.episodes.length>28)m.episodes.pop()
+  }
   if(reason)attend(w,a,'Action stopped · '+row.reason)
   else if(prior?.successes && Math.abs(row.energy-prior.meanEnergy)>=10)
     signal(w,a,'discrepancy','Energy change differed from earlier attempts')
@@ -282,7 +321,8 @@ export function learningEvent(w,a,type,b){
 // the detailed record locally and offer retrieval for older experiments.
 export function evidence(a,compact=false){
   const m=a.learning
-  if(!compact)return {trials:m.trials,recent:m.recent,results:m.results,places:m.places}
+  if(!compact)return {trials:m.trials,recent:m.recent,results:m.results,places:m.places,episodes:m.episodes||[],
+    ...(m.findings?{findings:m.findings}:{}),...(m.lessons?{lessons:m.lessons}:{})}
   const recent=m.recent.slice(0,4)
   const results=m.results.filter(r=>r.count>1 || !recent.some(e=>e.time===r.time)).slice(0,4)
     .map(({action,item,want,target,name,count,successes,meanEnergy,meanHealth})=>({action,item,want,

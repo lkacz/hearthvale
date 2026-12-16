@@ -332,8 +332,8 @@ export const patterns=[
   [/^−(\d+)% night drain$/,'−$1% utraty energii w nocy'],
   [/^\+(\d+) pleasure$/,'+$1 przyjemności'],
   [/^(\d+) wood \+ (\d+) stone$/,'$1 drewna + $2 kamienia'],
-  [/^Up to (\d+) villagers can take shelter within (\d+) pixels of a door, whoever lives there\. Passive drain is (\d+)% of normal and meals give 25% more energy\. Leaving or dying frees shelter\. Camps have no limit\.$/,
-    'Przy drzwiach (do $2 pikseli) jest miejsce dla $1 osób, niezależnie od tego, kto tu mieszka. W schronieniu bierna utrata energii wynosi $3% zwykłego poziomu, a posiłki dają o 25% więcej energii. Odejście lub śmierć zwalnia miejsce. W obozach nie ma limitu miejsc.'],
+  [/^Up to (\d+) villagers can take shelter within (\d+) pixels of a door, whoever lives there\. Passive drain is (\d+)% of normal and meals give (\d+)% more energy\. Leaving or dying frees shelter\. Camps have no limit\.$/,
+    'Przy drzwiach (do $2 pikseli) jest miejsce dla $1 osób, niezależnie od tego, kto tu mieszka. W schronieniu bierna utrata energii wynosi $3% zwykłego poziomu, a posiłki dają o $4% więcej energii. Odejście lub śmierć zwalnia miejsce. W obozach nie ma limitu miejsc.'],
   [/^A new cottage needs clear ground, (\d+) wood, (\d+) stone and (\d+)s of work\. Anyone can help in shifts of up to (\d+)s\. Each second of work costs ([\d.]+) extra energy\.$/,
     (_,wood,stone,time,shift,cost)=>'Budowa chaty wymaga wolnej działki, '+wood+' jednostek drewna, '+stone+' jednostki kamienia i '+time+' s pracy. Każdy może pomóc, pracując do '+shift+' s na zmianę. Każda sekunda pracy kosztuje dodatkowo '+cost.replace('.',',')+' pkt energii.'],
   [/^(?:(\S+(?: \d+)?) )?was assigned to (First cottage|House h\d+)(?: from (First cottage|House h\d+))?\.$/,(_,name,dest,previous)=>

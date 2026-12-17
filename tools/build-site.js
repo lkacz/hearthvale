@@ -29,9 +29,13 @@ const styles=/<link rel="stylesheet" href="([\w-]+\.css)">/g
 const css=await Promise.all([...home.matchAll(styles)].map(match=>read(match[1])))
 await write('village.css',(await transform(css.join('\n'),{loader:'css',minify:true})).code)
 const game=home.replace(styles,'').replace('</head>',preload+'\n<link rel="stylesheet" href="village.css">\n</head>')
+// Public Cloudflare Web Analytics site token shared with lukaszkaczmarek.com.
+// The local Codex server uses the original templates and never loads this.
+const analytics=`<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"9eb24f96534742ae897c3cbeb4376df6"}'></script>`
 for(const [path,[kind]] of Object.entries(pages)){
   const name=path==='/'?'index':path.slice(1)
-  await write(name+'.html',renderPage(kind==='game'?game:report,path))
+  const html=renderPage(kind==='game'?game:report,path)
+  await write(name+'.html',html.replace(/<\/body>\s*<\/html>\s*$/,analytics+'\n</body>\n</html>\n'))
 }
 await write('sitemap.xml',sitemap())
 await write('robots.txt','User-agent: *\nAllow: /\n\nSitemap: https://mindsettlers.lukaszkaczmarek.com/sitemap.xml\n')

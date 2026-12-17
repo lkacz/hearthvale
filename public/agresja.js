@@ -430,6 +430,7 @@ if(/^https?:$/.test(location.protocol)){
       }
       const close='<'+'/script>'
       html=html.replace(/<html lang="(pl|en)">/,'<html lang="'+lang+'" data-offline="true">')
+        .replace(/<script\b[^>]*\bdata-cf-beacon=[^>]*><\/script>/g,'')
         .replace('<script defer src="agresja.js">'+close,()=>'<script>\n'+js+'\n'+close)
       if(!html.includes('data-offline="true"')||!html.includes(js))throw Error('Missing offline assets')
       saveFile(lang==='en'?'MINDSETtlers-aggression.html':'MINDSETtlers-agresja.html',html,'text/html;charset=utf-8')

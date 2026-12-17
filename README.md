@@ -125,6 +125,10 @@ W zakładce [**Nauka**](https://mindsettlers.lukaszkaczmarek.com/pl#science) zna
 
 ## Public website / Witryna publiczna
 
+The published pages use Cloudflare Web Analytics. Filter by hostname `mindsettlers.lukaszkaczmarek.com` in the shared site dashboard to see game traffic. The local Codex server and downloaded reports do not load the analytics script.
+
+Publiczna wersja korzysta z Cloudflare Web Analytics. W panelu witryny wybierz nazwę hosta `mindsettlers.lukaszkaczmarek.com`, żeby zobaczyć ruch w grze. Lokalny serwer Codex i pobrane raporty działają bez skryptu pomiarowego.
+
 Run `npm ci` and `npm run build` to generate the game (`/` and `/pl`), reports (`/aggression` and `/agresja`), sitemap and robots.txt in `.wrangler/site`. The local server renders the same four pages with `npm start`. Keep the Google verification tag in the homepage template when updating it.
 
 Po zmianie ilustracji uruchom `npm run art:webp`, aby odtworzyć pliki WebP z oryginałów PNG. Polecenie `node tools/share-cards.js` odtwarza podglądy linków w obu językach z lokalnej symulacji i wymaga przeglądarki Chromium dla Playwright. Gotowe grafiki są w repozytorium.
